@@ -5,6 +5,7 @@ import { api } from "@/lib/api-client";
 import type { Activity, ActivityStats, PositionGroup } from "@/lib/types";
 import { formatDateId } from "@/lib/dates";
 import { ActivityFormModal } from "@/components/kegiatan-form";
+import { Pagination } from "@/components/pagination";
 import { ActivityDetailModal } from "@/components/kegiatan-detail";
 import type { MemberOption } from "@/components/member-picker";
 import { Modal } from "@/components/modal";
@@ -246,24 +247,14 @@ export default function KegiatanPage() {
         </Panel>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-ink-3">
-        <span className="tnum">
-          {meta.total} kegiatan{filtering ? " (terfilter)" : ""} · halaman {meta.page} dari{" "}
-          {meta.totalPages || 1}
-        </span>
-        <div className="flex gap-2">
-          <Button size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-            Sebelumnya
-          </Button>
-          <Button
-            size="sm"
-            disabled={meta.totalPages === 0 || page >= meta.totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Berikutnya
-          </Button>
-        </div>
-      </div>
+      <Pagination
+        page={page}
+        totalPages={meta.totalPages}
+        total={meta.total}
+        unit="kegiatan"
+        note={filtering ? " (terfilter)" : ""}
+        onPageChange={setPage}
+      />
 
       {form && (
         <ActivityFormModal

@@ -119,28 +119,160 @@ model ActivityParticipant {
   @@map("activity_participants")
 }
 
-enum VaultStatus {
-  SIAP
+enum WeaponStatus {
+  TERSEDIA
+  DIALOKASIKAN
   DIPINJAM
+  JAMINAN
+  TERJUAL
   HILANG
   RUSAK
 }
 
-/// Stok barang di Berangkas. Satu baris = satu unit (senjata punya SN).
+/// Unit senjata per nomor seri. Stok senjata dihitung dari unit, bukan qty batch.
 model VaultItem {
-  id           Int         @id @default(autoincrement())
+  id           Int          @id @default(autoincrement())
+  itemId       Int?         @map("item_id")
+  item         Item?        @relation(fields: [itemId], references: [id], onDelete: SetNull)
   name         String
-  serialNumber String?     @unique @map("serial_number")
-  isWeapon     Boolean     @default(true) @map("is_weapon")
+  serialNumber String?      @unique @map("serial_number")
+  isWeapon     Boolean      @default(true) @map("is_weapon")
   durability   Int?
-  status       VaultStatus @default(SIAP)
+  status       WeaponStatus @default(TERSEDIA)
+  holder       String?
+  enteredBy    String?      @map("entered_by")
+  releasedBy   String?      @map("released_by")
+  acquiredAt   DateTime?    @map("acquired_at")
+  leftAt       DateTime?    @map("left_at")
+  unitCost     Int?         @map("unit_cost")
   note         String?
-  createdAt    DateTime    @default(now()) @map("created_at")
-  updatedAt    DateTime    @updatedAt @map("updated_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
 
   @@index([status])
   @@index([name])
+  @@index([itemId])
   @@map("vault_items")
+}
+
+model StockCategory {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  label     String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  items     Item[]
+
+  @@index([sortOrder])
+  @@map("stock_categories")
+}
+
+enum TrackMode {
+  QTY
+  SERIAL
+}
+
+enum FundingSource {
+  UANG_MAHLI
+  KAS_CT
+  BOS_TODY
+  FREE
+  LAINNYA
+}
+
+enum BatchOrigin {
+  BELI
+  SETORAN
+  CRAFTING
+  RETUR
+  OPNAME
+  LAINNYA
+}
+
+enum OutKind {
+  JUAL
+  DISTRIBUSI
+  WD
+  CRAFTING
+  HILANG
+  RUSAK
+  KOREKSI
+}
+
+/// Katalog barang Berangkas. Satu baris = satu jenis barang.
+model Item {
+  id            Int                 @id @default(autoincrement())
+  name          String              @unique
+  categoryId    Int                 @map("category_id")
+  category      StockCategory       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  unit          String              @default("PCS")
+  trackMode     TrackMode           @default(QTY) @map("track_mode")
+  minStock      Int                 @default(0) @map("min_stock")
+  note          String?
+  active        Boolean             @default(true)
+  batches       StockBatch[]
+  outs          StockOut[]
+  units         VaultItem[]
+  categoryMoves StockCategoryMove[]
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  @@index([categoryId])
+  @@map("items")
+}
+
+/// Jejak pemindahan kategori barang Berangkas agar tercatat di Riwayat.
+model StockCategoryMove {
+  id           Int      @id @default(autoincrement())
+  itemId       Int      @map("item_id")
+  item         Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  fromCategory String   @map("from_category")
+  toCategory   String   @map("to_category")
+  movedAt      DateTime @default(now()) @map("moved_at")
+  note         String?
+
+  @@index([itemId, movedAt])
+  @@index([movedAt])
+  @@map("stock_category_moves")
+}
+
+/// Batch barang masuk. `qtyLeft` berkurang saat ada barang keluar (FIFO).
+model StockBatch {
+  id         Int           @id @default(autoincrement())
+  itemId     Int           @map("item_id")
+  item       Item          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  qtyIn      Int           @map("qty_in")
+  qtyLeft    Int           @map("qty_left")
+  unitCost   Int?          @map("unit_cost")
+  quality    Int?
+  funding    FundingSource @default(KAS_CT)
+  origin     BatchOrigin   @default(BELI)
+  party      String?
+  pj         String?
+  receivedAt DateTime      @map("received_at")
+  note       String?
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  @@index([itemId, receivedAt])
+  @@map("stock_batches")
+}
+
+/// Barang keluar: jual, distribusi, WD, dipakai crafting, hilang, rusak.
+model StockOut {
+  id         Int       @id @default(autoincrement())
+  itemId     Int       @map("item_id")
+  item       Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  kind       OutKind   @default(DISTRIBUSI)
+  qty        Int
+  unitValue  Int?      @map("unit_value")
+  party      String?
+  pj         String?
+  occurredAt DateTime  @map("occurred_at")
+  note       String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([itemId, occurredAt])
+  @@map("stock_outs")
 }
 
 enum AuditSource {
@@ -172,5 +304,103 @@ model MemberAudit {
   @@index([memberId])
   @@index([createdAt])
   @@map("member_audits")
+}
+
+// ---------- Keuangan ----------
+
+enum FinanceFund {
+  UANG_PUTIH
+  UANG_MERAH
+}
+
+enum FinanceKind {
+  /// Uang keluar (debit).
+  PENGELUARAN
+  /// Uang masuk dari penjualan (kredit).
+  PENJUALAN
+  /// Modal, sisa kas bulan lalu, uang lebih (debit/kredit).
+  KAS
+  /// Hutang / event / minus — uang keluar yang belum tercatat sebagai pengeluaran biasa.
+  HUTANG
+}
+
+enum FinanceSource {
+  MANUAL
+  BERANGKAS_MASUK
+  BERANGKAS_JUAL
+}
+
+/// Buku besar keuangan. Satu baris = satu transaksi.
+/// Debit/kredit disimpan terpisah supaya sama persis dengan format sheet.
+model FinanceEntry {
+  id        Int         @id @default(autoincrement())
+  fund      FinanceFund
+  kind      FinanceKind
+  date      DateTime
+  dateLabel String?     @map("date_label")
+  groupName String?     @map("group_name")
+  itemName  String      @map("item_name")
+  qty       Int?
+  qtyText   String?     @map("qty_text")
+  unitPrice Int?        @map("unit_price")
+  debit     Int         @default(0)
+  credit    Int         @default(0)
+  pj        String?
+  note      String?
+  /// MANUAL = diketik di halaman Keuangan; sisanya dibuat otomatis oleh Berangkas.
+  source    FinanceSource @default(MANUAL)
+  /// ID batch/stock-out asal, untuk mencegah pencatatan ganda.
+  refId     Int?        @map("ref_id")
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  @@unique([source, refId])
+  @@index([fund, kind, date])
+  @@index([date])
+  @@map("finance_entries")
+}
+
+/// Satu batch crafting: biaya bahan (HPP) dan hasil jualnya.
+model CraftingRun {
+  id        Int            @id @default(autoincrement())
+  fund      FinanceFund    @default(UANG_PUTIH)
+  title     String
+  date      DateTime
+  saleTotal Int            @default(0) @map("sale_total")
+  note      String?
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  costs     CraftingCost[]
+
+  @@index([date])
+  @@map("crafting_runs")
+}
+
+model CraftingCost {
+  id        Int         @id @default(autoincrement())
+  runId     Int         @map("run_id")
+  run       CraftingRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  itemName  String      @map("item_name")
+  qty       Int
+  unitPrice Int         @map("unit_price")
+  amount    Int
+
+  @@index([runId])
+  @@map("crafting_costs")
+}
+
+// ---------- Autentikasi ----------
+
+/// Akun pengguna web Central T (dibuat oleh admin yang sudah login).
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
 }
 

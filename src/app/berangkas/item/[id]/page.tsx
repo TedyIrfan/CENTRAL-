@@ -1,0 +1,183 @@
+"use client";
+
+import { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { api } from "@/lib/api-client";
+import { categoryLabel, type ItemCategory, type TrackMode } from "@/lib/types";
+import { IconMinus, IconPencil, IconPlus } from "@/components/icons";
+import { RingkasanStrip } from "@/components/ringkasan";
+import { useToast } from "@/components/toast";
+import { formatNum, formatRp } from "@/lib/format";
+import { buildRiwayat, type Batch, type Out } from "@/lib/stok-riwayat";
+import { ItemRiwayatTable } from "@/components/item-riwayat-table";
+import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
+import { ItemFormModal } from "@/components/item-form";
+
+type Detail = {
+  item: {
+    id: number;
+    name: string;
+    category: ItemCategory;
+    categoryId: number;
+    categoryLabel: string;
+    unit: string;
+    trackMode: TrackMode;
+    minStock: number;
+    note: string | null;
+    active: boolean;
+  };
+  stock: number;
+  value: number;
+  batches: Batch[];
+  outs: Out[];
+};
+
+export default function Page() {
+  return (
+    <Suspense fallback={<p className="text-[13px] text-ink-3">Memuat…</p>}>
+      <ItemDetailPage />
+    </Suspense>
+  );
+}
+
+function ItemDetailPage() {
+  const params = useParams<{ id: string }>();
+  const itemId = Number(params.id);
+  const toast = useToast();
+
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [modal, setModal] = useState<"masuk" | "keluar" | null>(null);
+  const [editing, setEditing] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await api<{ data: Detail }>(`/api/stok/item/${itemId}`);
+      setDetail(res.data);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal memuat barang");
+    } finally {
+      setLoading(false);
+    }
+  }, [itemId]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, [load]);
+
+  const batches = detail?.batches ?? [];
+  const outs = detail?.outs ?? [];
+  const awal = batches.filter((b) => b.origin === "OPNAME").reduce((n, b) => n + b.qtyIn, 0);
+  const masuk = batches.filter((b) => b.origin !== "OPNAME").reduce((n, b) => n + b.qtyIn, 0);
+  const keluar = outs.reduce((n, o) => n + o.qty, 0);
+
+  const riwayat = buildRiwayat(batches, outs);
+
+  return (
+    <div>
+      <Link href="/berangkas" className="mb-3 inline-flex items-center gap-1 text-[12.5px] text-ink-3 hover:text-ink">
+        ← Kembali ke Stok
+      </Link>
+
+      {error ? (
+        <p className="text-[13px] text-bad">{error}</p>
+      ) : loading || !detail ? (
+        <p className="text-[13px] text-ink-3">Memuat…</p>
+      ) : (
+        <>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="text-[20px] font-semibold leading-tight tracking-[-0.01em]">
+                {detail.item.name}
+              </h1>
+              <p className="mt-0.5 text-[12.5px] text-ink-3">
+                {detail.item.categoryLabel || categoryLabel(detail.item.category)} · {formatNum(detail.stock)}{" "}
+                {detail.item.unit} · {formatRp(detail.value)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
+              >
+                <IconPencil size={14} /> Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal("masuk")}
+                className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[13px] font-semibold text-ink transition-colors hover:text-ink/75"
+              >
+                <IconPlus size={15} /> Barang masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal("keluar")}
+                className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
+              >
+                <IconMinus size={15} /> Barang keluar
+              </button>
+            </div>
+          </div>
+
+          <RingkasanStrip
+            items={[
+              { label: "Masuk awal", value: awal, unit: detail.item.unit },
+              { label: "Masuk", value: masuk, unit: detail.item.unit },
+              { label: "Keluar", value: keluar, unit: detail.item.unit },
+              { label: "Stok akhir", value: detail.stock, unit: detail.item.unit, strong: true },
+            ]}
+          />
+
+          <ItemRiwayatTable rows={riwayat} unit={detail.item.unit} />
+        </>
+      )}
+
+      {modal === "masuk" && detail && (
+        <ItemTransaksiModal
+          title={`Barang masuk — ${detail.item.name}`}
+          itemId={detail.item.id}
+          unit={detail.item.unit}
+          mode="masuk"
+          onClose={() => setModal(null)}
+          onSaved={async (msg) => {
+            setModal(null);
+            toast(msg);
+            await load();
+          }}
+        />
+      )}
+
+      {modal === "keluar" && detail && (
+        <ItemTransaksiModal
+          title={`Barang keluar — ${detail.item.name}`}
+          itemId={detail.item.id}
+          unit={detail.item.unit}
+          mode="keluar"
+          stock={detail.stock}
+          onClose={() => setModal(null)}
+          onSaved={async (msg) => {
+            setModal(null);
+            toast(msg);
+            await load();
+          }}
+        />
+      )}
+
+      {editing && detail && (
+        <ItemFormModal
+          item={detail.item}
+          onClose={() => setEditing(false)}
+          onSaved={async () => {
+            setEditing(false);
+            await load();
+          }}
+        />
+      )}
+    </div>
+  );
+}

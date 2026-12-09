@@ -28,11 +28,11 @@ const ACTION_LABEL: Record<AuditRow["action"], string> = {
 };
 
 const ACTION_CLASS: Record<AuditRow["action"], string> = {
-  CREATE: "border-ok/30 bg-ok-soft text-ok",
-  UPDATE: "border-line-2 bg-surface-2 text-ink-2",
-  DELETE: "border-bad/25 bg-bad-soft text-bad",
-  PROMOTE: "border-ok/30 bg-ok-soft text-ok",
-  DEMOTE: "border-warn/30 bg-warn-soft text-warn",
+  CREATE: "text-ok",
+  UPDATE: "text-ink-2",
+  DELETE: "text-bad",
+  PROMOTE: "text-ok",
+  DEMOTE: "text-warn",
 };
 
 const FIELD_LABEL: Record<string, string> = {

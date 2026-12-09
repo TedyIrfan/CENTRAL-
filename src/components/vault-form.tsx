@@ -6,23 +6,25 @@ import { VAULT_STATUS_OPTIONS, type VaultItem, type VaultStatus } from "@/lib/ty
 import { Modal } from "@/components/modal";
 import { Button, Field, inputClass, selectClass } from "@/components/ui";
 import { useToast } from "@/components/toast";
+import { NumberInput } from "@/components/number-input";
 
 type Props = {
   item?: VaultItem;
   suggestions: string[];
+  defaultName?: string;
   onClose: () => void;
   onSaved: () => void;
 };
 
-export function VaultFormModal({ item, suggestions, onClose, onSaved }: Props) {
+export function VaultFormModal({ item, suggestions, defaultName, onClose, onSaved }: Props) {
   const toast = useToast();
-  const [name, setName] = useState(item?.name ?? "");
+  const [name, setName] = useState(item?.name ?? defaultName ?? "");
   const [isWeapon, setIsWeapon] = useState(item?.isWeapon ?? true);
   const [serialNumber, setSerialNumber] = useState(item?.serialNumber ?? "");
   const [durability, setDurability] = useState(
     item?.durability !== null && item?.durability !== undefined ? String(item.durability) : "",
   );
-  const [status, setStatus] = useState<VaultStatus>(item?.status ?? "SIAP");
+  const [status, setStatus] = useState<VaultStatus>(item?.status ?? "TERSEDIA");
   const [note, setNote] = useState(item?.note ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -113,13 +115,9 @@ export function VaultFormModal({ item, suggestions, onClose, onSaved }: Props) {
             />
           </Field>
           <Field label="Durab (%)" error={errors.durability}>
-            <input
-              className={inputClass}
-              type="number"
-              min={0}
-              max={100}
+            <NumberInput
               value={durability}
-              onChange={(e) => setDurability(e.target.value)}
+              onValueChange={setDurability}
               placeholder="Opsional"
               disabled={!isWeapon}
             />

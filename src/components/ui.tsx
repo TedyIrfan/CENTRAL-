@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import type { MemberStatus } from "@/lib/types";
-import { STATUS_OPTIONS } from "@/lib/types";
+import { STATUS_OPTIONS, STOCK_STATUS_OPTIONS } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /* Tombol                                                              */
@@ -30,7 +30,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-field font-medium transition-colors disabled:pointer-events-none disabled:opacity-40 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex shrink-0 select-none items-center justify-center gap-1.5 rounded-field font-medium transition-[background-color,color,border-color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-40 ${variants[variant]} ${sizes[size]} ${className}`}
     />
   );
 }
@@ -52,7 +52,7 @@ export function IconButton({
       type={props.type ?? "button"}
       title={label}
       aria-label={label}
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] transition-colors disabled:pointer-events-none disabled:opacity-25 ${
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] transition-colors active:bg-surface-2 disabled:pointer-events-none disabled:opacity-25 ${
         tone === "danger"
           ? "text-ink-3 hover:bg-bad-soft hover:text-bad"
           : "text-ink-3 hover:bg-surface-2 hover:text-ink"
@@ -133,9 +133,7 @@ export function Badge({
   className?: string;
 }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-[1px] text-[11px] font-medium ${className}`}
-    >
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium ${className}`}>
       {children}
     </span>
   );
@@ -144,6 +142,13 @@ export function Badge({
 export function StatusBadge({ status }: { status: MemberStatus }) {
   const option = STATUS_OPTIONS.find((o) => o.value === status);
   return <Badge className={option?.className}>{option?.label ?? status}</Badge>;
+}
+
+/** Status stok: Tersedia / Habis. */
+export function StockStatusBadge({ stock }: { stock: number }) {
+  const value = stock <= 0 ? "HABIS" : "TERSEDIA";
+  const option = STOCK_STATUS_OPTIONS.find((o) => o.value === value);
+  return <Badge className={option?.className}>{option?.label ?? value}</Badge>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -184,10 +189,64 @@ export function Panel({
   );
 }
 
-export function EmptyState({ children }: { children: ReactNode }) {
+export function EmptyState({
+  children,
+  title,
+  icon,
+  action,
+}: {
+  children: ReactNode;
+  title?: string;
+  icon?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
-    <div className="rounded-card border border-dashed border-line-2 px-4 py-10 text-center text-[13px] text-ink-3">
-      {children}
+    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-2 bg-surface/40 px-6 py-10 text-center">
+      {icon ? (
+        <span className="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-surface-2 text-ink-3">
+          {icon}
+        </span>
+      ) : null}
+      {title ? <p className="text-[13.5px] font-medium text-ink">{title}</p> : null}
+      <div className="max-w-[46ch] text-[12.5px] leading-relaxed text-ink-3">{children}</div>
+      {action ? <div className="mt-3.5">{action}</div> : null}
+    </div>
+  );
+}
+
+/** Kerangka isi saat memuat — mempertahankan tinggi supaya tidak melompat. */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-[6px] bg-surface-2 ${className}`}
+    />
+  );
+}
+
+export function RowsSkeleton({
+  rows = 5,
+  cols = 4,
+}: {
+  rows?: number;
+  cols?: number;
+}) {
+  return (
+    <div className="p-3" aria-busy="true" aria-label="Memuat data">
+      <div className="mb-2 flex gap-3 border-b border-line pb-2">
+        {Array.from({ length: cols }).map((_, i) => (
+          <Skeleton key={i} className={`h-3 ${i === 0 ? "w-40" : "w-16"}`} />
+        ))}
+      </div>
+      <div className="space-y-2.5">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div key={r} className="flex items-center gap-3 py-0.5">
+            {Array.from({ length: cols }).map((_, c) => (
+              <Skeleton key={c} className={`h-4 ${c === 0 ? "w-40" : "w-16"}`} />
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

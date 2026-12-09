@@ -17,6 +17,7 @@ import {
   IconButton,
   PageHeader,
   Panel,
+  RowsSkeleton,
   SearchInput,
   StatusBadge,
   inputClass,
@@ -206,8 +207,30 @@ export default function MembersPage() {
         </div>
       )}
 
-      {!loading && !error && visibleGroups.length === 0 ? (
-        <EmptyState>Tidak ada anggota yang cocok.</EmptyState>
+      {loading ? (
+        <Panel>
+          <RowsSkeleton rows={8} cols={4} />
+        </Panel>
+      ) : !error && visibleGroups.length === 0 ? (
+        <EmptyState
+          title="Tidak ada anggota yang cocok"
+          action={
+            search || status || positionId ? (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setSearchInput("");
+                  setStatus("");
+                  setPositionId("");
+                }}
+              >
+                Hapus filter
+              </Button>
+            ) : undefined
+          }
+        >
+          Coba ubah kata kunci atau filter jabatan/status.
+        </EmptyState>
       ) : (
         <Panel>
           <div className="overflow-x-auto">

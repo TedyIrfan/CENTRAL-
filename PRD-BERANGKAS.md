@@ -1,97 +1,152 @@
-﻿# PRD - Berangkas Central T
+# PRD - Berangkas Central T (v2)
 
-Status: **Fase 1 sederhana (database + API + halaman) terpasang** · 14 November 2026
-Fokus: pencatatan **stok barang per unit**. Belum diisi data, belum terhubung otomatis ke WD,
-belum ada import massal.
+Status: **v2 terpasang & terisi data Oktober 2026** · 18 November 2026
+Fokus: satu buku besar stok (batch masuk + transaksi keluar) yang menjadi sumber laporan harian
+dan bulanan. Tab **Unit & SN** (v1) tetap ada untuk pencatatan senjata per nomor seri.
 
 ---
 
 ## 1. Ringkasan
 
-Berangkas adalah daftar stok barang/senjata milik Central T. **Satu baris = satu unit.**
-Senjata disimpan dengan **SN unik**; barang non-senjata boleh tanpa SN. Status menunjukkan
-kondisi unit, dan durab dicatat bila diketahui.
+Sebelumnya stok dicatat di dua spreadsheet: **harian** (per batch masuk, dengan harga, kesehatan,
+SN, status) dan **bulanan** (rekap awal/masuk/keluar/akhir per barang). Keduanya diisi manual dan
+harus dicocokkan — hasilnya 6 baris bulanan salah hitung dan 415 SN di sheet tidak pernah masuk app.
 
-Tujuan fase ini: punya tempat mencatat stok yang bisa dicari, difilter, dan diedit — sebagai
-dasar modul Berangkas berikutnya (integrasi WD, import, riwayat).
+Berangkas v2 memindahkan keduanya ke satu tempat:
+
+> **Stok = jumlah batch yang tersisa.** Laporan tidak diketik, tapi dihitung dari transaksi.
+
+Setiap barang masuk disimpan sebagai **batch** (harga, kesehatan, sumber dana, asal, PJ). Setiap
+barang keluar mengurangi batch tertua lebih dulu (FIFO). Stok, nilai, dan laporan bulanan/tahunan
+diturunkan dari data itu.
 
 ---
 
-## 2. Keputusan
+## 2. Keputusan desain
 
-| # | Keputusan |
-|---|---|
-| B1 | Satu baris = satu unit (bukan agregat qty) |
-| B2 | SN wajib untuk senjata; unik (case-insensitive) |
-| B3 | Durab opsional `0–100` (data lama boleh kosong) |
-| B4 | Status tetap: `SIAP`, `DIPINJAM`, `HILANG`, `RUSAK` |
-| B5 | Status unit Berangkas **disinkronkan otomatis** dari WD lewat SN: ambil → `DIPINJAM`, kembali → `SIAP`, hilang → `HILANG` |
-| B6 | Tidak ada qty / stok gabungan; barang tanpa SN dicatat per unit |
+| # | Keputusan | Alasan |
+|---|---|---|
+| B1 | Batch (lot) adalah unit dasar, bukan qty agregat | Harga per batch beda (bibit 200–250, olahan 2.200–3.000), sumber dana beda (`UANG MAHLI`, `BOS TODY`, `FREE`), dan sheet memang mencatat "sisa per batch" |
+| B2 | Stok **tidak** disimpan sebagai kolom; selalu `Σ qty_left` | Tidak ada angka stok yang bisa basi |
+| B3 | Keluar memakai FIFO | Meniru cara sheet menghabiskan batch lama lebih dulu, tanpa perlu memilih batch manual |
+| B4 | Laporan bulanan memakai **saldo berjalan** lintas bulan | `awal` bulan N = `akhir` bulan N-1, dihitung dari seluruh riwayat |
+| B5 | Nilai stok memakai harga rata-rata batch yang tercatat | Barang tanpa harga tidak dihitung (ditampilkan `—`) |
+| B6 | Unit & SN tetap terpisah dari stok qty | 18 unit DA yang ada tidak digandakan; stok DA tetap dari batch |
+| B7 | Nama barang dinormalisasi ke HURUF BESAR & unik | Menghentikan varian `AMMO.44 MAGNUM` vs `AMMO .44 MAGNUM` |
 
 ---
 
 ## 3. Model data
 
 ```prisma
-enum VaultStatus { SIAP DIPINJAM HILANG RUSAK }
+enum ItemCategory { BIBIT OLAHAN MENTAHAN SENJATA AMMO VEST BAHAN ALAT SPRAY MOLOTOV PERLENGKAPAN LAINNYA }
+enum TrackMode    { QTY SERIAL }
+enum FundingSource{ UANG_MAHLI KAS_CT BOS_TODY FREE LAINNYA }
+enum BatchOrigin  { BELI SETORAN CRAFTING RETUR OPNAME LAINNYA }
+enum OutKind      { JUAL DISTRIBUSI WD CRAFTING HILANG RUSAK KOREKSI }
 
-model VaultItem {
-  id           Int         @id @default(autoincrement())
-  name         String                       // jenis barang, mis. "DA"
-  serialNumber String?     @unique @map("serial_number")
-  isWeapon     Boolean     @default(true) @map("is_weapon")
-  durability   Int?
-  status       VaultStatus @default(SIAP)
-  note         String?
-  createdAt    DateTime    @default(now()) @map("created_at")
-  updatedAt    DateTime    @updatedAt @map("updated_at")
+model Item {
+  id, name @unique, category, unit, trackMode, minStock, note, active
+}
+
+model StockBatch {
+  id, itemId, qtyIn, qtyLeft, unitCost?, quality?,
+  funding, origin, party?, pj?, receivedAt, note?
+}
+
+model StockOut {
+  id, itemId, kind, qty, unitValue?, party?, pj?, occurredAt, note?
 }
 ```
 
-Migrasi: `prisma/migrations/20261114161000_add_vault_items`.
+Migrasi: `prisma/migrations/20261118210000_add_stock_ledger`.
+Tabel lama `vault_items` tidak diubah.
 
 ---
 
-## 4. API
+## 4. Aturan hitung
+
+- **Stok** = `SUM(stock_batches.qty_left)` per barang.
+- **Nilai** = `SUM(qty_left × unit_cost)`; batch tanpa harga dianggap 0.
+- **Status**: `HABIS` bila stok ≤ 0, `TIPIS` bila stok ≤ `min_stock`, selain itu `AMAN`.
+- **Masuk**: buat batch baru (`qty_left = qty_in`).
+- **Keluar**: validasi stok cukup, lalu kurangi `qty_left` batch tertua sampai jumlah terpenuhi
+  (satu transaksi database).
+- **Laporan bulanan**: `awal` = masuk sebelum bulan − keluar sebelum bulan; `masuk`/`keluar` dalam
+  bulan; `akhir = awal + masuk − keluar`; `nilai` = akhir × harga rata-rata batch sampai akhir bulan.
+
+---
+
+## 5. API
 
 | Method & path | Fungsi |
 |---|---|
-| `GET /api/berangkas` | List + filter `search`, `status`, `name`, `page`, `pageSize` |
-| `POST /api/berangkas` | Tambah unit |
-| `GET /api/berangkas/[id]` | Detail |
-| `PATCH /api/berangkas/[id]` | Edit sebagian |
-| `DELETE /api/berangkas/[id]` | Hapus |
-| `GET /api/berangkas/stats` | Total, siap, dipinjam, hilang, rusak |
-| `GET /api/berangkas/names` | Saran nama barang (distinct) |
+| `GET /api/stok` | Daftar stok + statistik (`search`, `category`) |
+| `GET /api/stok/options` | Daftar barang ringkas untuk dropdown |
+| `GET /api/stok/items` | Katalog (`search`) |
+| `POST /api/stok/items` | Tambah barang |
+| `PATCH/DELETE /api/stok/items/[id]` | Ubah / hapus (hanya bila belum ada transaksi) |
+| `GET /api/stok/item/[id]` | Detail barang + batch + riwayat keluar |
+| `GET /api/stok/riwayat` | Riwayat gabungan (`page`, `type`, `search`, `from`, `to`) |
+| `POST /api/stok/masuk` | Catat barang masuk |
+| `POST /api/stok/keluar` | Catat barang keluar (FIFO, tolak bila stok kurang) |
+| `GET /api/stok/laporan?month=YYYY-MM` | Laporan bulanan (default: bulan transaksi terakhir) |
+| `GET /api/stok/laporan?date=YYYY-MM-DD` | Laporan harian |
 
 ---
 
-## 5. Halaman `/berangkas`
+## 6. Halaman `/berangkas`
 
-- Ringkasan: **Total · Siap · Dipinjam · Hilang · Rusak**.
-- Filter: pencarian (nama/SN/catatan) + status; pagination 20/halaman.
-- Tabel: Barang (+jenis) · SN · Durab · Status · Catatan · Aksi.
-- Form Tambah/Edit: nama barang (saran dari data lama), toggle senjata, SN, durab, status, catatan.
-- Hapus dengan konfirmasi.
-- Bahasa UI: Indonesia, tema gelap sama seperti WD/Kegiatan.
+Sub-tab: **Stok · Catat · Riwayat · Laporan · Barang · Unit & SN**
 
----
-
-## 6. Validasi
-
-- Nama barang wajib, 2–100 karakter.
-- SN wajib bila `isWeapon`; maks. 100 karakter; unik (case-insensitive).
-- Durab opsional, bulat 0–100.
-- Status harus salah satu enum.
-- Catatan opsional, maks. 500 karakter.
-- Non-senjata: SN & durab disimpan `null`.
+- **Stok** — kartu nilai stok/jenis/tipis/habis, pencarian, filter kategori, tabel per kategori.
+  Klik nama barang → modal batch & riwayat keluar.
+- **Catat** — dua panel: *Barang masuk* (barang, jumlah, harga, tanggal; detail lain opsional) dan
+  *Barang keluar* (barang, jumlah, jenis, tanggal). Setelah simpan, stok terbaru langsung tampil.
+- **Riwayat** — semua masuk/keluar, filter jenis, rentang tanggal, pencarian, pagination.
+- **Laporan** — bulanan (per kategori, awal/masuk/keluar/akhir/nilai) dan harian; tombol Cetak/PDF
+  dengan CSS cetak khusus.
+- **Barang** — katalog: kategori, satuan, stok minimum, mode lacak, aktif/nonaktif.
+- **Unit & SN** — modul v1 (per unit senjata), tidak berubah.
 
 ---
 
-## 7. Belum / fase berikutnya
+## 7. Import data Oktober 2026
 
-1. ~~Isi data 18 unit DA~~ — **sudah diisi 14 Nov 2026**: 18 unit DA (16 `DIPINJAM`, 1 `SIAP`, 1 `HILANG`), durab terisi 2 unit.
-2. ~~Integrasi WD~~ — **sudah jalan (14 Nov 2026):** status unit mengikuti WD lewat SN (ambil → `DIPINJAM`, kembali → `SIAP`, hilang → `HILANG`, hapus WD → `SIAP`).
-3. **Import massal** — tempel daftar SN (format stok) → banyak baris sekaligus.
-4. **Riwayat perubahan** status/kondisi per unit.
-5. **Qty untuk barang non-senjata** (amunisi/gear) bila diperlukan.
+Sumber: spreadsheet bulanan `STOK GUDANG OKTOBER 2026` + harian (24 sheet) untuk harga satuan.
+Skrip: `/.scratch/berangkas-data/import-oktober.py` → `import-oktober.sql`.
+
+Hasil:
+
+| Item | Jumlah |
+|---|---|
+| Barang katalog | 50 |
+| Batch masuk | 147 (251.624 unit) |
+| Transaksi keluar | 77 (82.944 unit) |
+| Sisa stok | 168.680 unit |
+| Barang punya harga | 25 / 50 |
+| Selisih vs sheet lama | 3 barang |
+
+Selisih yang **sengaja** berbeda dari sheet (sheet lama salah hitung):
+
+| Barang | Sheet | Hitungan |
+|---|---:|---:|
+| DOUBLE ACTION | 85 | **87** (0+100−78 ditulis 20, seharusnya 22) |
+| VEST KOTA | 1 | **11** (20+50−59 ditulis 1) |
+| ALUMINIUM | 3.333 | **3.332** (2.362+1.157−187) |
+
+Catatan: baris dengan nama barang kosong (sel gabungan) ikut dibaca dengan nama baris sebelumnya;
+tanpa itu 3 barang lain (BIBIT KECUBUNG, MENTAHAN KECUBUNG, RUBBER) juga tampak selisih.
+
+---
+
+## 8. Belum / berikutnya
+
+1. **Opname** — hitung fisik vs sistem, buat koreksi otomatis.
+2. **Integrasi WD** — WD ambil memotong stok, kembali menambah batch `RETUR`, hilang → `HILANG`;
+   barang WD dipilih dari katalog, bukan teks bebas.
+3. **Import 415 SN** dari sheet harian ke Unit & SN (sekarang baru 18 unit).
+4. **Import batch massal** — tempel banyak baris sekaligus (seperti kerja di sheet).
+5. **Riwayat & audit** — siapa mengubah apa; `LOG_CHANNEL_ID` masih kosong.
+6. **Bot Discord** — `/stok`, rekap harian otomatis, alert stok tipis.
+7. **Harga historis** — 25 barang belum punya harga, jadi nilai stok belum lengkap.

@@ -26,6 +26,7 @@ export function actorOf(user, displayName) {
 export async function api(path, { method = "GET", body, actor } = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (process.env.BOT_API_SECRET) headers["x-bot-secret"] = process.env.BOT_API_SECRET;
   // Dibaca di server (src/lib/audit.ts) untuk mengisi "siapa yang mengubah".
   if (actor) {
     headers["x-actor-source"] = "discord";

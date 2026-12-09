@@ -7,6 +7,7 @@ import { formatDateId, daysBetween, todayWib } from "@/lib/dates";
 import { Modal } from "@/components/modal";
 import { Button, Field, inputClass } from "@/components/ui";
 import { useToast } from "@/components/toast";
+import { NumberInput } from "@/components/number-input";
 
 type ReturnProps = { record: WdRecord; onClose: () => void; onSaved: () => void };
 
@@ -78,13 +79,9 @@ export function WdReturnModal({ record, onClose, onSaved }: ReturnProps) {
             label={`Durab dikembalikan (%)${record.isWeapon ? "" : " — tidak perlu"}`}
             error={errors.durabilityReturn}
           >
-            <input
-              className={inputClass}
-              type="number"
-              min={0}
-              max={100}
+            <NumberInput
               value={durabilityReturn}
-              onChange={(e) => setDurabilityReturn(e.target.value)}
+              onValueChange={setDurabilityReturn}
               placeholder={
                 record.durabilityStart !== null
                   ? `Awal ${record.durabilityStart}% — boleh sama`

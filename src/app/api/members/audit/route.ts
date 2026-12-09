@@ -1,9 +1,11 @@
 import type { NextRequest } from "next/server";
+import { connection } from "next/server";
 import { listMemberAudits } from "@/lib/audit";
 import { handleError } from "@/lib/errors";
 
 /** GET /api/members/audit?memberId=1&search=nama&pageSize=50 */
 export async function GET(request: NextRequest) {
+  await connection();
   try {
     const sp = request.nextUrl.searchParams;
     const rawId = sp.get("memberId");

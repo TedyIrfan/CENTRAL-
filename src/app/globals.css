@@ -7,16 +7,16 @@
    ------------------------------------------------------------------ */
 
 :root {
-  --paper: #f7f6f2;
+  --paper: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f1efe9;
+  --surface-2: #f4f4f5;
 
-  --ink: #14130f;
-  --ink-2: #4e4c45;
-  --ink-3: #7a776d;
+  --ink: #111113;
+  --ink-2: #52525b;
+  --ink-3: #71717a;
 
-  --line: #e2dfd7;
-  --line-2: #cfcbc0;
+  --line: #e4e4e7;
+  --line-2: #d4d4d8;
 
   --ok: #1d7a4c;
   --ok-soft: #e7f2ec;
@@ -55,6 +55,8 @@
 html {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
+  /* Header sticky tidak menutupi elemen yang menerima fokus / anchor */
+  scroll-padding-top: 68px;
 }
 
 body {
@@ -66,14 +68,44 @@ body {
 }
 
 ::selection {
-  background: rgb(20 19 15 / 0.14);
+  background: rgb(17 17 19 / 0.12);
+}
+
+/* Lompat ke konten: tersembunyi sampai menerima fokus keyboard */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: var(--radius-field);
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform 0.15s ease-out;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Deret tab yang bisa digeser: sembunyikan scrollbar, tetap bisa di-scroll */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Select native tetap dipakai (aksesibilitas + keyboard bawaan), panahnya diganti */
 .select-chevron {
   appearance: none;
   padding-right: 30px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%237a776d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2373716a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 9px center;
   background-size: 13px 13px;
@@ -120,7 +152,48 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .fade-in,
-  .flash-ring {
+  .flash-ring,
+  .animate-pulse {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Cetak laporan Berangkas — bersih tanpa navigasi.
+   ------------------------------------------------------------------ */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  header,
+  .print-hide {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .print-break {
+    break-inside: avoid;
+  }
+
+  table {
+    font-size: 11px;
+  }
+
+  .overflow-x-auto {
+    overflow: visible !important;
   }
 }

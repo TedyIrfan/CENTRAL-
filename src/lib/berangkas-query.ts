@@ -1,0 +1,157 @@
+import { Prisma, WeaponStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { ApiError } from "@/lib/errors";
+import { STATUSES, fail, type Fields } from "@/lib/berangkas-parse";
+import { serialize } from "@/lib/berangkas-serialize";
+
+// ---------- query ----------
+
+export type VaultListParams = {
+  search?: string;
+  status?: string;
+  name?: string;
+  itemId?: number;
+  page: number;
+  pageSize: number;
+};
+
+export function parseVaultListParams(sp: URLSearchParams): VaultListParams {
+  const errors: Fields = {};
+  const result: VaultListParams = { page: 1, pageSize: 20 };
+
+  const search = sp.get("search");
+  if (search?.trim()) result.search = search.trim();
+
+  const name = sp.get("name");
+  if (name?.trim()) result.name = name.trim();
+
+  const itemId = sp.get("itemId");
+  if (itemId) {
+    if (!/^\d+$/.test(itemId)) errors.itemId = "itemId tidak valid";
+    else result.itemId = Number(itemId);
+  }
+
+  const status = sp.get("status");
+  if (status) {
+    if (!STATUSES.includes(status)) errors.status = `status harus salah satu dari: ${STATUSES.join(", ")}`;
+    else result.status = status;
+  }
+
+  const page = sp.get("page");
+  if (page) {
+    if (!/^\d+$/.test(page) || Number(page) < 1 || Number(page) > 1_000_000) errors.page = "page tidak valid";
+    else result.page = Number(page);
+  }
+
+  const pageSize = sp.get("pageSize");
+  if (pageSize) {
+    if (!/^\d+$/.test(pageSize) || Number(pageSize) < 1 || Number(pageSize) > 100) {
+      errors.pageSize = "pageSize harus 1-100";
+    } else result.pageSize = Number(pageSize);
+  }
+
+  if (Object.keys(errors).length) fail(errors);
+  return result;
+}
+
+function buildWhere(p: Pick<VaultListParams, "search" | "status" | "name" | "itemId">) {
+  const where: Prisma.VaultItemWhereInput = {};
+  if (p.status) where.status = p.status as WeaponStatus;
+  if (p.itemId) where.itemId = p.itemId;
+  if (p.name) where.name = { contains: p.name, mode: "insensitive" };
+  if (p.search) {
+    where.OR = [
+      { name: { contains: p.search, mode: "insensitive" } },
+      { serialNumber: { contains: p.search, mode: "insensitive" } },
+      { holder: { contains: p.search, mode: "insensitive" } },
+      { enteredBy: { contains: p.search, mode: "insensitive" } },
+      { releasedBy: { contains: p.search, mode: "insensitive" } },
+      { note: { contains: p.search, mode: "insensitive" } },
+    ];
+  }
+  return where;
+}
+
+export async function listVault(p: VaultListParams) {
+  const where = buildWhere(p);
+  const [total, rows] = await Promise.all([
+    prisma.vaultItem.count({ where }),
+    prisma.vaultItem.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      skip: (p.page - 1) * p.pageSize,
+      take: p.pageSize,
+    }),
+  ]);
+  return {
+    data: rows.map(serialize),
+    meta: { page: p.page, pageSize: p.pageSize, total, totalPages: Math.ceil(total / p.pageSize) },
+  };
+}
+
+export async function vaultStats(itemId?: number) {
+  const grouped = await prisma.vaultItem.groupBy({
+    by: ["status"],
+    where: itemId ? { itemId } : {},
+    _count: { _all: true },
+  });
+  const counts = Object.fromEntries(Object.values(WeaponStatus).map((s) => [s, 0])) as Record<WeaponStatus, number>;
+  for (const g of grouped) counts[g.status] = g._count._all;
+  return {
+    total: grouped.reduce((n, g) => n + g._count._all, 0),
+    tersedia: counts.TERSEDIA,
+    dialokasikan: counts.DIALOKASIKAN,
+    dipinjam: counts.DIPINJAM,
+    jaminan: counts.JAMINAN,
+    terjual: counts.TERJUAL,
+    hilang: counts.HILANG,
+    rusak: counts.RUSAK,
+  };
+}
+
+export async function weaponInfo(id: number) {
+  const item = await prisma.item.findUnique({
+    where: { id },
+    select: { id: true, name: true, trackMode: true, unit: true },
+  });
+  if (!item) throw new ApiError(404, "Senjata tidak ditemukan");
+
+  const [opening, incoming, outgoing, left] = await Promise.all([
+    prisma.stockBatch.aggregate({
+      where: { itemId: id, origin: "OPNAME" },
+      _sum: { qtyIn: true },
+    }),
+    prisma.stockBatch.aggregate({
+      where: { itemId: id, origin: { not: "OPNAME" } },
+      _sum: { qtyIn: true },
+    }),
+    prisma.stockOut.aggregate({ where: { itemId: id }, _sum: { qty: true } }),
+    prisma.stockBatch.aggregate({ where: { itemId: id }, _sum: { qtyLeft: true } }),
+  ]);
+
+  return {
+    item,
+    stats: await vaultStats(id),
+    ledger: {
+      awal: opening._sum.qtyIn ?? 0,
+      masuk: incoming._sum.qtyIn ?? 0,
+      keluar: outgoing._sum.qty ?? 0,
+      akhir: left._sum.qtyLeft ?? 0,
+    },
+  };
+}
+
+export async function vaultNames() {
+  const rows = await prisma.vaultItem.findMany({
+    distinct: ["name"],
+    orderBy: { name: "asc" },
+    select: { name: true },
+  });
+  return rows.map((r) => r.name);
+}
+
+export async function getVault(id: number) {
+  const row = await prisma.vaultItem.findUnique({ where: { id } });
+  if (!row) throw new ApiError(404, "Barang Berangkas tidak ditemukan");
+  return serialize(row);
+}

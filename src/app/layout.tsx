@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Nav } from "@/components/nav";
 import { ToastProvider } from "@/components/toast";
@@ -26,9 +27,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <a href="#konten" className="skip-link">
+          Lewati ke konten
+        </a>
         <ToastProvider>
-          <Nav />
-          <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4">{children}</main>
+          <Suspense fallback={<div className="h-[52px] border-b border-line bg-paper" />}>
+            <Nav />
+          </Suspense>
+          <main
+            id="konten"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-4 focus:outline-none"
+          >
+            {children}
+          </main>
         </ToastProvider>
       </body>
     </html>

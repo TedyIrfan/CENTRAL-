@@ -1,6 +1,6 @@
 # PROGRESS — Central T
 
-Catatan progres per modul. Terakhir diperbarui: **15 Nov 2026**.
+Catatan progres per modul. Terakhir diperbarui: **22 Nov 2026**.
 
 Status modul **Struktur & Anggota** menurut pemilik proyek: **99% selesai** (belum ditutup).
 Modul **WD (Withdraw)** selesai di web & bot; akses channel sudah diberikan dan **auto-catat
@@ -22,6 +22,7 @@ Modul **Kegiatan** sudah jalan di web & bot; **akses channel kegiatan juga sudah
 | **WD (Withdraw)** | ✅ selesai | ✅ terpasang, auto-catat chat sudah diuji | tinggal uji klik ✅ kartu |
 | Kegiatan | ✅ selesai | ✅ terpasang, channel sudah bisa diakses | tinggal uji kirim format |
 | Berangkas | ✅ sederhana (DB + API + web) | – | 18 unit DA terisi |
+| **Keuangan** | ✅ v1 + impor Oktober 2026 | – | buku kas, crafting, hutang |
 
 ---
 
@@ -605,4 +606,117 @@ sekarang hanya untuk **BIG HOMIES** atau **Administrator / Manage Server**.
 **Catatan:** slash command global (`/anggota tambah`, `/anggota hapus`, dst.) **masih** memakai
 pagar lama (`ALLOWED_USER_IDS` + role + admin). Kalau mau slash command juga BIG HOMIES-only,
 bilang — satu baris perubahan.
+
+---
+
+## 17. Polish UI/UX (21 Nov 2026)
+
+Poles ringan di atas "kertas & tinta" — identitas visual tidak diubah, hanya detail yang
+menambah kejelasan dan aksesibilitas.
+
+- **Aksesibilitas**: skip link "Lewati ke konten" (muncul saat Tab), modal menahan fokus
+  (`Tab`/`Shift+Tab` berputar di dialog), fokus awal ke field pertama, fokus kembali ke tombol
+  pemicu saat ditutup, `aria-labelledby` pada dialog. `--ink-3` digelapkan ke `#73716a` supaya
+  teks meta lolos kontras 4.5:1.
+- **Struktur**: panel Ringkasan menampilkan total anggota dan titik warna yang memetakan status
+  ke titik pada kartu; tooltip kartu menyertakan status; hasil pencarian menampilkan
+  "x dari y anggota cocok" + tombol hapus pencarian.
+- **Umpan balik**: toast memakai ikon (bukan hanya warna), error diumumkan `role="alert"`;
+  tombol punya feedback tekan; tombol ikon 32px.
+- **Loading**: skeleton baris untuk Anggota/Berangkas/Laporan (bukan teks "Memuat…").
+- **Empty state**: judul + aksi (hapus filter / buka tab Barang) pada halaman terkait; laporan
+  minggu tanpa transaksi menampilkan state kosong, bukan 7 baris tanda hubung.
+- **Cetak**: `scroll-padding-top` agar fokus tidak tertutup header sticky.
+
+**Verifikasi (21 Nov 2026):** `tsc --noEmit` bersih, `eslint` untuk file yang diubah tidak
+menambah error baru, screenshot `/`, `/anggota`, `/berangkas`, `/berangkas/laporan`
+(1440×1000). Uji keyboard via CDP: skip link terlihat saat Tab; modal — 20×Tab + 8×Shift+Tab
+tetap di dalam dialog; Esc menutup dan fokus kembali ke tombol "Anggota".
+
+---
+
+## 18. Senjata: Barang masuk / keluar berbasis SN (21 Nov 2026)
+
+Halaman detail senjata (`/berangkas/senjata/[id]`, mis. DOUBLE ACTION) kini memakai istilah
+yang sama dengan tab Catat.
+
+| Sebelum | Sesudah |
+|---|---|
+| Tombol **Depo SN** | **+ Barang masuk** |
+| Tombol **WD SN** | **− Barang keluar** |
+| Tombol **+ Unit** (tambah unit tanpa batch) | dihapus — semua unit masuk lewat SN agar stok ikut tercatat |
+| Judul modal "Depo"/"WD" | "Barang masuk"/"Barang keluar" |
+
+- **Wajib SN**: kedua modal memakai satu textarea SN (boleh 1 SN, boleh tempel hingga 1.000;
+  dipisah baris/spasi/koma). Server sudah menolak SN kosong/dobel dan SN yang tidak tersedia.
+- **Keterangan keluar wajib**: modal Barang keluar punya field Keterangan (maks. 300 karakter,
+  tombol simpan nonaktif sampai terisi). Server `POST /api/berangkas/wd-bulk` menolak tanpa
+  keterangan (422) dan menyimpannya di `StockOut.note` **serta** `VaultItem.note`, sehingga
+  alasan keluar tampil di kolom **Catatan** pada daftar SN.
+- **Edit per unit** (ikon pensil) tetap ada untuk koreksi SN/durab/status.
+- **Cari SN sebagian**: pencarian server sudah `contains`; placeholder + petunjuk dibuat eksplisit
+  ("ketik 456 → SN123456") dan potongan yang cocok di-highlight kuning di kolom SN.
+- Loading memakai skeleton baris; empty state punya tombol "Barang masuk"/"Hapus filter".
+
+**Verifikasi (21 Nov 2026):** `tsc --noEmit` bersih; `eslint` tanpa error baru; cari `186` di
+DOUBLE ACTION → 6 unit, potongan SN tersorot; `POST /api/berangkas/wd-bulk` tanpa keterangan →
+422 dengan field `note`; `POST /api/berangkas/bulk` dengan SN dobel → 409. Screenshot:
+`shot-senjata-masuk.png`, `shot-senjata-keluar-modal.png`, `shot-senjata-masuk-modal.png`,
+`shot-senjata-cari-sn.png`.
+
+---
+
+## 19. Senjata: alokasi massal (22 Nov 2026)
+
+Status `DIALOKASIKAN` sebelumnya hanya bisa diubah satu unit lewat form edit. Sekarang modal
+**Barang keluar** punya jenis transaksi baru:
+
+| Jenis | Status unit | Potong batch/StockOut |
+|---|---|---|
+| **Alokasi (belum bayar)** | `DIALOKASIKAN` | tidak |
+| **Lepas alokasi** | `TERSEDIA` | tidak |
+| Jual | `TERJUAL` | ya |
+
+- Alokasi: paste daftar SN, isi calon pembeli + keterangan; unit disisihkan tanpa mengurangi stok.
+- Saat lunas: paste SN yang sama → **Jual** (server menerima unit `DIALOKASIKAN`), stok baru turun.
+- Batal: paste SN → **Lepas alokasi**; pemegang dikosongkan.
+- Halaman senjata menampilkan angka **Dialokasikan**; tabel Berangkas menambah kolomnya.
+
+**Verifikasi:** 13/13 uji integrasi lolos (alokasi tidak mengubah batch/StockOut, lepas alokasi
+kembali TERSEDIA, Jual dari DIALOKASIKAN memotong stok + satu baris `StockOut`). `tsc` & ESLint
+bersih. Kode: `src/lib/berangkas.ts`, `src/app/berangkas/senjata/[id]/page.tsx`.
+
+---
+
+## 20. Keuangan: buku kas + crafting + impor Oktober (22 Nov 2026)
+
+Modul baru `/keuangan` dengan buku besar `finance_entries` dan `crafting_runs`.
+
+- Dua kantong: **UANG PUTIH** dan **UANG MERAH**.
+- Jenis transaksi: **PENGELUARAN · PENJUALAN · KAS/MODAL · HUTANG** (hutang/event/minus
+  tercatat sendiri, sesuai sheet).
+- **Crafting** jadi fitur khusus: biaya bahan (HPP) vs hasil jual → laba per batch.
+- Ringkasan otomatis: laba kotor = penjualan − pengeluaran; laba bersih = laba kotor + kas − hutang.
+- Tip/bonus (mis. TIP TUAN EWOK) masuk `PENGELUARAN` kelompok `OPERASIONAL`.
+- Impor data Oktober 2026 dari tab ringkasan: **69 transaksi + 4 batch crafting**.
+
+| Pemeriksaan impor | Nilai | Status |
+|---|---:|---|
+| Putih · pengeluaran | 27.461.416 | ✅ |
+| Putih · penjualan | 57.981.150 | ✅ |
+| Putih · kas | 30.500.000 | ✅ |
+| Putih · hutang | 44.156.170 | ✅ |
+| Merah · pengeluaran | 71.570.000 | ✅ |
+| Merah · penjualan | 37.900.000 | ✅ |
+| Merah · kas | 51.629.814 | ✅ |
+| Merah · hutang | 6.923.000 | ✅ |
+| Crafting · biaya / jual | 13.502.280 / 34.378.000 | ✅ |
+
+Laba bersih: Putih **16.863.564**, Merah **11.036.814**, gabungan **27.900.378** — sama dengan
+sheet. Detail: `PRD-KEUANGAN.md`. Skrip impor: `scripts/import-keuangan.mjs`.
+Screenshot: `shot-keuangan.png`.
+
+**Verifikasi:** 10/10 total cocok; CRUD transaksi (create/patch/delete) dan crafting
+(create/patch/delete) diuji lewat API; `tsc` & ESLint bersih; halaman `/keuangan` 200 dan seluruh
+4 batch crafting ter-render.
 

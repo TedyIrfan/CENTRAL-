@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { verifyBotSecret } from "@/lib/session";
 import type { AuditSource, MemberAuditAction, Prisma } from "@prisma/client";
 
 /** Pelaku perubahan: dari web (tanpa login) atau dari bot Discord (ada nama & ID). */
@@ -27,7 +28,10 @@ function clip(value: string | null | undefined, max: number): string | null {
  */
 export function actorFromRequest(request: Request): Actor {
   const headers = request.headers;
-  const source: AuditSource = headers.get("x-actor-source") === "discord" ? "DISCORD" : "WEB";
+  const isDiscord =
+    headers.get("x-actor-source") === "discord" &&
+    verifyBotSecret(headers.get("x-bot-secret"));
+  const source: AuditSource = isDiscord ? "DISCORD" : "WEB";
   const rawName = headers.get("x-actor-name");
   let name: string | null = null;
   if (rawName) {

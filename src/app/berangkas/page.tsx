@@ -1,48 +1,38 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api-client";
-import { VAULT_STATUS_OPTIONS, type VaultItem, type VaultStats } from "@/lib/types";
-import { VaultFormModal } from "@/components/vault-form";
-import { Modal } from "@/components/modal";
+import type { StockCategory, StockRow, StockStats } from "@/lib/types";
 import {
-  Badge,
   Button,
   EmptyState,
   IconButton,
-  PageHeader,
   Panel,
+  RowsSkeleton,
   SearchInput,
   Stat,
   StatStrip,
+  StockStatusBadge,
   selectClass,
   tableClass,
   tdClass,
   thClass,
   theadRowClass,
 } from "@/components/ui";
-import { IconPencil, IconPlus, IconTrash } from "@/components/icons";
-import { useToast } from "@/components/toast";
-
-type Meta = { page: number; pageSize: number; total: number; totalPages: number };
-
-export default function BerangkasPage() {
-  const toast = useToast();
-
-  const [items, setItems] = useState<VaultItem[]>([]);
-  const [meta, setMeta] = useState<Meta>({ page: 1, pageSize: 20, total: 0, totalPages: 0 });
-  const [stats, setStats] = useState<VaultStats | null>(null);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
+import { IconBox, IconPencil, IconPlus } from "@/components/icons";
+import { ItemFormModal, type EditableItem } from "@/components/item-form";
+import { formatNum, formatRp, formatTanggal } from "@/lib/format";
+export default function StokPage() {
+  const [rows, setRows] = useState<StockRow[]>([]);
+  const [stats, setStats] = useState<StockStats | null>(null);
+  const [categories, setCategories] = useState<StockCategory[]>([]);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-
-  const [form, setForm] = useState<{ item?: VaultItem } | null>(null);
-  const [deleting, setDeleting] = useState<VaultItem | null>(null);
+  const [category, setCategory] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [formModal, setFormModal] = useState<{ item?: EditableItem } | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput), 250);
@@ -52,100 +42,81 @@ export default function BerangkasPage() {
   const load = useCallback(async () => {
     const qs = new URLSearchParams();
     if (search) qs.set("search", search);
-    if (status) qs.set("status", status);
-    qs.set("page", String(page));
+    if (category) qs.set("category", category);
     try {
-      const [list, st] = await Promise.all([
-        api<{ data: VaultItem[]; meta: Meta }>(`/api/berangkas?${qs}`),
-        api<{ data: VaultStats }>("/api/berangkas/stats"),
-      ]);
-      setItems(list.data);
-      setMeta(list.meta);
-      setStats(st.data);
+      const res = await api<{ data: StockRow[]; stats: StockStats; categories: StockCategory[] }>(
+        `/api/stok?${qs}`,
+      );
+      setRows(res.data);
+      setStats(res.stats);
+      setCategories(res.categories);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat data");
+      setError(e instanceof Error ? e.message : "Gagal memuat stok");
     } finally {
       setLoading(false);
     }
-  }, [search, status, page]);
+  }, [search, category]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 
-  const loadNames = useCallback(async () => {
-    try {
-      const res = await api<{ data: string[] }>("/api/berangkas/names");
-      setSuggestions(res.data);
-    } catch {
-      // saran nama tidak wajib
-    }
-  }, []);
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadNames();
-  }, [loadNames]);
+    const onChanged = () => {
+      load();
+    };
+    window.addEventListener("berangkas:changed", onChanged);
+    return () => window.removeEventListener("berangkas:changed", onChanged);
+  }, [load]);
 
-  async function confirmDelete() {
-    if (!deleting) return;
-    try {
-      await api(`/api/berangkas/${deleting.id}`, { method: "DELETE" });
-      toast(`${deleting.name} dihapus dari Berangkas`);
-      setDeleting(null);
-      await Promise.all([load(), loadNames()]);
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Gagal menghapus", "error");
-    }
-  }
+  const weaponRows = rows.filter((r) => r.trackMode === "SERIAL");
+  const otherRows = rows.filter((r) => r.trackMode !== "SERIAL");
+  const showWeapons = weaponRows.length > 0;
+  const groups = categories
+    .map((cat) => ({
+      code: cat.code,
+      label: cat.label,
+      rows: otherRows.filter((r) => r.category === cat.code),
+    }))
+    .filter((g) => g.rows.length > 0)
+    // Kategori yang punya barang terbaru tampil paling atas; barisnya sudah
+    // terurut terbaru-dulu dari API.
+    .sort(
+      (a, b) =>
+        new Date(b.rows[0].createdAt).getTime() - new Date(a.rows[0].createdAt).getTime(),
+    );
 
-  const filtering = Boolean(search || status);
+  const filtering = Boolean(search || category);
+  const totalUnits = weaponRows.reduce((n, r) => n + (r.units?.total ?? 0), 0);
 
   return (
     <div>
-      <PageHeader
-        title="Berangkas"
-        description={loading ? "Memuat…" : `${meta.total} unit${filtering ? " (terfilter)" : ""}`}
-        actions={
-          <Button variant="primary" onClick={() => setForm({})}>
-            <IconPlus /> Barang
-          </Button>
-        }
-      />
-
-      <StatStrip cols="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat label="Total unit" value={stats?.total} />
-        <Stat label="Siap" value={stats?.siap} tone="text-ok" />
-        <Stat label="Dipinjam" value={stats?.dipinjam} tone="text-warn" />
-        <Stat label="Hilang" value={stats?.hilang} tone={stats?.hilang ? "text-bad" : "text-ink"} />
-        <Stat label="Rusak" value={stats?.rusak} />
+      <StatStrip cols="grid-cols-2 lg:grid-cols-4">
+        <Stat label="Nilai stok" value={formatRp(stats?.value ?? 0)} />
+        <Stat label="Jenis barang" value={stats?.items ?? "—"} />
+        <Stat label="Unit senjata" value={formatNum(totalUnits)} />
+        <Stat label="Stok habis" value={stats?.empty ?? "—"} tone={stats?.empty ? "text-bad" : "text-ink"} />
       </StatStrip>
 
-      <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_170px]">
+      <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_200px] print-hide">
         <SearchInput
-          placeholder="Cari nama barang, SN, atau catatan…"
+          placeholder="Cari barang…"
           value={searchInput}
-          onChange={(e) => {
-            setSearchInput(e.target.value);
-            setPage(1);
-          }}
+          onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Cari barang"
         />
         <select
           className={selectClass}
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter status"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          aria-label="Filter kategori"
         >
-          <option value="">Semua status</option>
-          {VAULT_STATUS_OPTIONS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
+          <option value="">Semua kategori</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.code}>
+              {c.label}
             </option>
           ))}
         </select>
@@ -160,117 +131,217 @@ export default function BerangkasPage() {
         </div>
       )}
 
-      {!loading && !error && items.length === 0 ? (
-        <EmptyState>
+      {loading ? (
+        <Panel>
+          <RowsSkeleton rows={7} cols={5} />
+        </Panel>
+      ) : rows.length === 0 ? (
+        <EmptyState
+          title={filtering ? "Tidak ada yang cocok" : "Katalog masih kosong"}
+          icon={<IconBox size={18} />}
+          action={
+            filtering ? (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setSearchInput("");
+                  setCategory("");
+                }}
+              >
+                Hapus filter
+              </Button>
+            ) : (
+              <Button size="sm" variant="primary" onClick={() => setFormModal({})}>
+                <IconPlus /> Tambah barang
+              </Button>
+            )
+          }
+        >
           {filtering
-            ? "Tidak ada barang yang cocok."
-            : "Berangkas masih kosong. Klik “Barang” untuk mulai mengisi stok."}
+            ? "Tidak ada barang yang cocok dengan pencarian atau kategori ini."
+            : "Belum ada barang di katalog. Tambahkan barang dulu lewat tombol Barang."}
         </EmptyState>
       ) : (
-        <Panel>
-          <div className="overflow-x-auto">
-            <table className={`${tableClass} min-w-[720px]`}>
-              <thead>
-                <tr className={theadRowClass}>
-                  <th className={thClass}>Barang</th>
-                  <th className={thClass}>SN</th>
-                  <th className={`${thClass} text-right`}>Durab</th>
-                  <th className={thClass}>Status</th>
-                  <th className={thClass}>Catatan</th>
-                  <th className={`${thClass} text-right`}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((it) => {
-                  const s = VAULT_STATUS_OPTIONS.find((o) => o.value === it.status);
-                  return (
-                    <tr key={it.id} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
-                      <td className={tdClass}>
-                        <div className="font-medium text-ink">{it.name}</div>
-                        <div className="text-[10.5px] text-ink-3">
-                          {it.isWeapon ? "senjata" : "barang"}
-                        </div>
-                      </td>
-                      <td className={`${tdClass} whitespace-nowrap font-mono text-[11px] text-ink-2`}>
-                        {it.serialNumber ?? "—"}
-                      </td>
-                      <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
-                        {it.durability === null ? "—" : `${it.durability}%`}
-                      </td>
-                      <td className={tdClass}>
-                        <Badge className={s?.className}>{s?.label ?? it.status}</Badge>
-                      </td>
-                      <td
-                        className={`${tdClass} max-w-[260px] truncate text-ink-2`}
-                        title={it.note ?? ""}
-                      >
-                        {it.note ?? <span className="text-ink-3">—</span>}
-                      </td>
-                      <td className={`${tdClass} text-right`}>
-                        <div className="flex justify-end gap-0.5">
-                          <IconButton label="Edit" onClick={() => setForm({ item: it })}>
-                            <IconPencil size={14} />
-                          </IconButton>
-                          <IconButton label="Hapus" tone="danger" onClick={() => setDeleting(it)}>
-                            <IconTrash size={14} />
-                          </IconButton>
-                        </div>
-                      </td>
+        <div className="space-y-4">
+          {showWeapons && (
+            <Panel>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line bg-surface-2/70 px-3 py-2">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-2">
+                  Senjata
+                </h2>
+                <span className="text-[11px] text-ink-3">
+                  {weaponRows.length} jenis · stok dihitung per nomor seri
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className={`${tableClass} min-w-[900px]`}>
+                  <thead>
+                    <tr className={theadRowClass}>
+                      <th className={thClass}>Barang</th>
+                      <th className={`${thClass} text-right`}>Awal</th>
+                      <th className={`${thClass} text-right`}>Terjual</th>
+                      <th className={`${thClass} text-right`}>Dialokasikan</th>
+                      <th className={`${thClass} text-right`}>Dipinjam</th>
+                      <th className={`${thClass} text-right`}>Jaminan</th>
+                      <th className={`${thClass} text-right`}>Hilang</th>
+                      <th className={`${thClass} text-right`}>Stok akhir</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
+                  </thead>
+                  <tbody>
+                    {weaponRows.map((w) => (
+                      <tr key={w.id} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
+                        <td className={tdClass}>
+                          <Link
+                            href={`/berangkas/senjata/${w.id}`}
+                            className="font-medium text-ink hover:underline"
+                          >
+                            {w.name}
+                          </Link>
+                          <div className="text-[10.5px] text-ink-3">
+                            {(w.units?.total ?? 0) > 0
+                              ? `${formatNum(w.units?.total)} unit · ${formatNum(w.units?.withSn)} SN tercatat`
+                              : "belum ada SN"}
+                          </div>
+                        </td>
+                        <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
+                          {formatNum(w.ledger?.awal ?? 0)}
+                        </td>
+                        <td className={`${tdClass} tnum whitespace-nowrap text-right`}>
+                          {formatNum(w.ledger?.keluar ?? 0)}
+                        </td>
+                        <td className={`${tdClass} tnum whitespace-nowrap text-right text-warn`}>
+                          {formatNum(w.units?.dialokasikan ?? 0)}
+                        </td>
+                        <td className={`${tdClass} tnum whitespace-nowrap text-right text-warn`}>
+                          {formatNum(w.units?.dipinjam ?? 0)}
+                        </td>
+                        <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
+                          {formatNum(w.units?.jaminan ?? 0)}
+                        </td>
+                        <td
+                          className={`${tdClass} tnum whitespace-nowrap text-right ${
+                            w.units?.hilang ? "text-bad" : "text-ink-2"
+                          }`}
+                        >
+                          {formatNum(w.units?.hilang ?? 0)}
+                        </td>
+                        <td className={`${tdClass} tnum whitespace-nowrap text-right font-semibold`}>
+                          {formatNum(w.ledger?.akhir ?? 0)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          )}
+
+          {groups.length > 0 && (
+            <Panel>
+              <div className="overflow-x-auto">
+                <table className={`${tableClass} min-w-[720px]`}>
+                  <thead>
+                    <tr className={theadRowClass}>
+                      <th className={thClass}>Barang</th>
+                      <th className={`${thClass} text-right`}>Stok</th>
+                      <th className={`${thClass} text-right`}>Nilai</th>
+                      <th className={thClass}>Status</th>
+                      <th className={`${thClass} w-10 print-hide`}>
+                        <span className="sr-only">Aksi</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groups.map((group) => (
+                      <CategoryRows
+                        key={group.code}
+                        label={group.label}
+                        count={group.rows.length}
+                        rows={group.rows}
+                        onEdit={(row) => setFormModal({ item: row })}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          )}
+        </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-ink-3">
-        <span className="tnum">
-          {meta.total} unit{filtering ? " (terfilter)" : ""} · halaman {meta.page} dari{" "}
-          {meta.totalPages || 1}
-        </span>
-        <div className="flex gap-2">
-          <Button size="sm" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-            Sebelumnya
-          </Button>
-          <Button
-            size="sm"
-            disabled={meta.totalPages === 0 || page >= meta.totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Berikutnya
-          </Button>
-        </div>
-      </div>
+      <p className="mt-3 text-[11.5px] text-ink-3">
+        {filtering
+          ? `${rows.length} barang cocok dengan filter.`
+          : "Klik barang untuk buka halaman depo / WD-nya."}
+      </p>
 
-      {form && (
-        <VaultFormModal
-          item={form.item}
-          suggestions={suggestions}
-          onClose={() => setForm(null)}
+      {formModal && (
+        <ItemFormModal
+          item={formModal.item}
+          categories={categories}
+          onClose={() => setFormModal(null)}
           onSaved={() => {
-            setForm(null);
+            setFormModal(null);
             load();
-            loadNames();
           }}
         />
       )}
-
-      {deleting && (
-        <Modal title="Hapus barang dari Berangkas?" onClose={() => setDeleting(null)}>
-          <p className="text-[13px] text-ink-2">
-            <b className="text-ink">{deleting.name}</b>
-            {deleting.serialNumber ? ` — SN ${deleting.serialNumber}` : ""} akan dihapus permanen.
-          </p>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button onClick={() => setDeleting(null)}>Batal</Button>
-            <Button variant="danger" onClick={confirmDelete}>
-              Hapus
-            </Button>
-          </div>
-        </Modal>
-      )}
     </div>
+  );
+}
+
+function CategoryRows({
+  label,
+  count,
+  rows,
+  onEdit,
+}: {
+  label: string;
+  count: number;
+  rows: StockRow[];
+  onEdit: (row: StockRow) => void;
+}) {
+  return (
+    <>
+      <tr className="border-y border-line bg-surface-2/70">
+        <td colSpan={5} className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-2">
+          {label} <span className="font-normal text-ink-3">· {count} barang</span>
+        </td>
+      </tr>
+      {rows.map((r) => (
+        <tr key={r.id} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
+          <td className={tdClass}>
+            <Link
+              href={`/berangkas/item/${r.id}`}
+              className="text-left font-medium text-ink hover:underline"
+            >
+              {r.name}
+            </Link>
+            <div className="text-[10.5px] text-ink-3">
+              {r.batchCount > 0 ? `${r.batchCount} batch` : "tanpa batch"}
+              {r.lastAt ? ` · terakhir ${formatTanggal(r.lastAt)}` : ""}
+              {!r.active ? " · nonaktif" : ""}
+            </div>
+          </td>
+          <td className={`${tdClass} tnum whitespace-nowrap text-right`}>
+            <span className={r.stock <= 0 ? "font-semibold text-bad" : "font-semibold"}>
+              {formatNum(r.stock)}
+            </span>{" "}
+            <span className="text-[11px] text-ink-3">{r.unit}</span>
+          </td>
+          <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
+            {r.value > 0 ? formatRp(r.value) : "—"}
+          </td>
+          <td className={tdClass}>
+            <StockStatusBadge stock={r.stock} />
+          </td>
+          <td className={`${tdClass} text-right print-hide`}>
+            <IconButton label={`Edit ${r.name}`} onClick={() => onEdit(r)}>
+              <IconPencil size={14} />
+            </IconButton>
+          </td>
+        </tr>
+      ))}
+    </>
   );
 }

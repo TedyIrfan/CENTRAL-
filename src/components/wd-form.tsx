@@ -10,6 +10,7 @@ import { MemberPicker, type MemberOption } from "@/components/member-picker";
 import { Button, Field, inputClass } from "@/components/ui";
 import { IconAlert } from "@/components/icons";
 import { useToast } from "@/components/toast";
+import { NumberInput } from "@/components/number-input";
 
 export type { MemberOption };
 
@@ -134,13 +135,9 @@ export function WdFormModal({ members, suggestions, record, onClose, onSaved }: 
             />
           </Field>
           <Field label="Durab awal (%)" error={errors.durabilityStart}>
-            <input
-              className={inputClass}
-              type="number"
-              min={0}
-              max={100}
+            <NumberInput
               value={durabilityStart}
-              onChange={(e) => setDurabilityStart(e.target.value)}
+              onValueChange={setDurabilityStart}
               disabled={!isWeapon}
             />
           </Field>
@@ -148,13 +145,7 @@ export function WdFormModal({ members, suggestions, record, onClose, onSaved }: 
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Qty (PCS)" error={errors.qty}>
-            <input
-              className={inputClass}
-              type="number"
-              min={1}
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-            />
+            <NumberInput value={qty} onValueChange={setQty} />
           </Field>
           <Field label="Tanggal pengambilan" error={errors.takenAt}>
             <input
