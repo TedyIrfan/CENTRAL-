@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Pakai standalone untuk build Docker lokal; di Vercel gunakan output bawaan Vercel.
+  ...(process.env.VERCEL ? {} : { output: "standalone" }),
   // Izinkan HMR saat dev diakses lewat 127.0.0.1 (dipakai untuk screenshot headless).
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   async redirects() {
