@@ -30,11 +30,11 @@ export function SnSerialsInput({
         placeholder={" Tempel SN bisa lebih dari satu"}
         autoFocus
       />
-      <span className="mt-1 block text-[11.5px] text-ink-3">
-        {count > 0
-          ? `${count} SN terbaca · ${unit}`
-          : "Belum ada SN — barang masuk dan keluar wajib memakai SN."}
-      </span>
+      {count > 0 && (
+        <span className="mt-1 block text-[11.5px] text-ink-3">
+          {count} SN terbaca · {unit}
+        </span>
+      )}
     </label>
   );
 }

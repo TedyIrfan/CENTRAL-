@@ -1,7 +1,13 @@
-import { FinanceFund } from "@prisma/client";
+import { FinanceFund, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
-import { recordStockExpense, recordStockSale } from "@/lib/keuangan-stock";
+import {
+  deleteStockFinance,
+  recordStockExpense,
+  recordStockSale,
+  syncStockExpense,
+  syncStockSale,
+} from "@/lib/keuangan-stock";
 import {
   FUNDING_OPTIONS,
   ORIGIN_OPTIONS,
@@ -205,5 +211,297 @@ export async function createOut(input: Record<string, unknown>) {
     out: { id: result.id, qty: result.qty, occurredAt: result.occurredAt.toISOString() },
     item: { id: item!.id, name: item!.name, unit: item!.unit },
     stock: await stockOf(item!.id),
+  };
+}
+
+function parseFundField(raw: unknown, errors: Fields): FinanceFund | null {
+  if (raw === undefined || raw === null || raw === "") return null;
+  const upper = typeof raw === "string" ? raw.toUpperCase() : "";
+  if ((Object.values(FinanceFund) as string[]).includes(upper)) {
+    return upper as FinanceFund;
+  }
+  errors.fund = "Kantong keuangan tidak valid";
+  return null;
+}
+
+/**
+ * Hitung ulang `qtyLeft` seluruh batch satu barang memakai urutan FIFO
+ * (batch terlama dikonsumsi lebih dulu) agar selalu konsisten setelah edit/hapus.
+ */
+async function recalculateItemFifo(
+  tx: Prisma.TransactionClient,
+  itemId: number,
+  unit: string,
+  errorField?: string,
+) {
+  const [batches, outAgg] = await Promise.all([
+    tx.stockBatch.findMany({
+      where: { itemId },
+      orderBy: [{ receivedAt: "asc" }, { id: "asc" }],
+      select: { id: true, qtyIn: true, qtyLeft: true },
+    }),
+    tx.stockOut.aggregate({ where: { itemId }, _sum: { qty: true } }),
+  ]);
+
+  const totalIn = batches.reduce((n, b) => n + b.qtyIn, 0);
+  const totalOut = outAgg._sum.qty ?? 0;
+
+  if (totalIn < totalOut) {
+    const msg = `Total stok masuk (${totalIn} ${unit}) kurang dari total keluar (${totalOut} ${unit})`;
+    throw new ApiError(422, msg, errorField ? { [errorField]: msg } : undefined);
+  }
+
+  let remainingOut = totalOut;
+  for (const batch of batches) {
+    const consumed = Math.min(batch.qtyIn, remainingOut);
+    const nextLeft = batch.qtyIn - consumed;
+    if (nextLeft !== batch.qtyLeft) {
+      await tx.stockBatch.update({ where: { id: batch.id }, data: { qtyLeft: nextLeft } });
+    }
+    remainingOut -= consumed;
+  }
+}
+
+export async function updateBatch(id: number, input: Record<string, unknown>) {
+  const current = await prisma.stockBatch.findUnique({
+    where: { id },
+    include: { item: { include: { category: { select: { code: true } } } } },
+  });
+  if (!current) throw new ApiError(404, "Catatan barang masuk tidak ditemukan");
+
+  const existingFinance = await prisma.financeEntry.findUnique({
+    where: { source_refId: { source: "BERANGKAS_MASUK", refId: id } },
+    select: { fund: true },
+  });
+
+  const errors: Fields = {};
+  const nextQty =
+    "qty" in input
+      ? (parseIntField(input.qty, errors, "qty", "Jumlah", { min: 1, max: 1_000_000_000 }) ?? current.qtyIn)
+      : current.qtyIn;
+  const nextUnitCost =
+    "unitCost" in input
+      ? (parseIntField(input.unitCost, errors, "unitCost", "Harga satuan", {
+          min: 0,
+          max: 1_000_000_000_000,
+          optional: true,
+        }) ?? null)
+      : current.unitCost;
+  const nextQuality =
+    "quality" in input
+      ? (parseIntField(input.quality, errors, "quality", "Kesehatan", {
+          min: 0,
+          max: 100,
+          optional: true,
+        }) ?? null)
+      : current.quality;
+  const nextFunding =
+    "funding" in input
+      ? (parseEnum(input.funding, FUNDING, errors, "funding", "Sumber dana") ?? current.funding)
+      : current.funding;
+  const nextOrigin =
+    "origin" in input
+      ? (parseEnum(input.origin, ORIGINS, errors, "origin", "Asal barang") ?? current.origin)
+      : current.origin;
+  const nextParty =
+    "party" in input ? (parseText(input.party, errors, "party", "Dari / pihak", 100) ?? null) : current.party;
+  const nextPj =
+    "pj" in input
+      ? (parseText(input.pj, errors, "pj", "PJ", 100) ?? null)
+      : "party" in input
+        ? null
+        : current.pj;
+  const nextNote =
+    "note" in input ? (parseText(input.note, errors, "note", "Catatan", 300) ?? null) : current.note;
+  const nextDate =
+    "date" in input ? (parseDate(input.date, errors, "date", "Tanggal") ?? current.receivedAt) : current.receivedAt;
+  const nextFund = "fund" in input ? parseFundField(input.fund, errors) : (existingFinance?.fund ?? null);
+
+  if (current.item.trackMode === "SERIAL" && nextQty !== current.qtyIn) {
+    errors.qty = "Jumlah senjata mengikuti daftar SN — ubah di halaman detail senjata";
+  }
+
+  const willHaveExpense =
+    nextOrigin === "BELI" && nextFunding !== "FREE" && nextUnitCost !== null && nextUnitCost > 0;
+  if (willHaveExpense && !nextFund) {
+    errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
+  }
+
+  if (Object.keys(errors).length) fail(errors);
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const batch = await tx.stockBatch.update({
+      where: { id },
+      data: {
+        qtyIn: nextQty,
+        unitCost: nextUnitCost,
+        quality: nextQuality,
+        funding: nextFunding,
+        origin: nextOrigin,
+        party: nextParty,
+        pj: nextPj,
+        receivedAt: nextDate,
+        note: nextNote,
+      },
+    });
+
+    await recalculateItemFifo(tx, current.itemId, current.item.unit, "qty");
+
+    await syncStockExpense(tx, {
+      active: nextOrigin === "BELI" && nextFunding !== "FREE",
+      fund: nextFund,
+      category: current.item.category.code,
+      itemName: current.item.name,
+      qty: nextQty,
+      unitPrice: nextUnitCost,
+      date: nextDate,
+      pj: nextPj ?? nextParty,
+      note: nextNote,
+      refId: id,
+    });
+
+    return batch;
+  });
+
+  return {
+    batch: { id: updated.id, qtyIn: updated.qtyIn, receivedAt: updated.receivedAt.toISOString() },
+    item: { id: current.item.id, name: current.item.name, unit: current.item.unit },
+    stock: await stockOf(current.itemId),
+  };
+}
+
+export async function deleteBatch(id: number) {
+  const current = await prisma.stockBatch.findUnique({
+    where: { id },
+    include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
+  });
+  if (!current) throw new ApiError(404, "Catatan barang masuk tidak ditemukan");
+  if (current.item.trackMode === "SERIAL") {
+    throw new ApiError(422, "Hapus unit senjata dilakukan dari halaman detail senjata");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.stockBatch.delete({ where: { id } });
+    await recalculateItemFifo(tx, current.itemId, current.item.unit);
+    await deleteStockFinance(tx, "BERANGKAS_MASUK", id);
+  });
+
+  return {
+    id,
+    item: { id: current.item.id, name: current.item.name, unit: current.item.unit },
+    stock: await stockOf(current.itemId),
+  };
+}
+
+export async function updateOut(id: number, input: Record<string, unknown>) {
+  const current = await prisma.stockOut.findUnique({
+    where: { id },
+    include: { item: { include: { category: { select: { code: true } } } } },
+  });
+  if (!current) throw new ApiError(404, "Catatan barang keluar tidak ditemukan");
+
+  const existingFinance = await prisma.financeEntry.findUnique({
+    where: { source_refId: { source: "BERANGKAS_JUAL", refId: id } },
+    select: { fund: true },
+  });
+
+  const errors: Fields = {};
+  const nextQty =
+    "qty" in input
+      ? (parseIntField(input.qty, errors, "qty", "Jumlah", { min: 1, max: 1_000_000_000 }) ?? current.qty)
+      : current.qty;
+  const nextKind =
+    "kind" in input
+      ? (parseEnum(input.kind, OUT_KINDS as OutKind[], errors, "kind", "Jenis keluar") ?? current.kind)
+      : current.kind;
+  const rawUnitValue =
+    "unitValue" in input
+      ? (parseIntField(input.unitValue, errors, "unitValue", "Nilai satuan", {
+          min: 0,
+          max: 1_000_000_000_000,
+          optional: true,
+        }) ?? null)
+      : current.unitValue;
+  const nextUnitValue = nextKind === "JUAL" ? rawUnitValue : null;
+  const nextParty =
+    "party" in input ? (parseText(input.party, errors, "party", "Untuk / pihak", 100) ?? null) : current.party;
+  const nextPj =
+    "pj" in input ? (parseText(input.pj, errors, "pj", "PJ", 100) ?? null) : current.pj;
+  const nextNote =
+    "note" in input ? (parseText(input.note, errors, "note", "Catatan", 300) ?? null) : current.note;
+  const nextDate =
+    "date" in input ? (parseDate(input.date, errors, "date", "Tanggal") ?? current.occurredAt) : current.occurredAt;
+  const nextFund = "fund" in input ? parseFundField(input.fund, errors) : (existingFinance?.fund ?? null);
+
+  if (current.item.trackMode === "SERIAL" && nextQty !== current.qty) {
+    errors.qty = "Jumlah senjata mengikuti daftar SN — ubah di halaman detail senjata";
+  }
+
+  const willHaveSale = nextKind === "JUAL" && nextUnitValue !== null && nextUnitValue > 0;
+  if (willHaveSale && !nextFund) {
+    errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
+  }
+
+  if (Object.keys(errors).length) fail(errors);
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const out = await tx.stockOut.update({
+      where: { id },
+      data: {
+        qty: nextQty,
+        kind: nextKind,
+        unitValue: nextUnitValue,
+        party: nextParty,
+        pj: nextPj,
+        occurredAt: nextDate,
+        note: nextNote,
+      },
+    });
+
+    await recalculateItemFifo(tx, current.itemId, current.item.unit, "qty");
+
+    await syncStockSale(tx, {
+      active: nextKind === "JUAL",
+      fund: nextFund,
+      category: current.item.category.code,
+      itemName: current.item.name,
+      qty: nextQty,
+      unitPrice: nextUnitValue,
+      date: nextDate,
+      pj: nextPj ?? nextParty,
+      note: nextNote,
+      refId: id,
+    });
+
+    return out;
+  });
+
+  return {
+    out: { id: updated.id, qty: updated.qty, occurredAt: updated.occurredAt.toISOString() },
+    item: { id: current.item.id, name: current.item.name, unit: current.item.unit },
+    stock: await stockOf(current.itemId),
+  };
+}
+
+export async function deleteOut(id: number) {
+  const current = await prisma.stockOut.findUnique({
+    where: { id },
+    include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
+  });
+  if (!current) throw new ApiError(404, "Catatan barang keluar tidak ditemukan");
+  if (current.item.trackMode === "SERIAL") {
+    throw new ApiError(422, "Hapus transaksi keluar senjata dilakukan dari halaman detail senjata");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.stockOut.delete({ where: { id } });
+    await recalculateItemFifo(tx, current.itemId, current.item.unit);
+    await deleteStockFinance(tx, "BERANGKAS_JUAL", id);
+  });
+
+  return {
+    id,
+    item: { id: current.item.id, name: current.item.name, unit: current.item.unit },
+    stock: await stockOf(current.itemId),
   };
 }

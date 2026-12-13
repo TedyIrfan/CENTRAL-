@@ -112,7 +112,7 @@ export async function vaultStats(itemId?: number) {
 export async function weaponInfo(id: number) {
   const item = await prisma.item.findUnique({
     where: { id },
-    select: { id: true, name: true, trackMode: true, unit: true },
+    include: { category: { select: { id: true, code: true, label: true } } },
   });
   if (!item) throw new ApiError(404, "Senjata tidak ditemukan");
 
@@ -130,7 +130,18 @@ export async function weaponInfo(id: number) {
   ]);
 
   return {
-    item,
+    item: {
+      id: item.id,
+      name: item.name,
+      category: item.category.code,
+      categoryId: item.categoryId,
+      categoryLabel: item.category.label,
+      trackMode: item.trackMode,
+      unit: item.unit,
+      minStock: item.minStock,
+      note: item.note,
+      active: item.active,
+    },
     stats: await vaultStats(id),
     ledger: {
       awal: opening._sum.qtyIn ?? 0,

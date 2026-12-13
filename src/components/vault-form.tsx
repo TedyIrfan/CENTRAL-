@@ -7,6 +7,7 @@ import { Modal } from "@/components/modal";
 import { Button, Field, inputClass, selectClass } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { NumberInput } from "@/components/number-input";
+import { hariIni } from "@/lib/format";
 
 type Props = {
   item?: VaultItem;
@@ -15,6 +16,16 @@ type Props = {
   onClose: () => void;
   onSaved: () => void;
 };
+
+const OUT_STATUSES: VaultStatus[] = ["TERJUAL", "DIPINJAM", "JAMINAN", "HILANG", "RUSAK"];
+
+function holderLabelFor(status: VaultStatus) {
+  if (status === "TERJUAL") return "Nama pembeli";
+  if (status === "DIALOKASIKAN") return "Nama calon pembeli";
+  if (status === "DIPINJAM") return "Nama peminjam";
+  if (status === "JAMINAN") return "Nama penjamin";
+  return "Terakhir dipegang";
+}
 
 export function VaultFormModal({ item, suggestions, defaultName, onClose, onSaved }: Props) {
   const toast = useToast();
@@ -25,9 +36,25 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
     item?.durability !== null && item?.durability !== undefined ? String(item.durability) : "",
   );
   const [status, setStatus] = useState<VaultStatus>(item?.status ?? "TERSEDIA");
+  const [acquiredAt, setAcquiredAt] = useState(
+    item?.acquiredAt ? item.acquiredAt.slice(0, 10) : item ? "" : hariIni(),
+  );
+  const [leftAt, setLeftAt] = useState(item?.leftAt ? item.leftAt.slice(0, 10) : "");
+  const [unitCost, setUnitCost] = useState(
+    item?.unitCost !== null && item?.unitCost !== undefined ? String(item.unitCost) : "",
+  );
+  const [salePrice, setSalePrice] = useState(
+    item?.salePrice !== null && item?.salePrice !== undefined ? String(item.salePrice) : "",
+  );
+  const [enteredBy, setEnteredBy] = useState(item?.enteredBy ?? "");
+  const [releasedBy, setReleasedBy] = useState(item?.releasedBy ?? "");
+  const [holder, setHolder] = useState(item?.holder ?? "");
   const [note, setNote] = useState(item?.note ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+
+  const isOut = OUT_STATUSES.includes(status);
+  const hasExitSection = status !== "TERSEDIA";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -40,13 +67,20 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
       serialNumber: isWeapon ? serialNumber : null,
       durability: durability.trim() === "" ? null : Number(durability),
       status,
+      acquiredAt: acquiredAt || null,
+      leftAt: isOut ? (leftAt || null) : null,
+      unitCost: unitCost === "" ? null : Number(unitCost),
+      salePrice: salePrice === "" ? null : Number(salePrice),
+      enteredBy: enteredBy.trim() || null,
+      releasedBy: hasExitSection ? (releasedBy.trim() || null) : null,
+      holder: hasExitSection ? (holder.trim() || null) : null,
       note,
     };
 
     try {
       if (item) {
         await api(`/api/berangkas/${item.id}`, { method: "PATCH", body });
-        toast(`${item.name} diperbarui`);
+        toast(`${item.serialNumber ?? item.name} diperbarui`);
       } else {
         await api("/api/berangkas", { method: "POST", body });
         toast(`${name.trim()} ditambahkan ke Berangkas`);
@@ -61,7 +95,11 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
   }
 
   return (
-    <Modal title={item ? `Edit ${item.name}` : "Tambah barang ke Berangkas"} onClose={onClose}>
+    <Modal
+      title={item ? `Edit ${item.serialNumber ? `${item.name} · ${item.serialNumber}` : item.name}` : "Tambah barang ke Berangkas"}
+      onClose={onClose}
+      size="lg"
+    >
       <form onSubmit={submit} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Nama barang" error={errors.name}>
@@ -79,6 +117,18 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
               ))}
             </datalist>
           </Field>
+          <Field label="SN / serial number" error={errors.serialNumber}>
+            <input
+              className={`${inputClass} font-mono`}
+              value={serialNumber}
+              onChange={(e) => setSerialNumber(e.target.value)}
+              placeholder={isWeapon ? "Serial number" : "Tidak perlu untuk barang ini"}
+              disabled={!isWeapon}
+            />
+          </Field>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Status" error={errors.status}>
             <select
               className={selectClass}
@@ -92,9 +142,97 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
               ))}
             </select>
           </Field>
+          <Field label="Durab (%)" error={errors.durability}>
+            <NumberInput
+              value={durability}
+              onValueChange={setDurability}
+              disabled={!isWeapon}
+            />
+          </Field>
         </div>
 
-        <label className="flex items-center gap-2 text-[12.5px] text-ink-2">
+        <div className="space-y-3 rounded-field border border-line bg-surface-2/40 p-3">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+            Data masuk
+          </div>
+          <div className={`grid gap-3 ${hasExitSection ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+            <Field label="Tanggal masuk" error={errors.acquiredAt}>
+              <input
+                className={inputClass}
+                type="date"
+                value={acquiredAt}
+                onChange={(e) => setAcquiredAt(e.target.value)}
+              />
+            </Field>
+            <Field label="Harga satuan (Rp)" error={errors.unitCost}>
+              <NumberInput value={unitCost} onValueChange={setUnitCost} />
+            </Field>
+            {!hasExitSection && (
+              <Field label="Harga jual (Rp)" error={errors.salePrice}>
+                <NumberInput value={salePrice} onValueChange={setSalePrice} />
+              </Field>
+            )}
+            <Field label="Penanggung jawab masuk" error={errors.enteredBy}>
+              <input
+                className={inputClass}
+                value={enteredBy}
+                onChange={(e) => setEnteredBy(e.target.value)}
+                placeholder="Nama penyetor"
+              />
+            </Field>
+          </div>
+        </div>
+
+        {hasExitSection && (
+          <div className="space-y-3 rounded-field border border-line bg-surface-2/40 p-3">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+              {status === "DIALOKASIKAN" ? "Data alokasi" : "Data keluar"}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {isOut && (
+                <Field label="Tanggal keluar" error={errors.leftAt}>
+                  <input
+                    className={inputClass}
+                    type="date"
+                    value={leftAt}
+                    onChange={(e) => setLeftAt(e.target.value)}
+                  />
+                </Field>
+              )}
+              <Field label="Harga terjual (Rp)" error={errors.salePrice}>
+                <NumberInput value={salePrice} onValueChange={setSalePrice} placeholder="0" />
+              </Field>
+              <Field label="Nama penanggung jawab" error={errors.releasedBy}>
+                <input
+                  className={inputClass}
+                  value={releasedBy}
+                  onChange={(e) => setReleasedBy(e.target.value)}
+                  placeholder="Yang mengeluarkan"
+                />
+              </Field>
+              <Field label={holderLabelFor(status)} error={errors.holder}>
+                <input
+                  className={inputClass}
+                  value={holder}
+                  onChange={(e) => setHolder(e.target.value)}
+                  placeholder={holderLabelFor(status)}
+                />
+              </Field>
+            </div>
+          </div>
+        )}
+
+        <Field label="Keterangan" error={errors.note}>
+          <textarea
+            className={`${inputClass} min-h-[64px] resize-y`}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Contoh: barang tidak di Renzo / luting mapendos"
+            maxLength={300}
+          />
+        </Field>
+
+        <label className="flex items-center gap-2 text-[12px] text-ink-3">
           <input
             type="checkbox"
             className="h-3.5 w-3.5 accent-ink"
@@ -104,41 +242,12 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
           Senjata — wajib SN
         </label>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="SN / serial number" error={errors.serialNumber}>
-            <input
-              className={`${inputClass} font-mono`}
-              value={serialNumber}
-              onChange={(e) => setSerialNumber(e.target.value)}
-              placeholder={isWeapon ? "Serial number" : "Tidak perlu untuk barang ini"}
-              disabled={!isWeapon}
-            />
-          </Field>
-          <Field label="Durab (%)" error={errors.durability}>
-            <NumberInput
-              value={durability}
-              onValueChange={setDurability}
-              placeholder="Opsional"
-              disabled={!isWeapon}
-            />
-          </Field>
-        </div>
-
-        <Field label="Catatan (opsional)" error={errors.note}>
-          <textarea
-            className={`${inputClass} min-h-[60px] resize-y`}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Contoh: barang tidak di Renzo / luting mapendos"
-          />
-        </Field>
-
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" onClick={onClose}>
             Batal
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? "Menyimpan…" : item ? "Simpan" : "Tambah"}
+            {saving ? "Menyimpan…" : item ? "Simpan perubahan" : "Tambah"}
           </Button>
         </div>
       </form>

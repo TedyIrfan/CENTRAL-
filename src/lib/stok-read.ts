@@ -211,6 +211,26 @@ export async function itemDetail(id: number) {
     },
   });
   if (!item) throw new ApiError(404, "Barang tidak ditemukan");
+
+  const batchIds = item.batches.map((b) => b.id);
+  const outIds = item.outs.map((o) => o.id);
+  const [inFinances, outFinances] = await Promise.all([
+    batchIds.length
+      ? prisma.financeEntry.findMany({
+          where: { source: "BERANGKAS_MASUK", refId: { in: batchIds } },
+          select: { refId: true, fund: true },
+        })
+      : Promise.resolve([]),
+    outIds.length
+      ? prisma.financeEntry.findMany({
+          where: { source: "BERANGKAS_JUAL", refId: { in: outIds } },
+          select: { refId: true, fund: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  const inFundById = new Map(inFinances.map((f) => [f.refId!, f.fund]));
+  const outFundById = new Map(outFinances.map((f) => [f.refId!, f.fund]));
+
   const stock = item.batches.reduce((n, b) => n + b.qtyLeft, 0);
   const value = item.batches.reduce((n, b) => n + (b.unitCost ?? 0) * b.qtyLeft, 0);
   return {
@@ -222,6 +242,7 @@ export async function itemDetail(id: number) {
       qtyIn: b.qtyIn,
       qtyLeft: b.qtyLeft,
       unitCost: b.unitCost,
+      fund: inFundById.get(b.id) ?? null,
       quality: b.quality,
       funding: b.funding,
       origin: b.origin,
@@ -235,6 +256,7 @@ export async function itemDetail(id: number) {
       kind: o.kind,
       qty: o.qty,
       unitValue: o.unitValue,
+      fund: outFundById.get(o.id) ?? null,
       party: o.party,
       pj: o.pj,
       occurredAt: o.occurredAt.toISOString(),

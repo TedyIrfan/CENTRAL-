@@ -1,7 +1,7 @@
 import { VAULT_STATUS_OPTIONS, type VaultItem } from "@/lib/types";
 import { IconButton, Panel, tableClass, tdClass, thClass, theadRowClass } from "@/components/ui";
 import { IconPencil, IconTrash } from "@/components/icons";
-import { formatTanggal } from "@/lib/format";
+import { formatRp, formatTanggal } from "@/lib/format";
 
 /** Tabel unit senjata per nomor seri (satu SN = satu unit). */
 export function SnUnitTable({
@@ -75,6 +75,11 @@ export function SnUnitTable({
                   </td>
                   <td className={`${tdClass} whitespace-nowrap text-ink-2`}>
                     {buyer ?? <span className="text-ink-3">—</span>}
+                    {(out || allocated) && it.salePrice !== null && (
+                      <span className="block tnum text-[10.5px] font-normal text-ink-3">
+                        {formatRp(it.salePrice)}
+                      </span>
+                    )}
                   </td>
                   <td className={`${tdClass} text-right`}>
                     <div className="flex justify-end gap-0.5">

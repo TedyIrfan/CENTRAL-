@@ -182,6 +182,7 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
         ...(rules.unit === "TERSEDIA" ? { holder: null } : holder ? { holder } : {}),
         // Alokasi belum keluar gudang, jadi tanggal keluar dikosongkan.
         leftAt: rules.leaves ? occurredAt : null,
+        ...(kind === "JUAL" && unitValue !== null ? { salePrice: unitValue } : {}),
       },
     });
 

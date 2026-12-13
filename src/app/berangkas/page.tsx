@@ -23,6 +23,7 @@ import {
 import { IconBox, IconPencil, IconPlus } from "@/components/icons";
 import { ItemFormModal, type EditableItem } from "@/components/item-form";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
+import { printStokNotaPdf } from "@/lib/berangkas-pdf";
 export default function StokPage() {
   const [rows, setRows] = useState<StockRow[]>([]);
   const [stats, setStats] = useState<StockStats | null>(null);
@@ -70,6 +71,14 @@ export default function StokPage() {
     window.addEventListener("berangkas:changed", onChanged);
     return () => window.removeEventListener("berangkas:changed", onChanged);
   }, [load]);
+
+  useEffect(() => {
+    const onPrintPdf = () => {
+      printStokNotaPdf({ rows, categories, categoryFilter: category });
+    };
+    window.addEventListener("berangkas:print-pdf", onPrintPdf);
+    return () => window.removeEventListener("berangkas:print-pdf", onPrintPdf);
+  }, [rows, categories, category]);
 
   const weaponRows = rows.filter((r) => r.trackMode === "SERIAL");
   const otherRows = rows.filter((r) => r.trackMode !== "SERIAL");
@@ -185,6 +194,9 @@ export default function StokPage() {
                       <th className={`${thClass} text-right`}>Jaminan</th>
                       <th className={`${thClass} text-right`}>Hilang</th>
                       <th className={`${thClass} text-right`}>Stok akhir</th>
+                      <th className={`${thClass} w-10 print-hide`}>
+                        <span className="sr-only">Aksi</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -227,6 +239,11 @@ export default function StokPage() {
                         </td>
                         <td className={`${tdClass} tnum whitespace-nowrap text-right font-semibold`}>
                           {formatNum(w.ledger?.akhir ?? 0)}
+                        </td>
+                        <td className={`${tdClass} text-right print-hide`}>
+                          <IconButton label={`Edit ${w.name}`} onClick={() => setFormModal({ item: w })}>
+                            <IconPencil size={14} />
+                          </IconButton>
                         </td>
                       </tr>
                     ))}

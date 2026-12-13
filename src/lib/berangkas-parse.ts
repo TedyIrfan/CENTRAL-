@@ -82,6 +82,61 @@ export function parseWeapon(v: unknown): boolean {
   return v === undefined ? true : v === true;
 }
 
+export function parseOptionalText(
+  v: unknown,
+  field: string,
+  label: string,
+  max: number,
+  errors: Fields,
+): string | null | undefined {
+  if (v === null || v === undefined || (typeof v === "string" && v.trim() === "")) return null;
+  if (typeof v !== "string") {
+    errors[field] = `${label} harus berupa teks`;
+    return;
+  }
+  const text = v.trim();
+  if (text.length > max) {
+    errors[field] = `${label} maksimal ${max} karakter`;
+    return;
+  }
+  return text;
+}
+
+export function parseOptionalDate(
+  v: unknown,
+  field: string,
+  label: string,
+  errors: Fields,
+): Date | null | undefined {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    errors[field] = `${label} harus format YYYY-MM-DD`;
+    return;
+  }
+  const [y, m, d] = v.split("-").map(Number);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  if (parsed.getUTCFullYear() !== y || parsed.getUTCMonth() !== m - 1 || parsed.getUTCDate() !== d) {
+    errors[field] = `${label} tidak valid`;
+    return;
+  }
+  return parsed;
+}
+
+export function parseOptionalPrice(
+  v: unknown,
+  field: string,
+  label: string,
+  errors: Fields,
+): number | null | undefined {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "string" ? Number(v) : v;
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 1_000_000_000_000) {
+    errors[field] = `${label} harus bilangan bulat minimal 0`;
+    return;
+  }
+  return n;
+}
+
 export async function assertSerialFree(serial: string, exceptId?: number) {
   const existing = await prisma.vaultItem.findFirst({
     where: {

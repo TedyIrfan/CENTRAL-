@@ -44,33 +44,57 @@ export async function listHistory(p: HistoryParams) {
     needBatches
       ? prisma.stockBatch.findMany({
           where: range ? { receivedAt: range } : {},
-          include: { item: { select: { id: true, name: true, unit: true } } },
+          include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
         })
       : Promise.resolve([]),
     needOuts
       ? prisma.stockOut.findMany({
           where: range ? { occurredAt: range } : {},
-          include: { item: { select: { id: true, name: true, unit: true } } },
+          include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
         })
       : Promise.resolve([]),
     needMoves
       ? prisma.stockCategoryMove.findMany({
           where: range ? { movedAt: range } : {},
-          include: { item: { select: { id: true, name: true, unit: true } } },
+          include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
         })
       : Promise.resolve([]),
   ]);
 
+  const batchIds = batches.map((b) => b.id);
+  const outIds = outs.map((o) => o.id);
+  const [inFinances, outFinances] = await Promise.all([
+    batchIds.length
+      ? prisma.financeEntry.findMany({
+          where: { source: "BERANGKAS_MASUK", refId: { in: batchIds } },
+          select: { refId: true, fund: true },
+        })
+      : Promise.resolve([]),
+    outIds.length
+      ? prisma.financeEntry.findMany({
+          where: { source: "BERANGKAS_JUAL", refId: { in: outIds } },
+          select: { refId: true, fund: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  const inFundById = new Map(inFinances.map((f) => [f.refId!, f.fund]));
+  const outFundById = new Map(outFinances.map((f) => [f.refId!, f.fund]));
+
   const rows: HistoryRow[] = [
     ...batches.map((b) => ({
       id: `b${b.id}`,
+      rawId: b.id,
       type: "masuk" as const,
       at: b.receivedAt.toISOString(),
       itemId: b.item.id,
       itemName: b.item.name,
       unit: b.item.unit,
+      trackMode: b.item.trackMode,
       qty: b.qtyIn,
+      unitPrice: b.unitCost,
       value: b.unitCost === null ? null : b.unitCost * b.qtyIn,
+      fund: inFundById.get(b.id) ?? null,
+      kind: null,
       label: originLabel(b.origin),
       party: b.party,
       pj: b.pj,
@@ -78,13 +102,18 @@ export async function listHistory(p: HistoryParams) {
     })),
     ...outs.map((o) => ({
       id: `o${o.id}`,
+      rawId: o.id,
       type: "keluar" as const,
       at: o.occurredAt.toISOString(),
       itemId: o.item.id,
       itemName: o.item.name,
       unit: o.item.unit,
+      trackMode: o.item.trackMode,
       qty: o.qty,
+      unitPrice: o.unitValue,
       value: o.unitValue === null ? null : o.unitValue * o.qty,
+      fund: outFundById.get(o.id) ?? null,
+      kind: o.kind,
       label: kindLabel(o.kind),
       party: o.party,
       pj: o.pj,
@@ -92,13 +121,18 @@ export async function listHistory(p: HistoryParams) {
     })),
     ...moves.map((m) => ({
       id: `m${m.id}`,
+      rawId: m.id,
       type: "pindah" as const,
       at: m.movedAt.toISOString(),
       itemId: m.item.id,
       itemName: m.item.name,
       unit: m.item.unit,
+      trackMode: m.item.trackMode,
       qty: null,
+      unitPrice: null,
       value: null,
+      fund: null,
+      kind: null,
       label: `${m.fromCategory} → ${m.toCategory}`,
       party: null,
       pj: null,

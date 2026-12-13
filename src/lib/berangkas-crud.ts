@@ -7,6 +7,9 @@ import {
   parseDurability,
   parseName,
   parseNote,
+  parseOptionalDate,
+  parseOptionalPrice,
+  parseOptionalText,
   parseSerial,
   parseStatus,
   parseWeapon,
@@ -24,6 +27,13 @@ export async function createVault(input: Record<string, unknown>) {
   const durability = parseDurability(input.durability, errors);
   const status = parseStatus(input.status, errors) ?? WeaponStatus.TERSEDIA;
   const note = parseNote(input.note, errors);
+  const enteredBy = parseOptionalText(input.enteredBy, "enteredBy", "Penanggung jawab masuk", 100, errors);
+  const releasedBy = parseOptionalText(input.releasedBy, "releasedBy", "Penanggung jawab keluar", 100, errors);
+  const holder = parseOptionalText(input.holder, "holder", "Pembeli / pemegang", 100, errors);
+  const acquiredAt = parseOptionalDate(input.acquiredAt, "acquiredAt", "Tanggal masuk", errors);
+  const leftAt = parseOptionalDate(input.leftAt, "leftAt", "Tanggal keluar", errors);
+  const unitCost = parseOptionalPrice(input.unitCost, "unitCost", "Harga satuan", errors);
+  const salePrice = parseOptionalPrice(input.salePrice, "salePrice", "Harga jual", errors);
   if (Object.keys(errors).length) fail(errors);
 
   if (serialNumber) await assertSerialFree(serialNumber);
@@ -42,6 +52,13 @@ export async function createVault(input: Record<string, unknown>) {
       serialNumber,
       durability,
       status,
+      enteredBy,
+      releasedBy,
+      holder,
+      acquiredAt,
+      leftAt,
+      unitCost,
+      salePrice,
       note,
     },
   });
@@ -69,10 +86,26 @@ export async function updateVault(id: number, input: Record<string, unknown>) {
   if ("durability" in input) data.durability = parseDurability(input.durability, errors);
   if ("status" in input) data.status = parseStatus(input.status, errors);
   if ("note" in input) data.note = parseNote(input.note, errors);
+  if ("enteredBy" in input) {
+    data.enteredBy = parseOptionalText(input.enteredBy, "enteredBy", "Penanggung jawab masuk", 100, errors);
+  }
   if ("releasedBy" in input) {
-    const raw = typeof input.releasedBy === "string" ? input.releasedBy.trim() : "";
-    if (raw.length > 100) errors.releasedBy = "Yang mengeluarkan maksimal 100 karakter";
-    data.releasedBy = raw === "" ? null : raw;
+    data.releasedBy = parseOptionalText(input.releasedBy, "releasedBy", "Penanggung jawab keluar", 100, errors);
+  }
+  if ("holder" in input) {
+    data.holder = parseOptionalText(input.holder, "holder", "Pembeli / pemegang", 100, errors);
+  }
+  if ("acquiredAt" in input) {
+    data.acquiredAt = parseOptionalDate(input.acquiredAt, "acquiredAt", "Tanggal masuk", errors);
+  }
+  if ("leftAt" in input) {
+    data.leftAt = parseOptionalDate(input.leftAt, "leftAt", "Tanggal keluar", errors);
+  }
+  if ("unitCost" in input) {
+    data.unitCost = parseOptionalPrice(input.unitCost, "unitCost", "Harga satuan", errors);
+  }
+  if ("salePrice" in input) {
+    data.salePrice = parseOptionalPrice(input.salePrice, "salePrice", "Harga jual", errors);
   }
 
   if (Object.keys(errors).length) fail(errors);

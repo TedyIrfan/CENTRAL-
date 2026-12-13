@@ -177,6 +177,7 @@ export type VaultItem = {
   acquiredAt: string | null;
   leftAt: string | null;
   unitCost: number | null;
+  salePrice: number | null;
   note: string | null;
   createdAt: string;
   updatedAt: string;
@@ -336,13 +337,18 @@ export type CatalogItem = {
 
 export type HistoryRow = {
   id: string;
+  rawId?: number;
   type: "masuk" | "keluar" | "pindah";
   at: string;
   itemId: number;
   itemName: string;
   unit: string;
+  trackMode?: TrackMode;
   qty: number | null;
+  unitPrice?: number | null;
   value: number | null;
+  fund?: FinanceFund | null;
+  kind?: OutKind | null;
   label: string;
   party: string | null;
   pj: string | null;

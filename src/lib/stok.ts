@@ -28,4 +28,4 @@ export {
   deleteCategory,
   resolveCategoryId,
 } from "./stok-categories";
-export { createBatch, createOut } from "./stok-mutate";
+export { createBatch, createOut, updateBatch, deleteBatch, updateOut, deleteOut } from "./stok-mutate";

@@ -1,96 +1,113 @@
-import { Badge, Panel, tableClass, tdClass, thClass, theadRowClass } from "@/components/ui";
-import { formatNum, formatTanggal } from "@/lib/format";
-import type { RiwayatRow } from "@/lib/stok-riwayat";
+import { Badge, IconButton, Panel, tableClass, tdClass, thClass, theadRowClass } from "@/components/ui";
+import { IconPencil, IconTrash } from "@/components/icons";
+import { formatNum, formatRp, formatTanggal } from "@/lib/format";
+import { fundLabel } from "@/lib/keuangan-format";
+import type { ItemTxRow } from "@/lib/stok-riwayat";
 
-/** Riwayat transaksi satu barang: satu baris per batch masuk + barang keluarnya. */
-export function ItemRiwayatTable({ rows, unit }: { rows: RiwayatRow[]; unit: string }) {
+/** Riwayat transaksi satu barang (satu baris per masuk / keluar) dengan aksi edit & hapus. */
+export function ItemRiwayatTable({
+  rows,
+  unit,
+  onEdit,
+  onDelete,
+}: {
+  rows: ItemTxRow[];
+  unit: string;
+  onEdit: (row: ItemTxRow) => void;
+  onDelete: (row: ItemTxRow) => void;
+}) {
   return (
     <Panel>
       <div className="border-b border-line bg-surface-2/60 px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-2">
-        Riwayat
+        Riwayat transaksi
       </div>
       {rows.length === 0 ? (
         <p className="px-3 py-3 text-[12.5px] text-ink-3">Belum ada transaksi.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className={`${tableClass} min-w-[860px]`}>
+          <table className={`${tableClass} min-w-[960px]`}>
             <thead>
               <tr className={theadRowClass}>
-                <th className={thClass}>Tgl masuk</th>
-                <th className={thClass}>Tgl keluar</th>
-                <th className={thClass}>Penanggung jawab</th>
-                <th className={thClass}>Status</th>
+                <th className={thClass}>Tanggal</th>
+                <th className={thClass}>Jenis</th>
                 <th className={`${thClass} text-right`}>Jumlah</th>
+                <th className={`${thClass} text-right`}>Harga / Nilai</th>
+                <th className={thClass}>Penanggung jawab</th>
+                <th className={thClass}>Pembeli / Pihak</th>
                 <th className={thClass}>Catatan</th>
-                <th className={thClass}>Pembeli</th>
+                <th className={`${thClass} text-right`}>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
-                <tr key={r.key} className="border-b border-line/60 last:border-0">
-                  <td className={`${tdClass} tnum whitespace-nowrap text-ink-2`}>
-                    {r.receivedAt ? (
-                      formatTanggal(r.receivedAt)
-                    ) : (
-                      <span className="text-ink-3">—</span>
-                    )}
-                  </td>
-                  <td className={`${tdClass} tnum whitespace-nowrap text-ink-2`}>
-                    {r.leftAt ? (
-                      formatTanggal(r.leftAt)
-                    ) : (
-                      <span className="text-ink-3">—</span>
-                    )}
-                  </td>
-                  <td className={`${tdClass} whitespace-nowrap text-ink-2`}>
-                    {r.pj ?? <span className="text-ink-3">—</span>}
-                    {r.status !== "stored" && r.enteredBy && r.enteredBy !== r.pj && (
-                      <span className="block text-[10.5px] font-normal text-ink-3">
-                        masuk: {r.enteredBy}
-                      </span>
-                    )}
-                  </td>
-                  <td className={tdClass}>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge
-                        className={
-                          r.status === "stored"
-                            ? "text-ok"
-                            : r.status === "partial"
-                              ? "text-warn"
-                              : "text-ink-2"
-                        }
-                      >
-                        {r.status === "stored"
-                          ? "Tersimpan"
-                          : r.status === "partial"
-                            ? "Sebagian"
-                            : r.kindLabel === "Jual"
-                              ? "Terjual"
-                              : "Keluar"}
-                      </Badge>
-                      {r.kindLabel && (
-                        <span className="text-[10.5px] text-ink-3">{r.kindLabel}</span>
+              {rows.map((r) => {
+                const isMasuk = r.mode === "masuk";
+                const partial = isMasuk && r.qtyLeft > 0 && r.qtyLeft < r.qty;
+                const habis = isMasuk && r.qtyLeft <= 0;
+                return (
+                  <tr key={r.key} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
+                    <td className={`${tdClass} tnum whitespace-nowrap text-ink-2`}>
+                      {formatTanggal(r.date)}
+                    </td>
+                    <td className={tdClass}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge className={isMasuk ? "text-ok" : "text-warn"}>
+                          {isMasuk ? "Masuk" : r.label === "Jual" ? "Terjual" : "Keluar"}
+                        </Badge>
+                        <span className="text-[11px] text-ink-3">{r.label}</span>
+                      </div>
+                    </td>
+                    <td
+                      className={`${tdClass} tnum whitespace-nowrap text-right font-medium ${
+                        isMasuk ? "text-ok" : "text-ink"
+                      }`}
+                    >
+                      {isMasuk ? "+" : "−"}
+                      {formatNum(r.qty)}{" "}
+                      <span className="text-[11px] font-normal text-ink-3">{unit}</span>
+                      {partial && (
+                        <span className="block text-[10.5px] font-normal text-ink-3">
+                          sisa {formatNum(r.qtyLeft)}
+                        </span>
                       )}
-                    </div>
-                  </td>
-                  <td className={`${tdClass} tnum whitespace-nowrap text-right`}>
-                    {formatNum(r.qty)}{" "}
-                    <span className="text-[11px] text-ink-3">{unit}</span>
-                    {r.status === "partial" && (
-                      <span className="block text-[10.5px] font-normal text-ink-3">
-                        sisa {formatNum(r.qtyLeft ?? 0)}
-                      </span>
-                    )}
-                  </td>
-                  <td className={`${tdClass} text-ink-2`}>
-                    {r.note ?? <span className="text-ink-3">—</span>}
-                  </td>
-                  <td className={`${tdClass} whitespace-nowrap text-ink-2`}>
-                    {r.buyer ?? <span className="text-ink-3">—</span>}
-                  </td>
-                </tr>
-              ))}
+                      {habis && (
+                        <span className="block text-[10.5px] font-normal text-ink-3">habis</span>
+                      )}
+                    </td>
+                    <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
+                      {r.totalValue === null ? (
+                        <span className="text-ink-3">—</span>
+                      ) : (
+                        <>
+                          <div>{formatRp(r.totalValue)}</div>
+                          <div className="text-[10.5px] text-ink-3">
+                            {formatRp(r.unitPrice ?? 0)}/{unit.toLowerCase()}
+                            {r.fund ? ` · ${fundLabel(r.fund)}` : ""}
+                          </div>
+                        </>
+                      )}
+                    </td>
+                    <td className={`${tdClass} whitespace-nowrap text-ink-2`}>
+                      {r.pj ?? <span className="text-ink-3">—</span>}
+                    </td>
+                    <td className={`${tdClass} whitespace-nowrap text-ink-2`}>
+                      {r.buyer ?? <span className="text-ink-3">—</span>}
+                    </td>
+                    <td className={`${tdClass} max-w-[240px] truncate text-ink-2`} title={r.note ?? ""}>
+                      {r.note ?? <span className="text-ink-3">—</span>}
+                    </td>
+                    <td className={`${tdClass} whitespace-nowrap text-right`}>
+                      <div className="flex justify-end gap-0.5">
+                        <IconButton label="Edit transaksi" onClick={() => onEdit(r)}>
+                          <IconPencil size={14} />
+                        </IconButton>
+                        <IconButton label="Hapus transaksi" tone="danger" onClick={() => onDelete(r)}>
+                          <IconTrash size={14} />
+                        </IconButton>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

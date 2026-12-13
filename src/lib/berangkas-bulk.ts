@@ -56,6 +56,15 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
     unitCost = n as number;
   }
 
+  let salePrice: number | null = null;
+  if (input.salePrice !== undefined && input.salePrice !== null && input.salePrice !== "") {
+    const n = typeof input.salePrice === "string" ? Number(input.salePrice) : input.salePrice;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 1_000_000_000_000) {
+      fail({ salePrice: "Harga jual harus bilangan bulat" });
+    }
+    salePrice = n as number;
+  }
+
   const durability = parseDurability(input.durability, errors);
   const status = parseStatus(input.status, errors) ?? WeaponStatus.TERSEDIA;
 
@@ -129,6 +138,7 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
         acquiredAt: receivedAt,
         durability: durability ?? null,
         unitCost,
+        salePrice,
         note,
       })),
     });

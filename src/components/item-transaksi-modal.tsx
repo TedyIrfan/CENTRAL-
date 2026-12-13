@@ -13,13 +13,27 @@ import { Button, Field, inputClass, selectClass } from "@/components/ui";
 import { formatNum, hariIni } from "@/lib/format";
 import { NumberInput } from "@/components/number-input";
 
-/** Form modal untuk mencatat barang masuk / keluar pada satu barang. */
+export type ItemTransaksiInitial = {
+  id: number;
+  qty: number;
+  unitPrice: number | null;
+  fund: FinanceFund | null;
+  kind?: OutKind | null;
+  party: string | null;
+  pj: string | null;
+  date: string;
+  note: string | null;
+};
+
+/** Form modal untuk mencatat & mengedit barang masuk / keluar dengan format yang sama. */
 export function ItemTransaksiModal({
   title,
   itemId,
   unit,
   mode,
   stock,
+  initial,
+  lockQty = false,
   onClose,
   onSaved,
 }: {
@@ -28,22 +42,36 @@ export function ItemTransaksiModal({
   unit: string;
   mode: "masuk" | "keluar";
   stock?: number;
+  initial?: ItemTransaksiInitial;
+  lockQty?: boolean;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }) {
-  const [qty, setQty] = useState("");
-  const [harga, setHarga] = useState("");
-  const [fund, setFund] = useState<FinanceFund | "">("");
-  const [unitValue, setUnitValue] = useState("");
-  const [kind, setKind] = useState<OutKind>("DISTRIBUSI");
-  const [party, setParty] = useState("");
-  const [releasedBy, setReleasedBy] = useState("");
-  const [note, setNote] = useState("");
-  const [date, setDate] = useState(hariIni());
+  const isMasuk = mode === "masuk";
+  const isEdit = Boolean(initial);
+
+  const [qty, setQty] = useState(initial ? String(initial.qty) : "");
+  const [harga, setHarga] = useState(
+    isMasuk && initial?.unitPrice !== null && initial?.unitPrice !== undefined
+      ? String(initial.unitPrice)
+      : "",
+  );
+  const [fund, setFund] = useState<FinanceFund | "">(initial?.fund ?? "");
+  const [unitValue, setUnitValue] = useState(
+    !isMasuk && initial?.unitPrice !== null && initial?.unitPrice !== undefined
+      ? String(initial.unitPrice)
+      : "",
+  );
+  const [kind, setKind] = useState<OutKind>(initial?.kind ?? "DISTRIBUSI");
+  const [party, setParty] = useState(
+    initial ? (isMasuk ? (initial.party ?? initial.pj ?? "") : (initial.party ?? "")) : "",
+  );
+  const [releasedBy, setReleasedBy] = useState(initial?.pj ?? "");
+  const [note, setNote] = useState(initial?.note ?? "");
+  const [date, setDate] = useState(initial ? initial.date.slice(0, 10) : hariIni());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
-  const isMasuk = mode === "masuk";
   const partyMissing = party.trim() === "";
   const releasedByMissing = !isMasuk && releasedBy.trim() === "";
   const buyerLabel =
@@ -61,11 +89,11 @@ export function ItemTransaksiModal({
       setErrors({ pj: "Yang mengeluarkan wajib diisi" });
       return;
     }
-    if (isMasuk && harga !== "" && fund === "") {
+    if (isMasuk && harga !== "" && Number(harga) > 0 && fund === "") {
       setErrors({ fund: "Pilih kantong keuangan (Uang Putih / Uang Merah)" });
       return;
     }
-    if (!isMasuk && kind === "JUAL" && unitValue !== "" && fund === "") {
+    if (!isMasuk && kind === "JUAL" && unitValue !== "" && Number(unitValue) > 0 && fund === "") {
       setErrors({ fund: "Pilih kantong keuangan (Uang Putih / Uang Merah)" });
       return;
     }
@@ -73,36 +101,80 @@ export function ItemTransaksiModal({
     setSaving(true);
     try {
       if (isMasuk) {
-        const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>("/api/stok/masuk", {
-          method: "POST",
-          body: {
-            itemId,
-            qty: Number(qty || 0),
-            unitCost: harga === "" ? null : Number(harga),
-            funding: "KAS_CT",
-            fund: fund === "" ? null : fund,
-            party: party.trim(),
-            note: note.trim(),
-            date,
-          },
-        });
-        onSaved(`Barang masuk ${qty} ${res.data.item.unit} · stok ${formatNum(res.data.stock)}`);
+        if (initial) {
+          const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>(
+            `/api/stok/masuk/${initial.id}`,
+            {
+              method: "PATCH",
+              body: {
+                ...(lockQty ? {} : { qty: Number(qty || 0) }),
+                unitCost: harga === "" ? null : Number(harga),
+                fund: fund === "" ? null : fund,
+                party: party.trim(),
+                note: note.trim(),
+                date,
+              },
+            },
+          );
+          onSaved(`Barang masuk diperbarui · stok ${formatNum(res.data.stock)} ${res.data.item.unit}`);
+        } else {
+          const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>(
+            "/api/stok/masuk",
+            {
+              method: "POST",
+              body: {
+                itemId,
+                qty: Number(qty || 0),
+                unitCost: harga === "" ? null : Number(harga),
+                funding: "KAS_CT",
+                fund: fund === "" ? null : fund,
+                party: party.trim(),
+                note: note.trim(),
+                date,
+              },
+            },
+          );
+          onSaved(`Barang masuk ${qty} ${res.data.item.unit} · stok ${formatNum(res.data.stock)}`);
+        }
       } else {
-        const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>("/api/stok/keluar", {
-          method: "POST",
-          body: {
-            itemId,
-            qty: Number(qty || 0),
-            kind,
-            unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
-            fund: fund === "" ? null : fund,
-            party: party.trim(),
-            pj: releasedBy.trim(),
-            note: note.trim(),
-            date,
-          },
-        });
-        onSaved(`Barang keluar ${qty} ${res.data.item.unit} · sisa ${formatNum(res.data.stock)}`);
+        if (initial) {
+          const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>(
+            `/api/stok/keluar/${initial.id}`,
+            {
+              method: "PATCH",
+              body: {
+                ...(lockQty ? {} : { qty: Number(qty || 0) }),
+                kind,
+                unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
+                fund: kind === "JUAL" && fund !== "" ? fund : null,
+                party: party.trim(),
+                pj: releasedBy.trim(),
+                note: note.trim(),
+                date,
+              },
+            },
+          );
+          onSaved(`Barang keluar diperbarui · sisa ${formatNum(res.data.stock)} ${res.data.item.unit}`);
+        } else {
+          const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>(
+            "/api/stok/keluar",
+            {
+              method: "POST",
+              body: {
+                itemId,
+                qty: Number(qty || 0),
+                kind,
+                unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
+                fund: fund === "" ? null : fund,
+                party: party.trim(),
+                pj: releasedBy.trim(),
+                note: note.trim(),
+                date,
+              },
+            },
+          );
+          onSaved(`Barang keluar ${qty} ${res.data.item.unit} · sisa ${formatNum(res.data.stock)}`);
+        }
       }
     } catch (err) {
       const fields = (err as { fields?: Record<string, string> }).fields;
@@ -113,15 +185,25 @@ export function ItemTransaksiModal({
     }
   }
 
+  const qtyHint = lockQty
+    ? "Jumlah senjata mengikuti daftar SN — kelola SN di halaman senjata"
+    : !isMasuk && stock !== undefined
+      ? initial
+        ? `Stok tersedia ${formatNum(stock)} (maks ${formatNum(stock + initial.qty)} untuk transaksi ini)`
+        : `Stok tersedia ${formatNum(stock)}`
+      : undefined;
+
   return (
     <Modal title={title} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
-        <Field
-          label={`Jumlah (${unit})`}
-          error={errors.qty}
-          hint={isMasuk ? undefined : stock !== undefined ? `Stok tersedia ${formatNum(stock)}` : undefined}
-        >
-          <NumberInput value={qty} onValueChange={setQty} placeholder="0" autoFocus />
+        <Field label={`Jumlah (${unit})`} error={errors.qty} hint={qtyHint}>
+          <NumberInput
+            value={qty}
+            onValueChange={setQty}
+            placeholder="0"
+            disabled={lockQty}
+            autoFocus={!lockQty}
+          />
         </Field>
 
         {isMasuk ? (
@@ -129,11 +211,7 @@ export function ItemTransaksiModal({
             <Field label="Harga satuan (Rp)" error={errors.unitCost} hint="Boleh dikosongkan">
               <NumberInput value={harga} onValueChange={setHarga} placeholder="0" />
             </Field>
-            <Field
-              label="Kantong keuangan"
-              error={errors.fund}
-              hint="Wajib bila harga diisi"
-            >
+            <Field label="Kantong keuangan" error={errors.fund} hint="Wajib bila harga diisi">
               <select
                 className={selectClass}
                 value={fund}
@@ -169,11 +247,7 @@ export function ItemTransaksiModal({
               </Field>
             )}
             {kind === "JUAL" && (
-              <Field
-                label="Kantong keuangan"
-                error={errors.fund}
-                hint="Wajib bila harga jual diisi"
-              >
+              <Field label="Kantong keuangan" error={errors.fund} hint="Wajib bila harga jual diisi">
                 <select
                   className={selectClass}
                   value={fund}
@@ -190,16 +264,16 @@ export function ItemTransaksiModal({
             )}
           </div>
         )}
-        {isMasuk && harga !== "" && (
+        {isMasuk && harga !== "" && Number(harga) > 0 && (
           <p className="-mt-1 text-[11.5px] text-ink-3">
-            Harga × jumlah akan otomatis tercatat sebagai <b className="font-medium text-ink-2">pengeluaran</b>{" "}
-            di Keuangan.
+            Harga × jumlah akan otomatis {isEdit ? "diperbarui" : "tercatat"} sebagai{" "}
+            <b className="font-medium text-ink-2">pengeluaran</b> di Keuangan.
           </p>
         )}
-        {!isMasuk && kind === "JUAL" && unitValue !== "" && (
+        {!isMasuk && kind === "JUAL" && unitValue !== "" && Number(unitValue) > 0 && (
           <p className="-mt-1 text-[11.5px] text-ink-3">
-            Qty × harga jual akan otomatis tercatat sebagai <b className="font-medium text-ink-2">penjualan</b>{" "}
-            di Keuangan.
+            Qty × harga jual akan otomatis {isEdit ? "diperbarui" : "tercatat"} sebagai{" "}
+            <b className="font-medium text-ink-2">penjualan</b> di Keuangan.
           </p>
         )}
 
@@ -245,7 +319,13 @@ export function ItemTransaksiModal({
             variant="primary"
             disabled={saving || !qty || partyMissing || releasedByMissing}
           >
-            {saving ? "Menyimpan…" : isMasuk ? "Simpan masuk" : "Simpan keluar"}
+            {saving
+              ? "Menyimpan…"
+              : isEdit
+                ? "Simpan perubahan"
+                : isMasuk
+                  ? "Simpan masuk"
+                  : "Simpan keluar"}
           </Button>
         </div>
       </form>

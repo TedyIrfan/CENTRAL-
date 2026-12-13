@@ -59,6 +59,9 @@ export function BerangkasTabs() {
 
         {isStokPage && (
           <div className="flex items-center gap-2">
+            <Button onClick={() => window.dispatchEvent(new Event("berangkas:print-pdf"))}>
+              Cetak / PDF
+            </Button>
             <Button onClick={() => setManagingCategories(true)}>Kategori</Button>
             <Button variant="primary" onClick={() => setAddingItem(true)}>
               <IconPlus size={14} /> Barang

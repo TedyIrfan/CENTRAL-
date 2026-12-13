@@ -16,6 +16,7 @@ export function serialize(r: VaultRow) {
     acquiredAt: r.acquiredAt ? r.acquiredAt.toISOString() : null,
     leftAt: r.leftAt ? r.leftAt.toISOString() : null,
     unitCost: r.unitCost,
+    salePrice: r.salePrice,
     note: r.note,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),

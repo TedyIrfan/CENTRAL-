@@ -33,6 +33,7 @@ export function SnMasukModal({
   const [note, setNote] = useState("");
   const [date, setDate] = useState(hariIni());
   const [cost, setCost] = useState("");
+  const [salePrice, setSalePrice] = useState("");
   const [fund, setFund] = useState<FinanceFund | "">("");
   const [durability, setDurability] = useState("");
   const [status, setStatus] = useState<WeaponStatus>("TERSEDIA");
@@ -49,7 +50,7 @@ export function SnMasukModal({
       setError("Isi dulu siapa yang memasukkan barang.");
       return;
     }
-    if (cost !== "" && fund === "") {
+    if (cost !== "" && Number(cost) > 0 && fund === "") {
       setError("Pilih kantong keuangan (Uang Putih / Uang Merah) dulu.");
       return;
     }
@@ -63,6 +64,7 @@ export function SnMasukModal({
             itemId,
             serials,
             unitCost: cost === "" ? null : Number(cost),
+            salePrice: salePrice === "" ? null : Number(salePrice),
             funding: "KAS_CT",
             fund: fund === "" ? null : fund,
             durability: durability === "" ? null : Number(durability),
@@ -85,6 +87,8 @@ export function SnMasukModal({
         fields?.serials ??
           fields?.fund ??
           fields?.durability ??
+          fields?.unitCost ??
+          fields?.salePrice ??
           fields?.note ??
           fields?.releasedBy ??
           fields?.holder ??
@@ -107,16 +111,16 @@ export function SnMasukModal({
             <input className={inputClass} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[12px] font-medium text-ink-2">Harga satuan (Rp)</span>
-            <NumberInput value={cost} onValueChange={setCost} placeholder="Opsional" />
+            <span className="mb-1 block text-[12px] font-medium text-ink-2">Durab (%)</span>
+            <NumberInput value={durability} onValueChange={setDurability} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[12px] font-medium text-ink-2">Durab (%)</span>
-            <NumberInput
-              value={durability}
-              onValueChange={setDurability}
-              placeholder="0–100 · opsional"
-            />
+            <span className="mb-1 block text-[12px] font-medium text-ink-2">Harga satuan (Rp)</span>
+            <NumberInput value={cost} onValueChange={setCost} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-medium text-ink-2">Harga jual (Rp)</span>
+            <NumberInput value={salePrice} onValueChange={setSalePrice} />
           </label>
           <label className="block">
             <span className="mb-1 block text-[12px] font-medium text-ink-2">Status</span>
@@ -148,16 +152,8 @@ export function SnMasukModal({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[11.5px] text-ink-3">
-              Wajib bila harga diisi.
-            </span>
           </label>
         </div>
-        <p className="-mt-1 text-[11.5px] text-ink-3">
-          Durab berlaku untuk semua SN pada input ini. Bisa diubah per unit lewat tombol edit.
-          {cost !== "" &&
-            " Harga × jumlah SN akan otomatis tercatat sebagai pengeluaran di Keuangan."}
-        </p>
 
         <label className="block">
           <span className="mb-1 block text-[12px] font-medium text-ink-2">

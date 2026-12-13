@@ -8,11 +8,13 @@ import { categoryLabel, type ItemCategory, type TrackMode } from "@/lib/types";
 import { IconMinus, IconPencil, IconPlus } from "@/components/icons";
 import { RingkasanStrip } from "@/components/ringkasan";
 import { useToast } from "@/components/toast";
-import { formatNum, formatRp } from "@/lib/format";
-import { buildRiwayat, type Batch, type Out } from "@/lib/stok-riwayat";
+import { formatNum, formatRp, formatTanggal } from "@/lib/format";
+import { buildRiwayat, type Batch, type ItemTxRow, type Out } from "@/lib/stok-riwayat";
 import { ItemRiwayatTable } from "@/components/item-riwayat-table";
 import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
 import { ItemFormModal } from "@/components/item-form";
+import { Modal } from "@/components/modal";
+import { Button } from "@/components/ui";
 
 type Detail = {
   item: {
@@ -51,6 +53,9 @@ function ItemDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<"masuk" | "keluar" | null>(null);
   const [editing, setEditing] = useState(false);
+  const [editingTx, setEditingTx] = useState<ItemTxRow | null>(null);
+  const [deletingTx, setDeletingTx] = useState<ItemTxRow | null>(null);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -69,6 +74,27 @@ function ItemDetailPage() {
     load();
   }, [load]);
 
+  async function confirmDeleteTx() {
+    if (!deletingTx || !detail) return;
+    setDeletingBusy(true);
+    try {
+      const url =
+        deletingTx.mode === "masuk"
+          ? `/api/stok/masuk/${deletingTx.id}`
+          : `/api/stok/keluar/${deletingTx.id}`;
+      await api(url, { method: "DELETE" });
+      toast(
+        `Catatan barang ${deletingTx.mode} (${formatNum(deletingTx.qty)} ${detail.item.unit}) dihapus`,
+      );
+      setDeletingTx(null);
+      await load();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Gagal menghapus transaksi", "error");
+    } finally {
+      setDeletingBusy(false);
+    }
+  }
+
   const batches = detail?.batches ?? [];
   const outs = detail?.outs ?? [];
   const awal = batches.filter((b) => b.origin === "OPNAME").reduce((n, b) => n + b.qtyIn, 0);
@@ -79,9 +105,20 @@ function ItemDetailPage() {
 
   return (
     <div>
-      <Link href="/berangkas" className="mb-3 inline-flex items-center gap-1 text-[12.5px] text-ink-3 hover:text-ink">
-        ← Kembali ke Stok
-      </Link>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <Link href="/berangkas" className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 hover:text-ink">
+          ← Kembali ke Stok
+        </Link>
+        {detail && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-ink-2 transition-colors hover:text-ink"
+          >
+            <IconPencil size={14} /> Edit kategori
+          </button>
+        )}
+      </div>
 
       {error ? (
         <p className="text-[13px] text-bad">{error}</p>
@@ -100,13 +137,6 @@ function ItemDetailPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[13px] font-medium text-ink-2 transition-colors hover:text-ink"
-              >
-                <IconPencil size={14} /> Edit
-              </button>
               <button
                 type="button"
                 onClick={() => setModal("masuk")}
@@ -133,7 +163,12 @@ function ItemDetailPage() {
             ]}
           />
 
-          <ItemRiwayatTable rows={riwayat} unit={detail.item.unit} />
+          <ItemRiwayatTable
+            rows={riwayat}
+            unit={detail.item.unit}
+            onEdit={(row) => setEditingTx(row)}
+            onDelete={(row) => setDeletingTx(row)}
+          />
         </>
       )}
 
@@ -166,6 +201,70 @@ function ItemDetailPage() {
             await load();
           }}
         />
+      )}
+
+      {editingTx && detail && (
+        <ItemTransaksiModal
+          title={`Edit barang ${editingTx.mode} — ${detail.item.name}`}
+          itemId={detail.item.id}
+          unit={detail.item.unit}
+          mode={editingTx.mode}
+          stock={detail.stock}
+          initial={
+            editingTx.mode === "masuk"
+              ? {
+                  id: editingTx.batch.id,
+                  qty: editingTx.batch.qtyIn,
+                  unitPrice: editingTx.batch.unitCost,
+                  fund: editingTx.batch.fund,
+                  party: editingTx.batch.party,
+                  pj: editingTx.batch.pj,
+                  date: editingTx.batch.receivedAt,
+                  note: editingTx.batch.note,
+                }
+              : {
+                  id: editingTx.out.id,
+                  qty: editingTx.out.qty,
+                  unitPrice: editingTx.out.unitValue,
+                  fund: editingTx.out.fund,
+                  kind: editingTx.out.kind,
+                  party: editingTx.out.party,
+                  pj: editingTx.out.pj,
+                  date: editingTx.out.occurredAt,
+                  note: editingTx.out.note,
+                }
+          }
+          onClose={() => setEditingTx(null)}
+          onSaved={async (msg) => {
+            setEditingTx(null);
+            toast(msg);
+            await load();
+          }}
+        />
+      )}
+
+      {deletingTx && detail && (
+        <Modal
+          title={`Hapus barang ${deletingTx.mode}?`}
+          onClose={() => setDeletingTx(null)}
+        >
+          <p className="text-[13px] text-ink-2">
+            Catatan <b className="text-ink">{deletingTx.mode === "masuk" ? "Barang masuk" : "Barang keluar"}</b>{" "}
+            tanggal <b className="text-ink">{formatTanggal(deletingTx.date)}</b> sejumlah{" "}
+            <b className="text-ink">
+              {formatNum(deletingTx.qty)} {detail.item.unit}
+            </b>{" "}
+            akan dihapus permanen. Stok dan catatan Keuangan terkait otomatis disesuaikan.
+          </p>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button onClick={() => setDeletingTx(null)} disabled={deletingBusy}>
+              Batal
+            </Button>
+            <Button variant="danger" onClick={confirmDeleteTx} disabled={deletingBusy}>
+              {deletingBusy ? "Menghapus…" : "Hapus"}
+            </Button>
+          </div>
+        </Modal>
       )}
 
       {editing && detail && (

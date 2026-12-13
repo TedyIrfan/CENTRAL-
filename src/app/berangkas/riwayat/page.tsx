@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api-client";
 import type { HistoryRow } from "@/lib/types";
 import {
   Badge,
+  Button,
   EmptyState,
+  IconButton,
   PageHeader,
   Panel,
   SearchInput,
@@ -15,12 +18,17 @@ import {
   thClass,
   theadRowClass,
 } from "@/components/ui";
+import { IconPencil, IconTrash } from "@/components/icons";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
 import { Pagination } from "@/components/pagination";
+import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
+import { Modal } from "@/components/modal";
+import { useToast } from "@/components/toast";
 
 type Meta = { page: number; pageSize: number; total: number; totalPages: number };
 
 export default function RiwayatPage() {
+  const toast = useToast();
   const [rows, setRows] = useState<HistoryRow[]>([]);
   const [meta, setMeta] = useState<Meta>({ page: 1, pageSize: 25, total: 0, totalPages: 0 });
   const [searchInput, setSearchInput] = useState("");
@@ -31,6 +39,9 @@ export default function RiwayatPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<HistoryRow | null>(null);
+  const [deleting, setDeleting] = useState<HistoryRow | null>(null);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -62,6 +73,25 @@ export default function RiwayatPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
+
+  async function confirmDelete() {
+    if (!deleting || !deleting.rawId || deleting.type === "pindah") return;
+    setDeletingBusy(true);
+    try {
+      const url =
+        deleting.type === "masuk"
+          ? `/api/stok/masuk/${deleting.rawId}`
+          : `/api/stok/keluar/${deleting.rawId}`;
+      await api(url, { method: "DELETE" });
+      toast(`Catatan ${deleting.type} ${deleting.itemName} dihapus`);
+      setDeleting(null);
+      await load();
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Gagal menghapus transaksi", "error");
+    } finally {
+      setDeletingBusy(false);
+    }
+  }
 
   const filtering = Boolean(search || type || from || to);
 
@@ -129,7 +159,7 @@ export default function RiwayatPage() {
       ) : (
         <Panel>
           <div className="overflow-x-auto">
-            <table className={`${tableClass} min-w-[820px]`}>
+            <table className={`${tableClass} min-w-[960px]`}>
               <thead>
                 <tr className={theadRowClass}>
                   <th className={thClass}>Tanggal</th>
@@ -139,51 +169,87 @@ export default function RiwayatPage() {
                   <th className={`${thClass} text-right`}>Nilai</th>
                   <th className={thClass}>Pihak</th>
                   <th className={thClass}>PJ</th>
+                  <th className={thClass}>Catatan</th>
+                  <th className={`${thClass} text-right`}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
-                  <tr key={r.id} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
-                    <td className={`${tdClass} whitespace-nowrap tnum text-ink-2`}>{formatTanggal(r.at)}</td>
-                    <td className={tdClass}>
-                      <div className="flex items-center gap-1.5">
-                        <Badge
-                          className={
-                            r.type === "masuk"
-                              ? "text-ok"
-                              : r.type === "keluar"
-                                ? "text-warn"
-                                : "text-ink-2"
-                          }
-                        >
-                          {r.type === "masuk" ? "Masuk" : r.type === "keluar" ? "Keluar" : "Pindah"}
-                        </Badge>
-                        <span className="text-[11.5px] text-ink-3">{r.label}</span>
-                      </div>
-                    </td>
-                    <td className={`${tdClass} font-medium`}>{r.itemName}</td>
-                    <td
-                      className={`${tdClass} tnum whitespace-nowrap text-right font-medium ${
-                        r.type === "masuk" ? "text-ok" : r.type === "keluar" ? "text-ink" : "text-ink-3"
-                      }`}
-                    >
-                      {r.qty === null ? (
-                        "—"
-                      ) : (
-                        <>
-                          {r.type === "masuk" ? "+" : "−"}
-                          {formatNum(r.qty)}{" "}
-                          <span className="text-[11px] font-normal text-ink-3">{r.unit}</span>
-                        </>
-                      )}
-                    </td>
-                    <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
-                      {r.value === null ? "—" : formatRp(r.value)}
-                    </td>
-                    <td className={`${tdClass} text-ink-2`}>{r.party ?? "—"}</td>
-                    <td className={`${tdClass} text-ink-2`}>{r.pj ?? "—"}</td>
-                  </tr>
-                ))}
+                {rows.map((r) => {
+                  const isTx = (r.type === "masuk" || r.type === "keluar") && r.rawId !== undefined;
+                  const isSerial = r.trackMode === "SERIAL";
+                  const href = isSerial
+                    ? `/berangkas/senjata/${r.itemId}`
+                    : `/berangkas/item/${r.itemId}`;
+                  return (
+                    <tr key={r.id} className="border-b border-line/60 last:border-0 hover:bg-surface-2/50">
+                      <td className={`${tdClass} whitespace-nowrap tnum text-ink-2`}>{formatTanggal(r.at)}</td>
+                      <td className={tdClass}>
+                        <div className="flex items-center gap-1.5">
+                          <Badge
+                            className={
+                              r.type === "masuk"
+                                ? "text-ok"
+                                : r.type === "keluar"
+                                  ? "text-warn"
+                                  : "text-ink-2"
+                            }
+                          >
+                            {r.type === "masuk" ? "Masuk" : r.type === "keluar" ? "Keluar" : "Pindah"}
+                          </Badge>
+                          <span className="text-[11.5px] text-ink-3">{r.label}</span>
+                        </div>
+                      </td>
+                      <td className={`${tdClass} font-medium`}>
+                        <Link href={href} className="text-ink hover:underline">
+                          {r.itemName}
+                        </Link>
+                      </td>
+                      <td
+                        className={`${tdClass} tnum whitespace-nowrap text-right font-medium ${
+                          r.type === "masuk" ? "text-ok" : r.type === "keluar" ? "text-ink" : "text-ink-3"
+                        }`}
+                      >
+                        {r.qty === null ? (
+                          "—"
+                        ) : (
+                          <>
+                            {r.type === "masuk" ? "+" : "−"}
+                            {formatNum(r.qty)}{" "}
+                            <span className="text-[11px] font-normal text-ink-3">{r.unit}</span>
+                          </>
+                        )}
+                      </td>
+                      <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
+                        {r.value === null ? "—" : formatRp(r.value)}
+                      </td>
+                      <td className={`${tdClass} text-ink-2`}>{r.party ?? "—"}</td>
+                      <td className={`${tdClass} text-ink-2`}>{r.pj ?? "—"}</td>
+                      <td className={`${tdClass} max-w-[200px] truncate text-ink-2`} title={r.note ?? ""}>
+                        {r.note ?? "—"}
+                      </td>
+                      <td className={`${tdClass} whitespace-nowrap text-right`}>
+                        {isTx ? (
+                          <div className="flex justify-end gap-0.5">
+                            <IconButton label="Edit transaksi" onClick={() => setEditing(r)}>
+                              <IconPencil size={14} />
+                            </IconButton>
+                            {!isSerial && (
+                              <IconButton
+                                label="Hapus transaksi"
+                                tone="danger"
+                                onClick={() => setDeleting(r)}
+                              >
+                                <IconTrash size={14} />
+                              </IconButton>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-ink-3">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -197,6 +263,57 @@ export default function RiwayatPage() {
         unit="catatan"
         onPageChange={setPage}
       />
+
+      {editing && (editing.type === "masuk" || editing.type === "keluar") && editing.rawId !== undefined && (
+        <ItemTransaksiModal
+          title={`Edit barang ${editing.type} — ${editing.itemName}`}
+          itemId={editing.itemId}
+          unit={editing.unit}
+          mode={editing.type}
+          lockQty={editing.trackMode === "SERIAL"}
+          initial={{
+            id: editing.rawId,
+            qty: editing.qty ?? 1,
+            unitPrice: editing.unitPrice ?? null,
+            fund: editing.fund ?? null,
+            kind: editing.kind ?? null,
+            party: editing.party,
+            pj: editing.pj,
+            date: editing.at,
+            note: editing.note,
+          }}
+          onClose={() => setEditing(null)}
+          onSaved={async (msg) => {
+            setEditing(null);
+            toast(msg);
+            await load();
+          }}
+        />
+      )}
+
+      {deleting && (
+        <Modal
+          title={`Hapus barang ${deleting.type}?`}
+          onClose={() => setDeleting(null)}
+        >
+          <p className="text-[13px] text-ink-2">
+            Catatan <b className="text-ink">{deleting.itemName}</b> tanggal{" "}
+            <b className="text-ink">{formatTanggal(deleting.at)}</b> sejumlah{" "}
+            <b className="text-ink">
+              {formatNum(deleting.qty ?? 0)} {deleting.unit}
+            </b>{" "}
+            akan dihapus permanen. Stok dan catatan Keuangan terkait otomatis disesuaikan.
+          </p>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button onClick={() => setDeleting(null)} disabled={deletingBusy}>
+              Batal
+            </Button>
+            <Button variant="danger" onClick={confirmDelete} disabled={deletingBusy}>
+              {deletingBusy ? "Menghapus…" : "Hapus"}
+            </Button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

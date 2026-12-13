@@ -145,6 +145,7 @@ model VaultItem {
   acquiredAt   DateTime?    @map("acquired_at")
   leftAt       DateTime?    @map("left_at")
   unitCost     Int?         @map("unit_cost")
+  salePrice    Int?         @map("sale_price")
   note         String?
   createdAt    DateTime     @default(now()) @map("created_at")
   updatedAt    DateTime     @updatedAt @map("updated_at")
