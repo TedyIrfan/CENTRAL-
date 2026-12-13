@@ -35,7 +35,7 @@ export function SnUnitTable({
           <tbody>
             {items.map((it) => {
               const s = VAULT_STATUS_OPTIONS.find((o) => o.value === it.status);
-              const out = ["TERJUAL", "DIPINJAM", "JAMINAN", "HILANG"].includes(it.status);
+              const out = ["TERJUAL", "DIPINJAM", "JAMINAN", "HILANG", "DILOOTING", "RUSAK"].includes(it.status);
               const allocated = it.status === "DIALOKASIKAN";
               // Keluar / dialokasikan → yang menangani; masih di gudang → yang memasukkan.
               const pj = out || allocated

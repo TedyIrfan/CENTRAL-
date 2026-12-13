@@ -2,7 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { api, ApiRequestError } from "@/lib/api-client";
-import { VAULT_STATUS_OPTIONS, type VaultItem, type VaultStatus } from "@/lib/types";
+import {
+  FINANCE_FUND_OPTIONS,
+  VAULT_STATUS_OPTIONS,
+  type FinanceFund,
+  type VaultItem,
+  type VaultStatus,
+} from "@/lib/types";
 import { Modal } from "@/components/modal";
 import { Button, Field, inputClass, selectClass } from "@/components/ui";
 import { useToast } from "@/components/toast";
@@ -17,7 +23,7 @@ type Props = {
   onSaved: () => void;
 };
 
-const OUT_STATUSES: VaultStatus[] = ["TERJUAL", "DIPINJAM", "JAMINAN", "HILANG", "RUSAK"];
+const OUT_STATUSES: VaultStatus[] = ["TERJUAL", "DIPINJAM", "JAMINAN", "HILANG", "DILOOTING", "RUSAK"];
 
 function holderLabelFor(status: VaultStatus) {
   if (status === "TERJUAL") return "Nama pembeli";
@@ -46,6 +52,8 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
   const [salePrice, setSalePrice] = useState(
     item?.salePrice !== null && item?.salePrice !== undefined ? String(item.salePrice) : "",
   );
+  const [fund, setFund] = useState<FinanceFund | "">(item?.fund ?? "");
+  const [saleFund, setSaleFund] = useState<FinanceFund | "">(item?.saleFund ?? "");
   const [enteredBy, setEnteredBy] = useState(item?.enteredBy ?? "");
   const [releasedBy, setReleasedBy] = useState(item?.releasedBy ?? "");
   const [holder, setHolder] = useState(item?.holder ?? "");
@@ -61,7 +69,12 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
     setErrors({});
     setSaving(true);
 
-    const body = {
+    const nextUnitCost = unitCost === "" ? null : Number(unitCost);
+    const nextSalePrice = salePrice === "" ? null : Number(salePrice);
+    const fundChanged = !item || fund !== (item.fund ?? "");
+    const saleFundChanged = !item || saleFund !== (item.saleFund ?? "");
+
+    const body: Record<string, unknown> = {
       name,
       isWeapon,
       serialNumber: isWeapon ? serialNumber : null,
@@ -69,13 +82,15 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
       status,
       acquiredAt: acquiredAt || null,
       leftAt: isOut ? (leftAt || null) : null,
-      unitCost: unitCost === "" ? null : Number(unitCost),
-      salePrice: salePrice === "" ? null : Number(salePrice),
+      unitCost: nextUnitCost,
+      salePrice: nextSalePrice,
       enteredBy: enteredBy.trim() || null,
       releasedBy: hasExitSection ? (releasedBy.trim() || null) : null,
       holder: hasExitSection ? (holder.trim() || null) : null,
       note,
     };
+    if (fundChanged) body.fund = fund === "" ? null : fund;
+    if (saleFundChanged) body.saleFund = saleFund === "" ? null : saleFund;
 
     try {
       if (item) {
@@ -155,7 +170,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
           <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
             Data masuk
           </div>
-          <div className={`grid gap-3 ${hasExitSection ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tanggal masuk" error={errors.acquiredAt}>
               <input
                 className={inputClass}
@@ -164,14 +179,6 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
                 onChange={(e) => setAcquiredAt(e.target.value)}
               />
             </Field>
-            <Field label="Harga satuan (Rp)" error={errors.unitCost}>
-              <NumberInput value={unitCost} onValueChange={setUnitCost} />
-            </Field>
-            {!hasExitSection && (
-              <Field label="Harga jual (Rp)" error={errors.salePrice}>
-                <NumberInput value={salePrice} onValueChange={setSalePrice} />
-              </Field>
-            )}
             <Field label="Penanggung jawab masuk" error={errors.enteredBy}>
               <input
                 className={inputClass}
@@ -180,7 +187,32 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
                 placeholder="Nama penyetor"
               />
             </Field>
+            <Field label="Harga modal (Rp)" error={errors.unitCost}>
+              <NumberInput value={unitCost} onValueChange={setUnitCost} />
+            </Field>
+            <Field label="Kantong keuangan" error={errors.fund}>
+              <select
+                className={selectClass}
+                value={fund}
+                onChange={(e) => setFund(e.target.value as FinanceFund | "")}
+              >
+                <option value="">— Pilih —</option>
+                {FINANCE_FUND_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {!hasExitSection && (
+              <Field label="Harga jual (Rp)" error={errors.salePrice}>
+                <NumberInput value={salePrice} onValueChange={setSalePrice} />
+              </Field>
+            )}
           </div>
+          <p className="text-[11px] text-ink-3">
+            Perubahan harga modal otomatis tersinkron ke pengeluaran Keuangan (dikosongkan → pengeluaran dihapus).
+          </p>
         </div>
 
         {hasExitSection && (
@@ -202,6 +234,22 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
               <Field label="Harga terjual (Rp)" error={errors.salePrice}>
                 <NumberInput value={salePrice} onValueChange={setSalePrice} placeholder="0" />
               </Field>
+              {status === "TERJUAL" && (
+                <Field label="Kantong keuangan" error={errors.saleFund}>
+                  <select
+                    className={selectClass}
+                    value={saleFund}
+                    onChange={(e) => setSaleFund(e.target.value as FinanceFund | "")}
+                  >
+                    <option value="">— Pilih —</option>
+                    {FINANCE_FUND_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <Field label="Nama penanggung jawab" error={errors.releasedBy}>
                 <input
                   className={inputClass}
@@ -219,6 +267,11 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
                 />
               </Field>
             </div>
+            {status === "TERJUAL" && (
+              <p className="text-[11px] text-ink-3">
+                Perubahan harga terjual otomatis tersinkron ke penjualan Keuangan.
+              </p>
+            )}
           </div>
         )}
 

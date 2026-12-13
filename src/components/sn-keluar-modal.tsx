@@ -9,7 +9,7 @@ import { formatRp, hariIni } from "@/lib/format";
 import { SnSerialsInput, countSerials } from "@/components/sn-serials-input";
 import { NumberInput } from "@/components/number-input";
 
-/** Catat barang keluar senjata (jual, alokasi, pinjam, jaminan, hilang) per SN. */
+/** Catat barang keluar senjata (jual, alokasi, pinjam, jaminan, hilang, dilooting) per SN. */
 export function SnKeluarModal({
   itemId,
   name,
@@ -144,6 +144,7 @@ export function SnKeluarModal({
               <option value="DIPINJAM">Pinjam</option>
               <option value="JAMINAN">Jaminan</option>
               <option value="HILANG">Hilang</option>
+              <option value="DILOOTING">Dilooting</option>
             </select>
           </label>
           {kind === "JUAL" && (

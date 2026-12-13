@@ -51,7 +51,7 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
   if (input.unitCost !== undefined && input.unitCost !== null && input.unitCost !== "") {
     const n = typeof input.unitCost === "string" ? Number(input.unitCost) : input.unitCost;
     if (typeof n !== "number" || !Number.isInteger(n) || n < 0 || n > 1_000_000_000_000) {
-      fail({ unitCost: "Harga satuan harus bilangan bulat" });
+      fail({ unitCost: "Harga modal harus bilangan bulat" });
     }
     unitCost = n as number;
   }
@@ -127,21 +127,6 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
   }
 
   await prisma.$transaction(async (tx) => {
-    await tx.vaultItem.createMany({
-      data: toCreate.map((sn) => ({
-        itemId: item!.id,
-        name: item!.name,
-        serialNumber: sn,
-        isWeapon: true,
-        status,
-        enteredBy: holder,
-        acquiredAt: receivedAt,
-        durability: durability ?? null,
-        unitCost,
-        salePrice,
-        note,
-      })),
-    });
     const batch = await tx.stockBatch.create({
       data: {
         itemId: item!.id,
@@ -154,6 +139,22 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
         receivedAt,
         note: note ?? "Input SN massal",
       },
+    });
+    await tx.vaultItem.createMany({
+      data: toCreate.map((sn) => ({
+        itemId: item!.id,
+        batchId: batch.id,
+        name: item!.name,
+        serialNumber: sn,
+        isWeapon: true,
+        status,
+        enteredBy: holder,
+        acquiredAt: receivedAt,
+        durability: durability ?? null,
+        unitCost,
+        salePrice,
+        note,
+      })),
     });
 
     if (funding !== "FREE") {

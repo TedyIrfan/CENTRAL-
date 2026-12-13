@@ -64,6 +64,7 @@ const emptyUnitCounts = (): NonNullable<StockRow["units"]> => ({
   jaminan: 0,
   terjual: 0,
   hilang: 0,
+  dilooting: 0,
   rusak: 0,
 });
 

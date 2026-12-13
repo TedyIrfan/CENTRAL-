@@ -22,7 +22,7 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
   type KindRules = {
     unit: WeaponStatus;
     /** Jenis StockOut; null = barang tidak keluar gudang, jadi tidak ada transaksi keluar. */
-    out: "JUAL" | "WD" | "HILANG" | null;
+    out: "JUAL" | "WD" | "HILANG" | "DILOOTING" | null;
     /** Status unit yang boleh diproses untuk jenis ini. */
     from: WeaponStatus[];
     /** true = barang benar-benar keluar: batch dipotong & tanggal keluar diisi. */
@@ -55,6 +55,7 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
     DIPINJAM: { unit: "DIPINJAM", out: "WD", from: ["TERSEDIA"], leaves: true, label: "dipinjamkan" },
     JAMINAN: { unit: "JAMINAN", out: "WD", from: ["TERSEDIA"], leaves: true, label: "dijadikan jaminan" },
     HILANG: { unit: "HILANG", out: "HILANG", from: ["TERSEDIA"], leaves: true, label: "dicatat hilang" },
+    DILOOTING: { unit: "DILOOTING", out: "DILOOTING", from: ["TERSEDIA"], leaves: true, label: "dicatat dilooting" },
   };
   if (!(kindRaw in allowed)) fail({ kind: "Jenis keluar tidak valid" });
   const kind = kindRaw as keyof typeof allowed;
@@ -171,21 +172,7 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
       }
     }
 
-    await tx.vaultItem.updateMany({
-      where: { id: { in: take } },
-      // Keterangan & tanggal keluar ikut disimpan di unit supaya terlihat di daftar SN.
-      data: {
-        status: rules.unit,
-        note,
-        releasedBy,
-        // Lepas alokasi mengembalikan unit ke gudang, jadi pemegangnya dikosongkan.
-        ...(rules.unit === "TERSEDIA" ? { holder: null } : holder ? { holder } : {}),
-        // Alokasi belum keluar gudang, jadi tanggal keluar dikosongkan.
-        leftAt: rules.leaves ? occurredAt : null,
-        ...(kind === "JUAL" && unitValue !== null ? { salePrice: unitValue } : {}),
-      },
-    });
-
+    let createdOutId: number | null = null;
     if (rules.out) {
       const created = await tx.stockOut.create({
         data: {
@@ -199,6 +186,7 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
           note,
         },
       });
+      createdOutId = created.id;
 
       // Penjualan senjata dengan harga langsung jadi pemasukan di Keuangan.
       if (kind === "JUAL") {
@@ -216,6 +204,22 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
         });
       }
     }
+
+    await tx.vaultItem.updateMany({
+      where: { id: { in: take } },
+      // Keterangan & tanggal keluar ikut disimpan di unit supaya terlihat di daftar SN.
+      data: {
+        status: rules.unit,
+        note,
+        releasedBy,
+        ...(createdOutId !== null ? { outId: createdOutId } : rules.unit === "TERSEDIA" ? { outId: null } : {}),
+        // Lepas alokasi mengembalikan unit ke gudang, jadi pemegangnya dikosongkan.
+        ...(rules.unit === "TERSEDIA" ? { holder: null } : holder ? { holder } : {}),
+        // Alokasi belum keluar gudang, jadi tanggal keluar dikosongkan.
+        leftAt: rules.leaves ? occurredAt : null,
+        ...(kind === "JUAL" && unitValue !== null ? { salePrice: unitValue } : {}),
+      },
+    });
   });
 
   const left = await prisma.stockBatch.aggregate({

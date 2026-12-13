@@ -1,8 +1,9 @@
-import { Prisma, WeaponStatus } from "@prisma/client";
+import { Prisma, WeaponStatus, type FinanceFund, type VaultItem as VaultRow } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
 import { STATUSES, fail, type Fields } from "@/lib/berangkas-parse";
 import { serialize } from "@/lib/berangkas-serialize";
+import { findLinkedBatch, findLinkedOut } from "@/lib/berangkas-sync";
 
 // ---------- query ----------
 
@@ -72,6 +73,59 @@ function buildWhere(p: Pick<VaultListParams, "search" | "status" | "name" | "ite
   return where;
 }
 
+async function serializeWithFunds(rows: VaultRow[]) {
+  if (rows.length === 0) return [];
+
+  const resolvedBatch = new Map<number, number>();
+  const resolvedOut = new Map<number, number>();
+
+  for (const r of rows) {
+    if (r.batchId !== null) {
+      resolvedBatch.set(r.id, r.batchId);
+    } else if (r.itemId !== null && r.unitCost !== null && r.unitCost > 0) {
+      const b = await findLinkedBatch(prisma, r);
+      if (b) resolvedBatch.set(r.id, b.id);
+    }
+
+    if (r.outId !== null) {
+      resolvedOut.set(r.id, r.outId);
+    } else if (r.itemId !== null && r.status === "TERJUAL" && r.salePrice !== null && r.salePrice > 0) {
+      const o = await findLinkedOut(prisma, r);
+      if (o) resolvedOut.set(r.id, o.id);
+    }
+  }
+
+  const batchIds = [...new Set(resolvedBatch.values())];
+  const outIds = [...new Set(resolvedOut.values())];
+
+  const [inFin, outFin] = await Promise.all([
+    batchIds.length
+      ? prisma.financeEntry.findMany({
+          where: { source: "BERANGKAS_MASUK", refId: { in: batchIds } },
+          select: { refId: true, fund: true },
+        })
+      : Promise.resolve([]),
+    outIds.length
+      ? prisma.financeEntry.findMany({
+          where: { source: "BERANGKAS_JUAL", refId: { in: outIds } },
+          select: { refId: true, fund: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const inFundByBatch = new Map<number, FinanceFund>(inFin.map((f) => [f.refId!, f.fund]));
+  const outFundByOut = new Map<number, FinanceFund>(outFin.map((f) => [f.refId!, f.fund]));
+
+  return rows.map((r) => {
+    const bId = resolvedBatch.get(r.id);
+    const oId = resolvedOut.get(r.id);
+    return serialize(r, {
+      fund: bId !== undefined ? (inFundByBatch.get(bId) ?? null) : null,
+      saleFund: oId !== undefined ? (outFundByOut.get(oId) ?? null) : null,
+    });
+  });
+}
+
 export async function listVault(p: VaultListParams) {
   const where = buildWhere(p);
   const [total, rows] = await Promise.all([
@@ -84,7 +138,7 @@ export async function listVault(p: VaultListParams) {
     }),
   ]);
   return {
-    data: rows.map(serialize),
+    data: await serializeWithFunds(rows),
     meta: { page: p.page, pageSize: p.pageSize, total, totalPages: Math.ceil(total / p.pageSize) },
   };
 }
@@ -105,6 +159,7 @@ export async function vaultStats(itemId?: number) {
     jaminan: counts.JAMINAN,
     terjual: counts.TERJUAL,
     hilang: counts.HILANG,
+    dilooting: counts.DILOOTING,
     rusak: counts.RUSAK,
   };
 }
@@ -164,5 +219,6 @@ export async function vaultNames() {
 export async function getVault(id: number) {
   const row = await prisma.vaultItem.findUnique({ where: { id } });
   if (!row) throw new ApiError(404, "Barang Berangkas tidak ditemukan");
-  return serialize(row);
+  const [serialized] = await serializeWithFunds([row]);
+  return serialized;
 }

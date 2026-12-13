@@ -89,6 +89,7 @@ export function printStokNotaPdf({
           const sumPinjam = weaponRows.reduce((n, w) => n + (w.units?.dipinjam ?? 0), 0);
           const sumJamin = weaponRows.reduce((n, w) => n + (w.units?.jaminan ?? 0), 0);
           const sumHilang = weaponRows.reduce((n, w) => n + (w.units?.hilang ?? 0), 0);
+          const sumDilooting = weaponRows.reduce((n, w) => n + (w.units?.dilooting ?? 0), 0);
           const sumAkhir = weaponRows.reduce((n, w) => n + (w.ledger?.akhir ?? 0), 0);
 
           const body = weaponRows
@@ -103,6 +104,7 @@ export function printStokNotaPdf({
                 <td class="num">${formatNum(w.units?.dipinjam ?? 0)}</td>
                 <td class="num">${formatNum(w.units?.jaminan ?? 0)}</td>
                 <td class="num">${formatNum(w.units?.hilang ?? 0)}</td>
+                <td class="num">${formatNum(w.units?.dilooting ?? 0)}</td>
                 <td class="num strong">${formatNum(w.ledger?.akhir ?? 0)} <span class="unit">${esc(w.unit)}</span></td>
               </tr>`,
             )
@@ -125,6 +127,7 @@ export function printStokNotaPdf({
                     <th class="num">Pinjam</th>
                     <th class="num">Jaminan</th>
                     <th class="num">Hilang</th>
+                    <th class="num">Dilooting</th>
                     <th class="num">Stok Akhir</th>
                   </tr>
                 </thead>
@@ -138,6 +141,7 @@ export function printStokNotaPdf({
                     <td class="num">${formatNum(sumPinjam)}</td>
                     <td class="num">${formatNum(sumJamin)}</td>
                     <td class="num">${formatNum(sumHilang)}</td>
+                    <td class="num">${formatNum(sumDilooting)}</td>
                     <td class="num strong">${formatNum(sumAkhir)} PCS</td>
                   </tr>
                 </tfoot>
@@ -545,7 +549,7 @@ export function printStokNotaPdf({
     <div class="closing">
       <p class="note">
         Catatan: Nota ini merangkum hasil akhir jumlah stok fisik Berangkas Central T per waktu cetak.
-        Seluruh informasi harga satuan maupun nilai rupiah sengaja tidak ditampilkan pada dokumen ini.
+        Seluruh informasi harga modal maupun nilai rupiah sengaja tidak ditampilkan pada dokumen ini.
       </p>
       <div class="sigs">
         <div>

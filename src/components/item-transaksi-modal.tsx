@@ -75,7 +75,13 @@ export function ItemTransaksiModal({
   const partyMissing = party.trim() === "";
   const releasedByMissing = !isMasuk && releasedBy.trim() === "";
   const buyerLabel =
-    kind === "JUAL" ? "Nama pembeli" : kind === "WD" ? "Nama peminjam" : "Penerima / pemegang";
+    kind === "JUAL"
+      ? "Nama pembeli"
+      : kind === "WD"
+        ? "Nama peminjam"
+        : kind === "HILANG" || kind === "DILOOTING"
+          ? "Terakhir dipegang"
+          : "Penerima / pemegang";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -208,7 +214,7 @@ export function ItemTransaksiModal({
 
         {isMasuk ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Harga satuan (Rp)" error={errors.unitCost} hint="Boleh dikosongkan">
+            <Field label="Harga modal (Rp)" error={errors.unitCost} hint="Boleh dikosongkan">
               <NumberInput value={harga} onValueChange={setHarga} placeholder="0" />
             </Field>
             <Field label="Kantong keuangan" error={errors.fund} hint="Wajib bila harga diisi">

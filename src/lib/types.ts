@@ -107,6 +107,7 @@ export type WeaponStatus =
   | "JAMINAN"
   | "TERJUAL"
   | "HILANG"
+  | "DILOOTING"
   | "RUSAK";
 
 export const WEAPON_STATUS_OPTIONS: {
@@ -152,6 +153,12 @@ export const WEAPON_STATUS_OPTIONS: {
     textClass: "text-bad",
   },
   {
+    value: "DILOOTING",
+    label: "Dilooting",
+    className: "text-bad",
+    textClass: "text-bad",
+  },
+  {
     value: "RUSAK",
     label: "Rusak",
     className: "text-ink-3",
@@ -178,6 +185,8 @@ export type VaultItem = {
   leftAt: string | null;
   unitCost: number | null;
   salePrice: number | null;
+  fund: FinanceFund | null;
+  saleFund: FinanceFund | null;
   note: string | null;
   createdAt: string;
   updatedAt: string;
@@ -191,6 +200,7 @@ export type VaultStats = {
   jaminan: number;
   terjual: number;
   hilang: number;
+  dilooting: number;
   rusak: number;
 };
 
@@ -251,7 +261,7 @@ export const ORIGIN_OPTIONS: { value: BatchOrigin; label: string }[] = [
   { value: "LAINNYA", label: "Lainnya" },
 ];
 
-export type OutKind = "JUAL" | "DISTRIBUSI" | "WD" | "CRAFTING" | "HILANG" | "RUSAK" | "KOREKSI";
+export type OutKind = "JUAL" | "DISTRIBUSI" | "WD" | "CRAFTING" | "HILANG" | "DILOOTING" | "RUSAK" | "KOREKSI";
 
 export const OUT_KIND_OPTIONS: { value: OutKind; label: string }[] = [
   { value: "DISTRIBUSI", label: "Distribusi / habis" },
@@ -259,6 +269,7 @@ export const OUT_KIND_OPTIONS: { value: OutKind; label: string }[] = [
   { value: "WD", label: "WD (dipinjam)" },
   { value: "CRAFTING", label: "Dipakai crafting" },
   { value: "HILANG", label: "Hilang" },
+  { value: "DILOOTING", label: "Dilooting" },
   { value: "RUSAK", label: "Rusak" },
   { value: "KOREKSI", label: "Koreksi" },
 ];
@@ -279,6 +290,7 @@ export type UnitCounts = {
   jaminan: number;
   terjual: number;
   hilang: number;
+  dilooting: number;
   rusak: number;
 };
 

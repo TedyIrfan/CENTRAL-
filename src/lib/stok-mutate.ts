@@ -49,7 +49,7 @@ export async function createBatch(input: Record<string, unknown>) {
   const errors: Fields = {};
   const itemId = parseIntField(input.itemId, errors, "itemId", "Barang", { min: 1, max: 2_147_483_647 });
   const qty = parseIntField(input.qty, errors, "qty", "Jumlah", { min: 1, max: 1_000_000_000 });
-  const unitCost = parseIntField(input.unitCost, errors, "unitCost", "Harga satuan", {
+  const unitCost = parseIntField(input.unitCost, errors, "unitCost", "Harga modal", {
     min: 0,
     max: 1_000_000_000_000,
     optional: true,
@@ -281,7 +281,7 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
       : current.qtyIn;
   const nextUnitCost =
     "unitCost" in input
-      ? (parseIntField(input.unitCost, errors, "unitCost", "Harga satuan", {
+      ? (parseIntField(input.unitCost, errors, "unitCost", "Harga modal", {
           min: 0,
           max: 1_000_000_000_000,
           optional: true,
@@ -359,6 +359,18 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
       note: nextNote,
       refId: id,
     });
+
+    if (current.item.trackMode === "SERIAL") {
+      await tx.vaultItem.updateMany({
+        where: { batchId: id },
+        data: {
+          unitCost: nextUnitCost,
+          acquiredAt: nextDate,
+          enteredBy: nextParty,
+          note: nextNote,
+        },
+      });
+    }
 
     return batch;
   });
@@ -472,6 +484,19 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
       note: nextNote,
       refId: id,
     });
+
+    if (current.item.trackMode === "SERIAL") {
+      await tx.vaultItem.updateMany({
+        where: { outId: id },
+        data: {
+          salePrice: nextUnitValue,
+          leftAt: nextDate,
+          holder: nextParty,
+          releasedBy: nextPj,
+          note: nextNote,
+        },
+      });
+    }
 
     return out;
   });

@@ -193,6 +193,7 @@ export default function StokPage() {
                       <th className={`${thClass} text-right`}>Dipinjam</th>
                       <th className={`${thClass} text-right`}>Jaminan</th>
                       <th className={`${thClass} text-right`}>Hilang</th>
+                      <th className={`${thClass} text-right`}>Dilooting</th>
                       <th className={`${thClass} text-right`}>Stok akhir</th>
                       <th className={`${thClass} w-10 print-hide`}>
                         <span className="sr-only">Aksi</span>
@@ -236,6 +237,13 @@ export default function StokPage() {
                           }`}
                         >
                           {formatNum(w.units?.hilang ?? 0)}
+                        </td>
+                        <td
+                          className={`${tdClass} tnum whitespace-nowrap text-right ${
+                            w.units?.dilooting ? "text-bad" : "text-ink-2"
+                          }`}
+                        >
+                          {formatNum(w.units?.dilooting ?? 0)}
                         </td>
                         <td className={`${tdClass} tnum whitespace-nowrap text-right font-semibold`}>
                           {formatNum(w.ledger?.akhir ?? 0)}

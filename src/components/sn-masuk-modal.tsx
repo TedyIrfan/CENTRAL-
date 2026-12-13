@@ -115,7 +115,7 @@ export function SnMasukModal({
             <NumberInput value={durability} onValueChange={setDurability} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[12px] font-medium text-ink-2">Harga satuan (Rp)</span>
+            <span className="mb-1 block text-[12px] font-medium text-ink-2">Harga modal (Rp)</span>
             <NumberInput value={cost} onValueChange={setCost} />
           </label>
           <label className="block">

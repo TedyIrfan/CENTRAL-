@@ -218,6 +218,7 @@ function SenjataDetailPage() {
                 { key: "DIPINJAM", label: "Dipinjam", value: stats?.dipinjam ?? 0, tone: "text-warn" },
                 { key: "JAMINAN", label: "Jaminan", value: stats?.jaminan ?? 0, tone: "text-ink-2" },
                 { key: "HILANG", label: "Hilang", value: stats?.hilang ?? 0, tone: "text-bad" },
+                { key: "DILOOTING", label: "Dilooting", value: stats?.dilooting ?? 0, tone: "text-bad" },
               ] as const
             ).map((s) => {
               const active = status === s.key;
@@ -348,6 +349,7 @@ function SenjataDetailPage() {
         <Modal title="Hapus unit?" onClose={() => setDeleting(null)}>
           <p className="text-[13px] text-ink-2">
             <b className="text-ink">{deleting.serialNumber ?? deleting.name}</b> akan dihapus permanen.
+            Stok dan catatan Keuangan terkait otomatis disesuaikan.
           </p>
           <div className="mt-4 flex justify-end gap-2">
             <Button onClick={() => setDeleting(null)}>Batal</Button>

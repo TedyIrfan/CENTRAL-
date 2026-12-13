@@ -58,7 +58,7 @@ export async function createItem(input: Record<string, unknown>) {
     max: 1_000_000_000,
     optional: true,
   }) ?? 0;
-  const openingCost = parseIntField(input.openingCost, errors, "openingCost", "Harga satuan", {
+  const openingCost = parseIntField(input.openingCost, errors, "openingCost", "Harga modal", {
     min: 0,
     max: 1_000_000_000_000,
     optional: true,
