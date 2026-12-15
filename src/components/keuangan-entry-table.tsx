@@ -97,6 +97,16 @@ export function KeuanganEntryTable({
                       <IconTrash size={14} />
                     </IconButton>
                   </div>
+                ) : !e.berangkasHref ? (
+                  <div className="flex justify-end gap-0.5">
+                    <IconButton
+                      label="Hapus transaksi yatim (data Berangkas sudah tidak ada)"
+                      tone="danger"
+                      onClick={() => onDelete(e)}
+                    >
+                      <IconTrash size={14} />
+                    </IconButton>
+                  </div>
                 ) : (
                   <span
                     className="text-[10.5px] text-ink-3"

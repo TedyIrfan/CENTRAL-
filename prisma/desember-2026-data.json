@@ -1,0 +1,5004 @@
+{
+  "generatedAt": "2026-12-13T15:25:04.412Z",
+  "period": "2026-12",
+  "catalog": [
+    {
+      "name": "BIBIT MICIN",
+      "category": "BIBIT",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "BIBIT KECUBUNG",
+      "category": "BIBIT",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "OLAHAN MICIN",
+      "category": "OLAHAN",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "OLAHAN KECUBUNG",
+      "category": "OLAHAN",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "MENTAHAN MICIN",
+      "category": "MENTAHAN",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "MENTAHAN KECUBUNG",
+      "category": "MENTAHAN",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "DOUBLE ACTION",
+      "category": "SENJATA",
+      "trackMode": "SERIAL",
+      "initialQty": 187,
+      "initialDate": "2026-12-01",
+      "initialUnitCost": 130000
+    },
+    {
+      "name": "MINI SMG",
+      "category": "SENJATA",
+      "trackMode": "SERIAL",
+      "initialQty": 89,
+      "initialDate": "2026-12-01",
+      "initialUnitCost": 170000
+    },
+    {
+      "name": "MUSKET",
+      "category": "SENJATA",
+      "trackMode": "SERIAL",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "COMPACT RIFLE",
+      "category": "SENJATA",
+      "trackMode": "SERIAL",
+      "initialQty": 2,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AK-47",
+      "category": "SENJATA",
+      "trackMode": "SERIAL",
+      "initialQty": 2,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "HEAVY SNIPER",
+      "category": "SENJATA",
+      "trackMode": "SERIAL",
+      "initialQty": 1,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO .44 NAVY",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 35,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO .44 MAGNUM",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 18,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO 7.62",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 76,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO 7.26",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 300,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO .50BMG",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 4,
+      "initialDate": "2026-12-03"
+    },
+    {
+      "name": "AMMO MUSKET",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 200,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO .50 EA",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 11748,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "AMMO 9NN",
+      "category": "AMMO",
+      "trackMode": "QTY",
+      "initialQty": 9200,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "VEST KOTA",
+      "category": "VEST",
+      "trackMode": "QTY",
+      "initialQty": 1,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "VEST PULAU",
+      "category": "VEST",
+      "trackMode": "QTY",
+      "initialQty": 37,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "STEEL",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 41532,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "GLASS",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 4789,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "ALUMINIUM POWDER",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 4520,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "IRON POWDER",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 4841,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "METAL SCRAP",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 2498,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "ALUMINIUM",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 3163,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "PLASTIC",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 4780,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "RUBBER",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 3427,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "SAMPAH ORGANIK",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 2785,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "BOTOL",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 4232,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "KRESEK",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "ZAT KIMIA",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 0,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "EMAS",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 30501,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "TEMBAGA",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 22963,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "BESI",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 25123,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "ARANG",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 11764,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "BERLIAN",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 83,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "BATU MENTAH",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 1536,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "KULIT",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 10647,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "PAKAIAN",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 2283,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "KEMASAN KAYU",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 4357,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "KAYU",
+      "category": "BAHAN",
+      "trackMode": "QTY",
+      "initialQty": 83,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "SPRAY",
+      "category": "SPRAY",
+      "trackMode": "QTY",
+      "initialQty": 25,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "SPRAY REMOVE",
+      "category": "SPRAY",
+      "trackMode": "QTY",
+      "initialQty": 85,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "SPRAY MEDIABT",
+      "category": "SPRAY",
+      "trackMode": "QTY",
+      "initialQty": 1,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "MOLOTOV",
+      "category": "MOLOTOV",
+      "trackMode": "QTY",
+      "initialQty": 70,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "PERKAKAS BESAR",
+      "category": "ALAT",
+      "trackMode": "QTY",
+      "initialQty": 31,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "PERKAKAS RINGAN",
+      "category": "ALAT",
+      "trackMode": "QTY",
+      "initialQty": 31,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "KALENG ASAP",
+      "category": "PERLENGKAPAN",
+      "trackMode": "QTY",
+      "initialQty": 25,
+      "initialDate": "2026-12-01"
+    },
+    {
+      "name": "FIRE EXTINGUISER",
+      "category": "PERLENGKAPAN",
+      "trackMode": "QTY",
+      "initialQty": 3,
+      "initialDate": "2026-12-01"
+    }
+  ],
+  "decPurchases": [
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-03",
+      "qty": 138,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-04",
+      "qty": 50,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-06",
+      "qty": 43,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-07",
+      "qty": 25,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-08",
+      "qty": 25,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-09",
+      "qty": 30,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-10",
+      "qty": 98,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-11",
+      "qty": 35,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-12",
+      "qty": 146,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-03",
+      "qty": 163,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-04",
+      "qty": 74,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-06",
+      "qty": 42,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-07",
+      "qty": 25,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-08",
+      "qty": 25,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-09",
+      "qty": 36,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-10",
+      "qty": 96,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-11",
+      "qty": 50,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-12",
+      "qty": 141,
+      "unitCost": 3000,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "KRESEK",
+      "date": "2026-12-06",
+      "qty": 3876,
+      "unitCost": 170,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "RUBBER",
+      "date": "2026-12-06",
+      "qty": 8,
+      "unitCost": 40,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "BOTOL",
+      "date": "2026-12-06",
+      "qty": 7855,
+      "unitCost": 25,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "SAMPAH ORGANIK",
+      "date": "2026-12-06",
+      "qty": 3975,
+      "unitCost": 85,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "SAMPAH ORGANIK",
+      "date": "2026-12-07",
+      "qty": 1638,
+      "unitCost": 85,
+      "fund": "UANG_PUTIH"
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-03",
+      "qty": 110,
+      "unitCost": 1000,
+      "fund": "UANG_MERAH"
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-12",
+      "qty": 200,
+      "unitCost": 1000,
+      "fund": "UANG_MERAH"
+    }
+  ],
+  "weaponUnits": [
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "HNC17943715500UP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715540AXCTB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715520YGVAG",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "OSH17943715510LA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715530BSQOR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715580MOPNZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "YIJ17943715570ZP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715590AEPHS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715600DIHZB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "PKZ17943715610PC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "HOA17943715640XY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "OTA17943715650ID",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715660AZMWL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "IEY17943715690ZA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715700VSLTW",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "PHM17943715710YW",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715720POXNL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716430XJOCQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716220QMZEL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716230NFMUN",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716440RLHNH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "ABP17943716380XI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "UZS17943716420KS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "LLY17943716450HH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716350PJBQY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "DZK17943716360QI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716370LEPQF",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716470EKJYB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "OGQ17943716500MZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716310XVJDM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943704920ATSMQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "NEA17943704930YE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943704960RDKCZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716400KUOML",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "EFW17943716320DJ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "RBX17943715730PV",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "KHN17943715740XT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "UWN17943715760OM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715840WYXTY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715830QQYOR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715860WTJDK",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715850VKQBM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "LNE17943715800KE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "IXV17943715810ZF",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "OPK17943715820QS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715870KFRFU",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "MOQ17943705290WV",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "RAT17943705300ZP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943705310JQKZV",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "SOL17943705320JT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715900EFJUQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "WXL17943715880ES",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715980KHENY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715970VNEBS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "RFI17943715960VZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715950ALZVE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715940YNEFI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716000FVPPC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "WXK17943716010HN",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716020DHLBH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "KUU17943716030TT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716040RQUOM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "LJH17943716100VY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "YFP17943716080DU",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716070OBFEQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "IKT17943716150IQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "HSC17943716140EY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "UIT17943716130OJ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716050DEMPU",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716060YOOBP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716170HRENS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716180XTOFH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943716250WBVHO",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "COB17943710050WA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "ITZ17943709970NE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943709960HEUVK",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "ECW17943709990QC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "CDF17943709980YT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "DMG17943710000TB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943709950RSPHS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943710080XMPXB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "HGH17943710070BD",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943706760DUPVM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943706770PQTRJ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "EXM17943706740YI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943710130MOZXI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943710140ZGEIE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943712440PKZXW",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "UPJ17943712430FG",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "YBL17943712420JD",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "SXS17943712410LT",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943712400ZFDPW",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943711400QWKAR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "EXA17943711410MX",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713300GMKME",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713290FNGOP",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713330JNJTF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713320ZNUEL",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713310OXOBF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713400DOQZP",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713410IEBTQ",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713420HQZDC",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "CCK17943713430WF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713350CGQVL",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "RRE17943713360ZK",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "BRG17943713440HY",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "JJZ17943713490FW",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "JBN17943713480PC",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713520OZFVN",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "MVA17943713510PT",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713450RZMHV",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "SGY17943713460DE",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "CWN17943713470EY",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713530XYWQH",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713540FFTFS",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713550JVSNL",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "JAS17943713630CI",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "LKQ17943713650VF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "ECR17943713600YA",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713640LBWNW",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "KPU17943713660VO",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713620ZSGJR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "HRV17943713590CZ",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "LQQ17943713591YT",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713690CQCHN",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "TKS17943713670UG",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "RZG17943713780SM",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "DUT17943713770UI",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "KYG17943713800YW",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713790JBHYX",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "PWB17943713750NG",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "JBQ17943713700RJ",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713760KARBV",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "JIF17943713820HM",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "MAJ17943713830NH",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713850OPPZR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713860CGTVF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713870MZKYO",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713970KNSMI",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713990UTBNF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "OML17943713910VR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "SQG17943713900II",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713880LPYVR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713960NCUFN",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943713950CMKVI",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "CRG17943713940MG",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "NWD17943714000LH",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714010VLKCL",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714070CFJYN",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "QTX17943714060TB",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714050WFADF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714030MQYRV",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714020CQQUV",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "CFU17943714080QY",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714090QIBNB",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "KRV17943714100KA",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "RVZ17943714190TM",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "IJW17943714180MP",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714220LYWVQ",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "LEP17943714210KP",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "BGC17943714140BI",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714150BDHSS",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714160VVTFH",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714230UEAUG",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "YOQ17943714250XS",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714280MKMHO",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714350JAPLS",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "GGN17943714340AF",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714420SFRBK",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "MNW17943714410GL",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "UZB17943714330YO",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "QKQ17943714300QD",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "NKS17943714320YC",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "YRH17943714390MR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714370XKFNA",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "COG17943714380NN",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714430BUEVK",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714440ZKZKR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "UCZ17943714540OS",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714560DSMIQ",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714480QSZBU",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714470MHMXA",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "DGF17943714450JZ",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714530AXOWS",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943714520ZPRZE",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "DRE17943714510BR",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "serialNumber": "17943715380XWYDY",
+      "durability": 100,
+      "initialStatus": "DIALOKASIKAN",
+      "holder": "GHO",
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-11-11",
+      "unitCost": 130000,
+      "note": "PESANAN GHO"
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932121560GOCKD",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932121910DGLOH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932121920BTGCI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "WIS17932121930RJ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "TAR17932121900NC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932121620TFVCA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "EWZ17932121941WL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "RLC17932120921NW",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "ERO17932120940KR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "BAB17932121600BT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932121960VWSJX",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "RNK17932121970WH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "HMN17932122020KJ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932121980WHUDH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122021VTZYH",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "VPZ17932122000QQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122030EVSBN",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122010YWZTV",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "XZO17932122050UI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932120960TXAXL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "YBY17932120980CD",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "QZH17932122060OS",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "UOP17932122070OX",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122080OGAHF",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122090FZOGJ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122100AICFI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "MPL17932122120ZQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "TDY17932121000DM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122130YNSQL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "TRF17932122150XY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "TZU17932121020FX",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "ANY17932122210TR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122220LBDXQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122190ETOPW",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "ZWK17932122240TR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122260ELSUB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122230YRTKR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122170IULPK",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "MLX17932121041VP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "BZC17932121060VT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "EJJ17932122180IG",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "CXD17932123060ZW",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123120TKEOW",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "HLZ17932123080EY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123090CXTOD",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122790UBCWM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123150VFUZZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123140IANKE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123100LYROE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "AJY17932123130YB",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123170JULAR",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123210IDKVD",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "FCF17932123190GC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122810FTJBC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123240XUABI",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123250FJWYZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "YGI17932122900NK",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122830ITUZO",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "EMG17932123230CG",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123270FRGJV",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123220EVGKL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "REO17932123320ZC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "JWC17932123180JK",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "LAN17932123290XZ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "EFX17932123280GO",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932122930VCWCT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "EIS17932123340AU",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "NLJ17932123330LP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "PHV17932123400PA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "YXG17932123460LY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "QTB17932122970CO",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "HPZ17932123370QA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "YWQ17932123350SO",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123310EUIPY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "WSO17932123300EP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "AQL17932123540WE",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932124100FNEZY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123520JTNGD",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932124090VZZDK",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123510BMSSL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "MFZ17932124080ZC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123490VMMKC",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "IGZ17932123550IM",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "KTG17932123010LQ",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123030EZAQY",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "17932123480WXYHL",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "UJT17932123410OX",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "SSP17932122980FO",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "MINI SMG",
+      "serialNumber": "OXT17932123380JP",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-29",
+      "unitCost": 170000,
+      "note": null
+    },
+    {
+      "item": "COMPACT RIFLE",
+      "serialNumber": "17860123640ZWRYT",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-05",
+      "unitCost": null,
+      "note": "BOS TODY"
+    },
+    {
+      "item": "COMPACT RIFLE",
+      "serialNumber": "17860123700TNUAA",
+      "durability": 100,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-05",
+      "unitCost": null,
+      "note": null
+    },
+    {
+      "item": "AK-47",
+      "serialNumber": "314714YOR566487",
+      "durability": 92,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-05",
+      "unitCost": null,
+      "note": null
+    },
+    {
+      "item": "AK-47",
+      "serialNumber": "885717FBH733841",
+      "durability": 93,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "ACRO",
+      "acquiredAt": "2026-10-05",
+      "unitCost": null,
+      "note": null
+    },
+    {
+      "item": "HEAVY SNIPER",
+      "serialNumber": "17612355020JTIRB",
+      "durability": 57,
+      "initialStatus": "TERSEDIA",
+      "holder": null,
+      "enteredBy": "MAHLI",
+      "acquiredAt": "2026-10-05",
+      "unitCost": null,
+      "note": "PANGERAN DILAN"
+    }
+  ],
+  "stockOuts": [
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-02",
+      "qty": 200,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "TABIB - MAKO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-02",
+      "qty": 30,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-03",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JHON SOKOLOV",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943715590AEPHS",
+          "durability": 100
+        },
+        {
+          "sn": "YIJ17943715570ZP",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-03",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAISAL EDDY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "HNC17943715500UP",
+          "durability": 100
+        },
+        {
+          "sn": "17943715540AXCTB",
+          "durability": 100
+        },
+        {
+          "sn": "17943715520YGVAG",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-03",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JOVAN BIEBER",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943715530BSQOR",
+          "durability": 100
+        },
+        {
+          "sn": "17943715580MOPNZ",
+          "durability": 100
+        },
+        {
+          "sn": "OSH17943715510LA",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-03",
+      "qty": 1,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JUNED",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "PHM17943715710YW",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-03",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - AKEW",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "PKZ17943715610PC",
+          "durability": 100
+        },
+        {
+          "sn": "HOA17943715640XY",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-03",
+      "qty": 1,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FIKSY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943715600DIHZB",
+          "durability": 90
+        }
+      ]
+    },
+    {
+      "item": "VEST PULAU",
+      "date": "2026-12-03",
+      "qty": 5,
+      "kind": "JUAL",
+      "unitValue": 16000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - MEMPHIS",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "VEST PULAU",
+      "date": "2026-12-03",
+      "qty": 5,
+      "kind": "JUAL",
+      "unitValue": 16000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JHON SOKOLOV",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "VEST PULAU",
+      "date": "2026-12-03",
+      "qty": 5,
+      "kind": "JUAL",
+      "unitValue": 16000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAISAL EDDY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "VEST PULAU",
+      "date": "2026-12-03",
+      "qty": 5,
+      "kind": "JUAL",
+      "unitValue": 16000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - KENTIR",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 100,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - MEMPHIS",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 50,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JHON SOKOLOV",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 200,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - KENTIR",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 80,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JECK ARASH",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 1000,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JOVAN",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 25,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JUNED",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 50,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - INNO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-03",
+      "qty": 500,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FIKSI",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO 9NN",
+      "date": "2026-12-03",
+      "qty": 400,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAISAL EDDY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "MINI SMG",
+      "date": "2026-12-03",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 245000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAISAL EDDY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17932121560GOCKD",
+          "durability": 100
+        },
+        {
+          "sn": "17932121910DGLOH",
+          "durability": null
+        }
+      ]
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-03",
+      "qty": 100,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - MEMPHIS",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-03",
+      "qty": 2,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAIZ",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-03",
+      "qty": 4,
+      "kind": "JUAL",
+      "unitValue": 45000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JOVAN",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-03",
+      "qty": 1,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - EPUN",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-04",
+      "qty": 1,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-04",
+      "qty": 6,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SMITH",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-04",
+      "qty": 300,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SMITH",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-04",
+      "qty": 300,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - ZAKKY",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-04",
+      "qty": 30,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - KENTIR",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-04",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - ZAKKY",
+      "pj": "RENZO",
+      "note": null,
+      "serials": [
+        {
+          "sn": "OTA17943715650ID",
+          "durability": 100
+        },
+        {
+          "sn": "17943715660AZMWL",
+          "durability": null
+        }
+      ]
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-05",
+      "qty": 3,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAISAL EDDY",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "BATU MENTAH",
+      "date": "2026-12-05",
+      "qty": 1536,
+      "kind": "DISTRIBUSI",
+      "unitValue": null,
+      "fund": null,
+      "party": "CT - SUEB",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-06",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - MEMPHIS",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943715700VSLTW",
+          "durability": 100
+        },
+        {
+          "sn": "17943715720POXNL",
+          "durability": 100
+        },
+        {
+          "sn": "17943716430XJOCQ",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-06",
+      "qty": 1,
+      "kind": "WD",
+      "weaponStatus": "JAMINAN",
+      "unitValue": null,
+      "fund": null,
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": "JAMINAN SANDERA IRC",
+      "serials": [
+        {
+          "sn": "IEY17943715690ZA",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-06",
+      "qty": 1000,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SMITH",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-06",
+      "qty": 200,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - MEMPHIS",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-06",
+      "qty": 50,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-06",
+      "qty": 25,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - ARY",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-06",
+      "qty": 60,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - YUJI",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-06",
+      "qty": 30,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-06",
+      "qty": 2,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SMITH",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-07",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - FAISAL EDDY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943716220QMZEL",
+          "durability": 100
+        },
+        {
+          "sn": "17943716230NFMUN",
+          "durability": 100
+        },
+        {
+          "sn": "17943716440RLHNH",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-07",
+      "qty": 30,
+      "kind": "WD",
+      "weaponStatus": "DIPINJAM",
+      "unitValue": null,
+      "fund": null,
+      "party": "IRC",
+      "pj": "RENZO",
+      "note": "SELESAI BLOODYWAR IRC",
+      "serials": [
+        {
+          "sn": "ABP17943716380XI",
+          "durability": 100
+        },
+        {
+          "sn": "UZS17943716420KS",
+          "durability": 100
+        },
+        {
+          "sn": "LLY17943716450HH",
+          "durability": 100
+        },
+        {
+          "sn": "17943716350PJBQY",
+          "durability": 100
+        },
+        {
+          "sn": "DZK17943716360QI",
+          "durability": 100
+        },
+        {
+          "sn": "17943716370LEPQF",
+          "durability": 100
+        },
+        {
+          "sn": "17943716470EKJYB",
+          "durability": 100
+        },
+        {
+          "sn": "OGQ17943716500MZ",
+          "durability": 100
+        },
+        {
+          "sn": "17943716310XVJDM",
+          "durability": 100
+        },
+        {
+          "sn": "17943704920ATSMQ",
+          "durability": 100
+        },
+        {
+          "sn": "NEA17943704930YE",
+          "durability": 100
+        },
+        {
+          "sn": "17943704960RDKCZ",
+          "durability": 100
+        },
+        {
+          "sn": "17943716400KUOML",
+          "durability": 100
+        },
+        {
+          "sn": "EFW17943716320DJ",
+          "durability": 100
+        },
+        {
+          "sn": "RBX17943715730PV",
+          "durability": 100
+        },
+        {
+          "sn": "KHN17943715740XT",
+          "durability": 100
+        },
+        {
+          "sn": "UWN17943715760OM",
+          "durability": 100
+        },
+        {
+          "sn": "17943715840WYXTY",
+          "durability": 100
+        },
+        {
+          "sn": "17943715830QQYOR",
+          "durability": 100
+        },
+        {
+          "sn": "17943715860WTJDK",
+          "durability": 100
+        },
+        {
+          "sn": "17943715850VKQBM",
+          "durability": 100
+        },
+        {
+          "sn": "LNE17943715800KE",
+          "durability": 100
+        },
+        {
+          "sn": "IXV17943715810ZF",
+          "durability": 100
+        },
+        {
+          "sn": "OPK17943715820QS",
+          "durability": 100
+        },
+        {
+          "sn": "17943715870KFRFU",
+          "durability": 100
+        },
+        {
+          "sn": "MOQ17943705290WV",
+          "durability": 100
+        },
+        {
+          "sn": "RAT17943705300ZP",
+          "durability": 100
+        },
+        {
+          "sn": "17943705310JQKZV",
+          "durability": 100
+        },
+        {
+          "sn": "SOL17943705320JT",
+          "durability": 100
+        },
+        {
+          "sn": "17943715900EFJUQ",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "AMMO .50BMG",
+      "date": "2026-12-07",
+      "qty": 2,
+      "kind": "DISTRIBUSI",
+      "unitValue": null,
+      "fund": null,
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-07",
+      "qty": 256,
+      "kind": "JUAL",
+      "unitValue": 3536,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": "30,25,23",
+      "serials": null
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-07",
+      "qty": 304,
+      "kind": "JUAL",
+      "unitValue": 3536,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": "25,87,2,28",
+      "serials": null
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-07",
+      "qty": 100,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SISWANTO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-07",
+      "qty": 20,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-07",
+      "qty": 50,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SISWANTO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-08",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SICK BOYZ",
+      "pj": "RENZO",
+      "note": null,
+      "serials": [
+        {
+          "sn": "WXL17943715880ES",
+          "durability": 100
+        },
+        {
+          "sn": "17943715980KHENY",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-08",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RISYA",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943715970VNEBS",
+          "durability": 100
+        },
+        {
+          "sn": "RFI17943715960VZ",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-08",
+      "qty": 150,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SICK BOYZ",
+      "pj": "RENZO",
+      "note": "LUNAS",
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-08",
+      "qty": 200,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - KENTIR",
+      "pj": "RENZO",
+      "note": "LUNAS",
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-08",
+      "qty": 60,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - YUJI",
+      "pj": "RENZO",
+      "note": "LUNAS",
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-08",
+      "qty": 500,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RISYA",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-08",
+      "qty": 2,
+      "kind": "JUAL",
+      "unitValue": 45000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "MOLOTOV",
+      "date": "2026-12-08",
+      "qty": 10,
+      "kind": "JUAL",
+      "unitValue": 12000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "MOLOTOV",
+      "date": "2026-12-08",
+      "qty": 20,
+      "kind": "JUAL",
+      "unitValue": 15000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SISWANTO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-09",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JECK ARASH",
+      "pj": "RENZO",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943715950ALZVE",
+          "durability": 100
+        },
+        {
+          "sn": "17943715940YNEFI",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-09",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SMITH",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "WXK17943716010HN",
+          "durability": 100
+        },
+        {
+          "sn": "17943716000FVPPC",
+          "durability": 100
+        },
+        {
+          "sn": "KUU17943716030TT",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-09",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - GEMOY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943716020DHLBH",
+          "durability": 100
+        },
+        {
+          "sn": "LJH17943716100VY",
+          "durability": 100
+        },
+        {
+          "sn": "17943716040RQUOM",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-09",
+      "qty": 80,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JECK ARASH",
+      "pj": "RENZO",
+      "note": "LUNAS",
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-09",
+      "qty": 500,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SMITH",
+      "pj": "RISYA",
+      "note": "LUNAS",
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-09",
+      "qty": 500,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - GEMOY",
+      "pj": "RISYA",
+      "note": "LUNAS",
+      "serials": null
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-09",
+      "qty": 50,
+      "kind": "JUAL",
+      "unitValue": 4500,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-09",
+      "qty": 50,
+      "kind": "JUAL",
+      "unitValue": 4500,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-10",
+      "qty": 5,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - ZAKKY",
+      "pj": "RENZO",
+      "note": null,
+      "serials": [
+        {
+          "sn": "UIT17943716130OJ",
+          "durability": 100
+        },
+        {
+          "sn": "HSC17943716140EY",
+          "durability": 100
+        },
+        {
+          "sn": "YFP17943716080DU",
+          "durability": 100
+        },
+        {
+          "sn": "17943716070OBFEQ",
+          "durability": 100
+        },
+        {
+          "sn": "IKT17943716150IQ",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-10",
+      "qty": 100,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - JECK ARASH",
+      "pj": "RENZO",
+      "note": "UANG DIRENZO",
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-10",
+      "qty": 100,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": "UANG DIRENZO",
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-10",
+      "qty": 2,
+      "kind": "JUAL",
+      "unitValue": 50000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "MOLOTOV",
+      "date": "2026-12-10",
+      "qty": 20,
+      "kind": "JUAL",
+      "unitValue": 15000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - SISWANTO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-11",
+      "qty": 100,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-11",
+      "qty": 130,
+      "kind": "JUAL",
+      "unitValue": 4000,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-11",
+      "qty": 130,
+      "kind": "JUAL",
+      "unitValue": 4000,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "PERKAKAS BESAR",
+      "date": "2026-12-12",
+      "qty": 2,
+      "kind": "JUAL",
+      "unitValue": 45000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO MUSKET",
+      "date": "2026-12-12",
+      "qty": 30,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-12",
+      "qty": 147,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - EDOYY",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO .50 EA",
+      "date": "2026-12-12",
+      "qty": 200,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "AMMO 9NN",
+      "date": "2026-12-12",
+      "qty": 200,
+      "kind": "JUAL",
+      "unitValue": 1000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "OLAHAN MICIN",
+      "date": "2026-12-12",
+      "qty": 20,
+      "kind": "JUAL",
+      "unitValue": 4000,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "OLAHAN KECUBUNG",
+      "date": "2026-12-12",
+      "qty": 20,
+      "kind": "JUAL",
+      "unitValue": 4000,
+      "fund": "UANG_PUTIH",
+      "party": "GP",
+      "pj": "RENZO",
+      "note": null,
+      "serials": null
+    },
+    {
+      "item": "MINI SMG",
+      "date": "2026-12-12",
+      "qty": 3,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 245000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17932121920BTGCI",
+          "durability": 100
+        },
+        {
+          "sn": "WIS17932121930RJ",
+          "durability": 100
+        },
+        {
+          "sn": "TAR17932121900NC",
+          "durability": 100
+        }
+      ]
+    },
+    {
+      "item": "DOUBLE ACTION",
+      "date": "2026-12-12",
+      "qty": 2,
+      "kind": "JUAL",
+      "weaponStatus": "TERJUAL",
+      "unitValue": 200000,
+      "fund": "UANG_PUTIH",
+      "party": "CT - RENZO",
+      "pj": "RISYA",
+      "note": null,
+      "serials": [
+        {
+          "sn": "17943716050DEMPU",
+          "durability": 100
+        },
+        {
+          "sn": "17943716060YOOBP",
+          "durability": 100
+        }
+      ]
+    }
+  ]
+}

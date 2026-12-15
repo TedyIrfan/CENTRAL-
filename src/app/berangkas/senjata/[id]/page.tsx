@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api-client";
 import {
   VAULT_STATUS_OPTIONS,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/types";
 import { VaultFormModal } from "@/components/vault-form";
 import { ItemFormModal } from "@/components/item-form";
+import { ItemDeleteModal } from "@/components/item-delete-modal";
 import { Modal } from "@/components/modal";
 import {
   Button,
@@ -20,7 +21,7 @@ import {
   SearchInput,
   selectClass,
 } from "@/components/ui";
-import { IconMinus, IconPencil, IconPlus } from "@/components/icons";
+import { IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { useToast } from "@/components/toast";
 import { RingkasanStrip } from "@/components/ringkasan";
 import { SnUnitTable } from "@/components/sn-unit-table";
@@ -56,6 +57,7 @@ export default function Page() {
 
 function SenjataDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const itemId = Number(params.id);
   const toast = useToast();
 
@@ -74,6 +76,7 @@ function SenjataDetailPage() {
   const [form, setForm] = useState<{ item?: VaultItem } | null>(null);
   const [snModal, setSnModal] = useState<"masuk" | "keluar" | null>(null);
   const [editingCatalog, setEditingCatalog] = useState(false);
+  const [deletingCatalog, setDeletingCatalog] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput), 250);
@@ -141,13 +144,22 @@ function SenjataDetailPage() {
           ← Kembali ke Stok
         </Link>
         {info && (
-          <button
-            type="button"
-            onClick={() => setEditingCatalog(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-ink-2 transition-colors hover:text-ink"
-          >
-            <IconPencil size={14} /> Edit kategori
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setEditingCatalog(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-ink-2 transition-colors hover:text-ink"
+            >
+              <IconPencil size={14} /> Edit barang
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeletingCatalog(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-bad transition-colors hover:text-bad/80"
+            >
+              <IconTrash size={14} /> Hapus barang
+            </button>
+          </div>
         )}
       </div>
 
@@ -395,6 +407,17 @@ function SenjataDetailPage() {
           onSaved={async () => {
             setEditingCatalog(false);
             await refresh();
+          }}
+        />
+      )}
+
+      {deletingCatalog && info && (
+        <ItemDeleteModal
+          item={info.item}
+          onClose={() => setDeletingCatalog(false)}
+          onDeleted={() => {
+            setDeletingCatalog(false);
+            router.push("/berangkas");
           }}
         />
       )}

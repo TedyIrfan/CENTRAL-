@@ -24,7 +24,17 @@ export async function deleteFinanceEntry(id: number) {
   const existing = await prisma.financeEntry.findUnique({ where: { id } });
   if (!existing) throw new ApiError(404, "Transaksi tidak ditemukan");
   if (existing.source !== "MANUAL") {
-    throw new ApiError(422, "Transaksi otomatis dari Berangkas tidak bisa dihapus di sini");
+    const linked =
+      existing.refId !== null
+        ? existing.source === "BERANGKAS_MASUK"
+          ? await prisma.stockBatch.findUnique({ where: { id: existing.refId }, select: { id: true } })
+          : existing.source === "BERANGKAS_JUAL"
+            ? await prisma.stockOut.findUnique({ where: { id: existing.refId }, select: { id: true } })
+            : null
+        : null;
+    if (linked) {
+      throw new ApiError(422, "Transaksi otomatis dari Berangkas tidak bisa dihapus di sini");
+    }
   }
   await prisma.financeEntry.delete({ where: { id } });
   return { id: existing.id, itemName: existing.itemName };

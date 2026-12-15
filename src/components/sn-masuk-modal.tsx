@@ -54,6 +54,10 @@ export function SnMasukModal({
       setError("Pilih kantong keuangan (Uang Putih / Uang Merah) dulu.");
       return;
     }
+    if (status === "TERJUAL" && salePrice !== "" && Number(salePrice) > 0 && fund === "") {
+      setError("Pilih kantong keuangan (Uang Putih / Uang Merah) dulu.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await api<{ data: { created: number; duplicateInInput: number; alreadyExist: number } }>(

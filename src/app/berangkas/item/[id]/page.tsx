@@ -2,10 +2,10 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api-client";
 import { categoryLabel, type ItemCategory, type TrackMode } from "@/lib/types";
-import { IconMinus, IconPencil, IconPlus } from "@/components/icons";
+import { IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { RingkasanStrip } from "@/components/ringkasan";
 import { useToast } from "@/components/toast";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
@@ -13,6 +13,7 @@ import { buildRiwayat, type Batch, type ItemTxRow, type Out } from "@/lib/stok-r
 import { ItemRiwayatTable } from "@/components/item-riwayat-table";
 import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
 import { ItemFormModal } from "@/components/item-form";
+import { ItemDeleteModal } from "@/components/item-delete-modal";
 import { Modal } from "@/components/modal";
 import { Button } from "@/components/ui";
 
@@ -45,6 +46,7 @@ export default function Page() {
 
 function ItemDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const itemId = Number(params.id);
   const toast = useToast();
 
@@ -53,6 +55,7 @@ function ItemDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<"masuk" | "keluar" | null>(null);
   const [editing, setEditing] = useState(false);
+  const [deletingItem, setDeletingItem] = useState(false);
   const [editingTx, setEditingTx] = useState<ItemTxRow | null>(null);
   const [deletingTx, setDeletingTx] = useState<ItemTxRow | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
@@ -110,13 +113,22 @@ function ItemDetailPage() {
           ← Kembali ke Stok
         </Link>
         {detail && (
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-ink-2 transition-colors hover:text-ink"
-          >
-            <IconPencil size={14} /> Edit kategori
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-ink-2 transition-colors hover:text-ink"
+            >
+              <IconPencil size={14} /> Edit barang
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeletingItem(true)}
+              className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent p-0 text-[12.5px] font-medium text-bad transition-colors hover:text-bad/80"
+            >
+              <IconTrash size={14} /> Hapus barang
+            </button>
+          </div>
         )}
       </div>
 
@@ -274,6 +286,17 @@ function ItemDetailPage() {
           onSaved={async () => {
             setEditing(false);
             await load();
+          }}
+        />
+      )}
+
+      {deletingItem && detail && (
+        <ItemDeleteModal
+          item={detail.item}
+          onClose={() => setDeletingItem(false)}
+          onDeleted={() => {
+            setDeletingItem(false);
+            router.push("/berangkas");
           }}
         />
       )}

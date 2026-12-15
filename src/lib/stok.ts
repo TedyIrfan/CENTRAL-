@@ -20,7 +20,7 @@ export {
   weeklyReport,
   dailyReport,
 } from "./stok-report";
-export { listCatalog, createItem, updateItem, deleteItem } from "./stok-katalog";
+export { listCatalog, createItem, updateItem, itemDeleteSummary, deleteItem } from "./stok-katalog";
 export {
   listCategories,
   createCategory,

@@ -160,3 +160,166 @@ export async function deleteStockFinance(
 ) {
   await tx.financeEntry.deleteMany({ where: { source, refId } });
 }
+
+function utcDayBounds(date: Date): { start: Date; end: Date } {
+  const start = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const end = new Date(start.getTime() + 86_400_000);
+  return { start, end };
+}
+
+type AggregatedFinanceRemoveArgs = {
+  source: "BERANGKAS_MASUK" | "BERANGKAS_JUAL";
+  refId: number;
+  itemId: number;
+  date: Date;
+  removedQty: number;
+  unitPriceHint: number | null;
+  /** true jika record `refId` sendiri ikut dihapus (bukan sekadar dikurangi qty-nya). */
+  recordDeleted: boolean;
+  /** Qty lama dari record `refId` sebelum dihapus/dikurangi. */
+  oldRecordQty: number;
+};
+
+/**
+ * Kurangi atau hapus catatan Keuangan terkait satu StockBatch / StockOut.
+ * Menangani baik relasi 1:1 maupun data historis gabungan (beberapa batch/out di tanggal
+ * yang sama menunjuk 1 baris FinanceEntry dengan qty gabungan).
+ */
+export async function removeStockFinanceQty(
+  tx: Prisma.TransactionClient,
+  args: AggregatedFinanceRemoveArgs,
+) {
+  const { source, refId, itemId, date, removedQty, unitPriceHint, recordDeleted, oldRecordQty } = args;
+  if (removedQty <= 0) return;
+
+  const isMasuk = source === "BERANGKAS_MASUK";
+  const direct = await tx.financeEntry.findUnique({
+    where: { source_refId: { source, refId } },
+  });
+
+  const findSiblingWithoutFinance = async (): Promise<number | null> => {
+    const { start, end } = utcDayBounds(date);
+    const siblings = isMasuk
+      ? await tx.stockBatch.findMany({
+          where: { itemId, id: { not: refId }, receivedAt: { gte: start, lt: end } },
+          orderBy: { id: "asc" },
+          select: { id: true },
+        })
+      : await tx.stockOut.findMany({
+          where: { itemId, id: { not: refId }, kind: "JUAL", occurredAt: { gte: start, lt: end } },
+          orderBy: { id: "asc" },
+          select: { id: true },
+        });
+    if (siblings.length === 0) return null;
+    const siblingIds = siblings.map((s) => s.id);
+    const occupied = await tx.financeEntry.findMany({
+      where: { source, refId: { in: siblingIds } },
+      select: { refId: true },
+    });
+    const occupiedSet = new Set(occupied.map((o) => o.refId));
+    return siblingIds.find((sid) => !occupiedSet.has(sid)) ?? null;
+  };
+
+  const applyShrink = async (
+    entry: { id: number; qty: number | null; unitPrice: number | null; debit: number; credit: number },
+    nextRefId?: number,
+  ) => {
+    const currentQty = entry.qty ?? oldRecordQty;
+    const nextQty = currentQty - removedQty;
+    const prevAmount = isMasuk ? entry.debit : entry.credit;
+    const unitPx = unitPriceHint ?? entry.unitPrice ?? (currentQty > 0 ? Math.round(prevAmount / currentQty) : 0);
+    const nextAmount =
+      entry.unitPrice !== null && currentQty * entry.unitPrice === prevAmount
+        ? nextQty * entry.unitPrice
+        : Math.max(0, prevAmount - removedQty * unitPx);
+
+    if (nextQty <= 0 || nextAmount <= 0) {
+      await tx.financeEntry.delete({ where: { id: entry.id } });
+      return;
+    }
+
+    await tx.financeEntry.update({
+      where: { id: entry.id },
+      data: {
+        ...(nextRefId !== undefined ? { refId: nextRefId } : {}),
+        qty: nextQty,
+        debit: isMasuk ? nextAmount : 0,
+        credit: isMasuk ? 0 : nextAmount,
+      },
+    });
+  };
+
+  if (direct) {
+    const isAggregated = direct.qty !== null && direct.qty > oldRecordQty;
+    if (recordDeleted) {
+      if (isAggregated) {
+        const nextRefId = await findSiblingWithoutFinance();
+        if (nextRefId !== null) {
+          await applyShrink(direct, nextRefId);
+          return;
+        }
+      }
+      await tx.financeEntry.delete({ where: { id: direct.id } });
+      return;
+    }
+    await applyShrink(direct);
+    return;
+  }
+
+  // Tidak ada FinanceEntry langsung pada refId ini — cek apakah tergabung di FinanceEntry
+  // milik saudara (same item + same date) yang qty-nya lebih besar dari qty saudara tersebut.
+  const { start, end } = utcDayBounds(date);
+  const siblings = isMasuk
+    ? await tx.stockBatch.findMany({
+        where: { itemId, id: { not: refId }, receivedAt: { gte: start, lt: end } },
+        select: { id: true, qtyIn: true },
+      })
+    : await tx.stockOut.findMany({
+        where: { itemId, id: { not: refId }, kind: "JUAL", occurredAt: { gte: start, lt: end } },
+        select: { id: true, qty: true },
+      });
+  if (siblings.length === 0) return;
+
+  const qtyBySibling = new Map(
+    siblings.map((s) => [s.id, "qtyIn" in s ? s.qtyIn : s.qty]),
+  );
+  const siblingEntries = await tx.financeEntry.findMany({
+    where: { source, refId: { in: siblings.map((s) => s.id) } },
+    orderBy: { id: "asc" },
+  });
+
+  const aggregatedEntry = siblingEntries.find((e) => {
+    const sibQty = e.refId !== null ? (qtyBySibling.get(e.refId) ?? 0) : 0;
+    return e.qty !== null && e.qty > sibQty;
+  });
+
+  if (aggregatedEntry) {
+    await applyShrink(aggregatedEntry);
+  }
+}
+
+/** Sinkronkan nama barang & kode kategori pada seluruh FinanceEntry yang terkait dengan item ini. */
+export async function syncItemMetaToFinance(
+  tx: Prisma.TransactionClient,
+  args: { itemId: number; itemName: string; categoryCode: string },
+) {
+  const [batches, outs] = await Promise.all([
+    tx.stockBatch.findMany({ where: { itemId: args.itemId }, select: { id: true } }),
+    tx.stockOut.findMany({ where: { itemId: args.itemId }, select: { id: true } }),
+  ]);
+  const batchIds = batches.map((b) => b.id);
+  const outIds = outs.map((o) => o.id);
+
+  if (batchIds.length > 0) {
+    await tx.financeEntry.updateMany({
+      where: { source: "BERANGKAS_MASUK", refId: { in: batchIds } },
+      data: { itemName: args.itemName, groupName: args.categoryCode },
+    });
+  }
+  if (outIds.length > 0) {
+    await tx.financeEntry.updateMany({
+      where: { source: "BERANGKAS_JUAL", refId: { in: outIds } },
+      data: { itemName: args.itemName, groupName: args.categoryCode },
+    });
+  }
+}

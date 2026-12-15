@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
 import { resolveCategoryId } from "@/lib/stok-categories";
+import { syncItemMetaToFinance } from "@/lib/keuangan-stock";
 import {
   fail,
   parseDate,
@@ -116,7 +117,7 @@ export async function createItem(input: Record<string, unknown>) {
 export async function updateItem(id: number, input: Record<string, unknown>) {
   const current = await prisma.item.findUnique({
     where: { id },
-    include: { category: { select: { id: true, label: true } } },
+    include: { category: { select: { id: true, code: true, label: true } } },
   });
   if (!current) throw new ApiError(404, "Barang tidak ditemukan");
 
@@ -156,12 +157,14 @@ export async function updateItem(id: number, input: Record<string, unknown>) {
 
   const updated = await prisma.$transaction(async (tx) => {
     const item = await tx.item.update({ where: { id }, data });
+    let nextCategoryCode = current.category.code;
     if (nextCategoryId !== null) {
       const nextCat = await tx.stockCategory.findUnique({
         where: { id: nextCategoryId },
-        select: { label: true },
+        select: { code: true, label: true },
       });
       if (nextCat) {
+        nextCategoryCode = nextCat.code;
         await tx.stockCategoryMove.create({
           data: {
             itemId: id,
@@ -171,21 +174,105 @@ export async function updateItem(id: number, input: Record<string, unknown>) {
         });
       }
     }
+    const nameChanged = item.name !== current.name;
+    if (nameChanged) {
+      await tx.vaultItem.updateMany({ where: { itemId: id }, data: { name: item.name } });
+    }
+    if (nameChanged || nextCategoryId !== null) {
+      await syncItemMetaToFinance(tx, {
+        itemId: id,
+        itemName: item.name,
+        categoryCode: nextCategoryCode,
+      });
+    }
     return item;
   });
 
   return { id: updated.id, name: updated.name };
 }
 
+export async function itemDeleteSummary(id: number) {
+  const item = await prisma.item.findUnique({
+    where: { id },
+    include: {
+      batches: { select: { id: true } },
+      outs: { select: { id: true } },
+      _count: { select: { units: true } },
+    },
+  });
+  if (!item) throw new ApiError(404, "Barang tidak ditemukan");
+
+  const batchIds = item.batches.map((b) => b.id);
+  const outIds = item.outs.map((o) => o.id);
+  const [finIn, finOut] = await Promise.all([
+    batchIds.length
+      ? prisma.financeEntry.count({
+          where: { source: "BERANGKAS_MASUK", refId: { in: batchIds } },
+        })
+      : 0,
+    outIds.length
+      ? prisma.financeEntry.count({
+          where: { source: "BERANGKAS_JUAL", refId: { in: outIds } },
+        })
+      : 0,
+  ]);
+
+  return {
+    id: item.id,
+    name: item.name,
+    trackMode: item.trackMode,
+    counts: {
+      batches: batchIds.length,
+      outs: outIds.length,
+      units: item._count.units,
+      financeEntries: finIn + finOut,
+    },
+  };
+}
+
+/**
+ * Hapus 1 jenis barang beserta seluruh riwayat stok, unit SN, dan catatan Keuangan
+ * (BERANGKAS_MASUK & BERANGKAS_JUAL) yang terkait dalam satu transaksi.
+ */
 export async function deleteItem(id: number) {
   const item = await prisma.item.findUnique({
     where: { id },
-    include: { _count: { select: { batches: true, outs: true } } },
+    include: {
+      batches: { select: { id: true } },
+      outs: { select: { id: true } },
+    },
   });
   if (!item) throw new ApiError(404, "Barang tidak ditemukan");
-  if (item._count.batches > 0 || item._count.outs > 0) {
-    throw new ApiError(409, "Barang sudah punya riwayat stok, tidak bisa dihapus. Nonaktifkan saja.");
-  }
-  await prisma.item.delete({ where: { id } });
-  return { id, name: item.name };
+
+  const batchIds = item.batches.map((b) => b.id);
+  const outIds = item.outs.map((o) => o.id);
+
+  const deleted = await prisma.$transaction(async (tx) => {
+    const [delFinIn, delFinOut] = await Promise.all([
+      batchIds.length
+        ? tx.financeEntry.deleteMany({
+            where: { source: "BERANGKAS_MASUK", refId: { in: batchIds } },
+          })
+        : { count: 0 },
+      outIds.length
+        ? tx.financeEntry.deleteMany({
+            where: { source: "BERANGKAS_JUAL", refId: { in: outIds } },
+          })
+        : { count: 0 },
+    ]);
+
+    const delUnits = await tx.vaultItem.deleteMany({ where: { itemId: id } });
+    const delOuts = await tx.stockOut.deleteMany({ where: { itemId: id } });
+    const delBatches = await tx.stockBatch.deleteMany({ where: { itemId: id } });
+    await tx.item.delete({ where: { id } });
+
+    return {
+      batches: delBatches.count,
+      outs: delOuts.count,
+      units: delUnits.count,
+      financeEntries: delFinIn.count + delFinOut.count,
+    };
+  });
+
+  return { id, name: item.name, deleted };
 }

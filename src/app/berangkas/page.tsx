@@ -20,8 +20,9 @@ import {
   thClass,
   theadRowClass,
 } from "@/components/ui";
-import { IconBox, IconPencil, IconPlus } from "@/components/icons";
+import { IconBox, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { ItemFormModal, type EditableItem } from "@/components/item-form";
+import { ItemDeleteModal } from "@/components/item-delete-modal";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
 import { printStokNotaPdf } from "@/lib/berangkas-pdf";
 export default function StokPage() {
@@ -34,6 +35,7 @@ export default function StokPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formModal, setFormModal] = useState<{ item?: EditableItem } | null>(null);
+  const [deletingItem, setDeletingItem] = useState<StockRow | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput), 250);
@@ -195,7 +197,7 @@ export default function StokPage() {
                       <th className={`${thClass} text-right`}>Hilang</th>
                       <th className={`${thClass} text-right`}>Dilooting</th>
                       <th className={`${thClass} text-right`}>Stok akhir</th>
-                      <th className={`${thClass} w-10 print-hide`}>
+                      <th className={`${thClass} w-20 text-right print-hide`}>
                         <span className="sr-only">Aksi</span>
                       </th>
                     </tr>
@@ -248,10 +250,19 @@ export default function StokPage() {
                         <td className={`${tdClass} tnum whitespace-nowrap text-right font-semibold`}>
                           {formatNum(w.ledger?.akhir ?? 0)}
                         </td>
-                        <td className={`${tdClass} text-right print-hide`}>
-                          <IconButton label={`Edit ${w.name}`} onClick={() => setFormModal({ item: w })}>
-                            <IconPencil size={14} />
-                          </IconButton>
+                        <td className={`${tdClass} whitespace-nowrap text-right print-hide`}>
+                          <div className="flex justify-end gap-0.5">
+                            <IconButton label={`Edit ${w.name}`} onClick={() => setFormModal({ item: w })}>
+                              <IconPencil size={14} />
+                            </IconButton>
+                            <IconButton
+                              label={`Hapus ${w.name}`}
+                              tone="danger"
+                              onClick={() => setDeletingItem(w)}
+                            >
+                              <IconTrash size={14} />
+                            </IconButton>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -271,7 +282,7 @@ export default function StokPage() {
                       <th className={`${thClass} text-right`}>Stok</th>
                       <th className={`${thClass} text-right`}>Nilai</th>
                       <th className={thClass}>Status</th>
-                      <th className={`${thClass} w-10 print-hide`}>
+                      <th className={`${thClass} w-20 text-right print-hide`}>
                         <span className="sr-only">Aksi</span>
                       </th>
                     </tr>
@@ -284,6 +295,7 @@ export default function StokPage() {
                         count={group.rows.length}
                         rows={group.rows}
                         onEdit={(row) => setFormModal({ item: row })}
+                        onDelete={(row) => setDeletingItem(row)}
                       />
                     ))}
                   </tbody>
@@ -311,6 +323,17 @@ export default function StokPage() {
           }}
         />
       )}
+
+      {deletingItem && (
+        <ItemDeleteModal
+          item={deletingItem}
+          onClose={() => setDeletingItem(null)}
+          onDeleted={() => {
+            setDeletingItem(null);
+            load();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -320,11 +343,13 @@ function CategoryRows({
   count,
   rows,
   onEdit,
+  onDelete,
 }: {
   label: string;
   count: number;
   rows: StockRow[];
   onEdit: (row: StockRow) => void;
+  onDelete: (row: StockRow) => void;
 }) {
   return (
     <>
@@ -360,10 +385,15 @@ function CategoryRows({
           <td className={tdClass}>
             <StockStatusBadge stock={r.stock} />
           </td>
-          <td className={`${tdClass} text-right print-hide`}>
-            <IconButton label={`Edit ${r.name}`} onClick={() => onEdit(r)}>
-              <IconPencil size={14} />
-            </IconButton>
+          <td className={`${tdClass} whitespace-nowrap text-right print-hide`}>
+            <div className="flex justify-end gap-0.5">
+              <IconButton label={`Edit ${r.name}`} onClick={() => onEdit(r)}>
+                <IconPencil size={14} />
+              </IconButton>
+              <IconButton label={`Hapus ${r.name}`} tone="danger" onClick={() => onDelete(r)}>
+                <IconTrash size={14} />
+              </IconButton>
+            </div>
           </td>
         </tr>
       ))}

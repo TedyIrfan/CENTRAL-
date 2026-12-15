@@ -2,9 +2,9 @@ import { FinanceFund, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
 import {
-  deleteStockFinance,
   recordStockExpense,
   recordStockSale,
+  removeStockFinanceQty,
   syncStockExpense,
   syncStockSale,
 } from "@/lib/keuangan-stock";
@@ -271,7 +271,7 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
 
   const existingFinance = await prisma.financeEntry.findUnique({
     where: { source_refId: { source: "BERANGKAS_MASUK", refId: id } },
-    select: { fund: true },
+    select: { id: true, fund: true, qty: true, unitPrice: true, debit: true },
   });
 
   const errors: Fields = {};
@@ -321,8 +321,8 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
     errors.qty = "Jumlah senjata mengikuti daftar SN — ubah di halaman detail senjata";
   }
 
-  const willHaveExpense =
-    nextOrigin === "BELI" && nextFunding !== "FREE" && nextUnitCost !== null && nextUnitCost > 0;
+  const isExpenseBatch = (nextOrigin === "BELI" || Boolean(existingFinance)) && nextFunding !== "FREE";
+  const willHaveExpense = isExpenseBatch && nextUnitCost !== null && nextUnitCost > 0;
   if (willHaveExpense && !nextFund) {
     errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
   }
@@ -347,18 +347,47 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
 
     await recalculateItemFifo(tx, current.itemId, current.item.unit, "qty");
 
-    await syncStockExpense(tx, {
-      active: nextOrigin === "BELI" && nextFunding !== "FREE",
-      fund: nextFund,
-      category: current.item.category.code,
-      itemName: current.item.name,
-      qty: nextQty,
-      unitPrice: nextUnitCost,
-      date: nextDate,
-      pj: nextPj ?? nextParty,
-      note: nextNote,
-      refId: id,
-    });
+    const isAggregatedFinance =
+      existingFinance !== null &&
+      existingFinance.qty !== null &&
+      existingFinance.qty > current.qtyIn;
+
+    if (isAggregatedFinance && isExpenseBatch && nextUnitCost !== null && nextUnitCost > 0 && nextFund) {
+      const qtyDelta = nextQty - current.qtyIn;
+      const nextFinQty = existingFinance.qty! + qtyDelta;
+      const prevUnitPx = current.unitCost ?? existingFinance.unitPrice ?? 0;
+      const nextDebit = Math.max(
+        0,
+        existingFinance.debit - current.qtyIn * prevUnitPx + nextQty * nextUnitCost,
+      );
+      if (nextFinQty <= 0 || nextDebit <= 0) {
+        await tx.financeEntry.delete({ where: { id: existingFinance.id } });
+      } else {
+        await tx.financeEntry.update({
+          where: { id: existingFinance.id },
+          data: {
+            fund: nextFund,
+            qty: nextFinQty,
+            unitPrice: nextUnitCost,
+            debit: nextDebit,
+            date: nextDate,
+          },
+        });
+      }
+    } else {
+      await syncStockExpense(tx, {
+        active: isExpenseBatch,
+        fund: nextFund,
+        category: current.item.category.code,
+        itemName: current.item.name,
+        qty: nextQty,
+        unitPrice: nextUnitCost,
+        date: nextDate,
+        pj: nextPj ?? nextParty,
+        note: nextNote,
+        refId: id,
+      });
+    }
 
     if (current.item.trackMode === "SERIAL") {
       await tx.vaultItem.updateMany({
@@ -395,7 +424,16 @@ export async function deleteBatch(id: number) {
   await prisma.$transaction(async (tx) => {
     await tx.stockBatch.delete({ where: { id } });
     await recalculateItemFifo(tx, current.itemId, current.item.unit);
-    await deleteStockFinance(tx, "BERANGKAS_MASUK", id);
+    await removeStockFinanceQty(tx, {
+      source: "BERANGKAS_MASUK",
+      refId: id,
+      itemId: current.itemId,
+      date: current.receivedAt,
+      removedQty: current.qtyIn,
+      unitPriceHint: current.unitCost,
+      recordDeleted: true,
+      oldRecordQty: current.qtyIn,
+    });
   });
 
   return {
@@ -521,7 +559,16 @@ export async function deleteOut(id: number) {
   await prisma.$transaction(async (tx) => {
     await tx.stockOut.delete({ where: { id } });
     await recalculateItemFifo(tx, current.itemId, current.item.unit);
-    await deleteStockFinance(tx, "BERANGKAS_JUAL", id);
+    await removeStockFinanceQty(tx, {
+      source: "BERANGKAS_JUAL",
+      refId: id,
+      itemId: current.itemId,
+      date: current.occurredAt,
+      removedQty: current.qty,
+      unitPriceHint: current.unitValue,
+      recordDeleted: true,
+      oldRecordQty: current.qty,
+    });
   });
 
   return {

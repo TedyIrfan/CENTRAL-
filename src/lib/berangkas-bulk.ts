@@ -1,7 +1,8 @@
 import { FinanceFund, FundingSource, WeaponStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
-import { recordStockExpense } from "@/lib/keuangan-stock";
+import { recordStockExpense, recordStockSale } from "@/lib/keuangan-stock";
+import { OUT_WEAPON_STATUSES, statusToOutKind } from "@/lib/berangkas-sync";
 import { fail, parseDurability, parseStatus, type Fields } from "@/lib/berangkas-parse";
 
 /**
@@ -83,6 +84,9 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
   if (funding !== "FREE" && unitCost !== null && unitCost > 0 && !fund) {
     errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
   }
+  if (status === "TERJUAL" && salePrice !== null && salePrice > 0 && !fund) {
+    errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
+  }
 
   if (Object.keys(errors).length) fail(errors);
 
@@ -127,11 +131,12 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
   }
 
   await prisma.$transaction(async (tx) => {
+    const isImmediateOut = OUT_WEAPON_STATUSES.has(status);
     const batch = await tx.stockBatch.create({
       data: {
         itemId: item!.id,
         qtyIn: toCreate.length,
-        qtyLeft: toCreate.length,
+        qtyLeft: isImmediateOut ? 0 : toCreate.length,
         unitCost,
         origin: "BELI",
         funding: funding!,
@@ -140,15 +145,50 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
         note: note ?? "Input SN massal",
       },
     });
+
+    let createdOutId: number | null = null;
+    if (isImmediateOut) {
+      const createdOut = await tx.stockOut.create({
+        data: {
+          itemId: item!.id,
+          kind: statusToOutKind(status),
+          qty: toCreate.length,
+          unitValue: status === "TERJUAL" ? salePrice : null,
+          party: holder,
+          pj: holder,
+          occurredAt: receivedAt,
+          note: note ?? "Input SN massal",
+        },
+      });
+      createdOutId = createdOut.id;
+
+      if (status === "TERJUAL" && salePrice !== null && salePrice > 0 && fund) {
+        await recordStockSale(tx, {
+          fund,
+          category: item!.category.code,
+          itemName: item!.name,
+          qty: toCreate.length,
+          unitPrice: salePrice,
+          date: receivedAt,
+          pj: holder,
+          note,
+          party: holder,
+          refId: createdOut.id,
+        });
+      }
+    }
+
     await tx.vaultItem.createMany({
       data: toCreate.map((sn) => ({
         itemId: item!.id,
         batchId: batch.id,
+        outId: createdOutId,
         name: item!.name,
         serialNumber: sn,
         isWeapon: true,
         status,
         enteredBy: holder,
+        ...(isImmediateOut ? { releasedBy: holder, holder, leftAt: receivedAt } : {}),
         acquiredAt: receivedAt,
         durability: durability ?? null,
         unitCost,

@@ -1,8 +1,8 @@
 import type { FinanceFund, OutKind, Prisma, StockBatch, StockOut, VaultItem, WeaponStatus } from "@prisma/client";
 import {
-  deleteStockFinance,
   recordStockExpense,
   recordStockSale,
+  removeStockFinanceQty,
   syncStockExpense,
   syncStockSale,
 } from "@/lib/keuangan-stock";
@@ -83,6 +83,12 @@ export async function findLinkedBatch(
   });
   if (candidates.length === 0) return null;
 
+  const finRefs = await tx.financeEntry.findMany({
+    where: { source: "BERANGKAS_MASUK", refId: { in: candidates.map((b) => b.id) } },
+    select: { refId: true },
+  });
+  const hasFinance = new Set(finRefs.map((f) => f.refId));
+
   let best: StockBatch | null = null;
   let bestScore = 0;
   for (const b of candidates) {
@@ -93,6 +99,7 @@ export async function findLinkedBatch(
     if (unit.unitCost !== null && b.unitCost === unit.unitCost) score += 6;
     if (sameText(b.party, unit.enteredBy) || sameText(b.pj, unit.enteredBy)) score += 4;
     if (unit.unitCost !== null && unit.unitCost > 0 && b.origin === "BELI") score += 2;
+    if (unit.unitCost !== null && unit.unitCost > 0 && hasFinance.has(b.id)) score += 3;
     if (unit.unitCost === null && b.origin === "OPNAME") score += 2;
     if (score > bestScore) {
       bestScore = score;
@@ -101,7 +108,7 @@ export async function findLinkedBatch(
   }
 
   if (best && bestScore >= 6) return best;
-  if (candidates.length === 1 && unit.acquiredAt === null) return candidates[0];
+  if (candidates.length === 1) return candidates[0];
   return null;
 }
 
@@ -121,6 +128,15 @@ export async function findLinkedOut(
   });
   if (candidates.length === 0) return null;
 
+  const finRefs =
+    unit.status === "TERJUAL"
+      ? await tx.financeEntry.findMany({
+          where: { source: "BERANGKAS_JUAL", refId: { in: candidates.map((o) => o.id) } },
+          select: { refId: true },
+        })
+      : [];
+  const hasFinance = new Set(finRefs.map((f) => f.refId));
+
   const expectedKind = statusToOutKind(unit.status);
   let best: StockOut | null = null;
   let bestScore = 0;
@@ -131,60 +147,16 @@ export async function findLinkedOut(
     if (unit.salePrice !== null && o.unitValue === unit.salePrice) score += 5;
     if (sameText(o.party, unit.holder)) score += 4;
     if (sameText(o.pj, unit.releasedBy)) score += 4;
+    if (unit.status === "TERJUAL" && hasFinance.has(o.id)) score += 2;
     if (score > bestScore) {
       bestScore = score;
       best = o;
     }
   }
 
-  return best && bestScore >= 8 ? best : null;
-}
-
-/** Kurangi 1 unit dari catatan Keuangan yang tertaut ke batch/stock-out, atau hapus bila habis. */
-async function shrinkFinanceEntry(
-  tx: Prisma.TransactionClient,
-  source: "BERANGKAS_MASUK" | "BERANGKAS_JUAL",
-  refId: number,
-  oldQty: number,
-  newQty: number,
-  unitPriceHint: number | null,
-) {
-  if (newQty <= 0) {
-    await deleteStockFinance(tx, source, refId);
-    return;
-  }
-
-  const existing = await tx.financeEntry.findUnique({
-    where: { source_refId: { source, refId } },
-  });
-  if (!existing) return;
-
-  let nextFinQty: number;
-  let nextAmount: number;
-  if (existing.qty === oldQty) {
-    nextFinQty = newQty;
-    const unitPx = existing.unitPrice ?? unitPriceHint ?? 0;
-    nextAmount = nextFinQty * unitPx;
-  } else {
-    nextFinQty = (existing.qty ?? oldQty) - 1;
-    const unitPx = unitPriceHint ?? existing.unitPrice ?? 0;
-    const prevAmount = source === "BERANGKAS_MASUK" ? existing.debit : existing.credit;
-    nextAmount = Math.max(0, prevAmount - unitPx);
-  }
-
-  if (nextFinQty <= 0 || nextAmount <= 0) {
-    await tx.financeEntry.delete({ where: { id: existing.id } });
-    return;
-  }
-
-  await tx.financeEntry.update({
-    where: { id: existing.id },
-    data: {
-      qty: nextFinQty,
-      debit: source === "BERANGKAS_MASUK" ? nextAmount : 0,
-      credit: source === "BERANGKAS_JUAL" ? nextAmount : 0,
-    },
-  });
+  if (best && bestScore >= 8) return best;
+  if (candidates.length === 1 && candidates[0].kind === expectedKind) return candidates[0];
+  return null;
 }
 
 async function removeOneFromBatch(
@@ -192,21 +164,22 @@ async function removeOneFromBatch(
   batch: StockBatch,
   unitCostHint: number | null,
 ) {
-  if (batch.qtyIn <= 1) {
+  const deleting = batch.qtyIn <= 1;
+  if (deleting) {
     await tx.stockBatch.delete({ where: { id: batch.id } });
-    await deleteStockFinance(tx, "BERANGKAS_MASUK", batch.id);
-    return;
+  } else {
+    await tx.stockBatch.update({ where: { id: batch.id }, data: { qtyIn: batch.qtyIn - 1 } });
   }
-  const nextQty = batch.qtyIn - 1;
-  await tx.stockBatch.update({ where: { id: batch.id }, data: { qtyIn: nextQty } });
-  await shrinkFinanceEntry(
-    tx,
-    "BERANGKAS_MASUK",
-    batch.id,
-    batch.qtyIn,
-    nextQty,
-    unitCostHint ?? batch.unitCost,
-  );
+  await removeStockFinanceQty(tx, {
+    source: "BERANGKAS_MASUK",
+    refId: batch.id,
+    itemId: batch.itemId,
+    date: batch.receivedAt,
+    removedQty: 1,
+    unitPriceHint: unitCostHint ?? batch.unitCost,
+    recordDeleted: deleting,
+    oldRecordQty: batch.qtyIn,
+  });
 }
 
 async function removeOneFromOut(
@@ -214,21 +187,22 @@ async function removeOneFromOut(
   out: StockOut,
   salePriceHint: number | null,
 ) {
-  if (out.qty <= 1) {
+  const deleting = out.qty <= 1;
+  if (deleting) {
     await tx.stockOut.delete({ where: { id: out.id } });
-    await deleteStockFinance(tx, "BERANGKAS_JUAL", out.id);
-    return;
+  } else {
+    await tx.stockOut.update({ where: { id: out.id }, data: { qty: out.qty - 1 } });
   }
-  const nextQty = out.qty - 1;
-  await tx.stockOut.update({ where: { id: out.id }, data: { qty: nextQty } });
-  await shrinkFinanceEntry(
-    tx,
-    "BERANGKAS_JUAL",
-    out.id,
-    out.qty,
-    nextQty,
-    salePriceHint ?? out.unitValue,
-  );
+  await removeStockFinanceQty(tx, {
+    source: "BERANGKAS_JUAL",
+    refId: out.id,
+    itemId: out.itemId,
+    date: out.occurredAt,
+    removedQty: 1,
+    unitPriceHint: salePriceHint ?? out.unitValue,
+    recordDeleted: deleting,
+    oldRecordQty: out.qty,
+  });
 }
 
 /** Sinkronkan stok & Keuangan saat 1 unit SN dihapus. */
