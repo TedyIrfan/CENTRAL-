@@ -8,14 +8,17 @@ import type { ItemTxRow } from "@/lib/stok-riwayat";
 export function ItemRiwayatTable({
   rows,
   unit,
+  showDurab = false,
   onEdit,
   onDelete,
 }: {
   rows: ItemTxRow[];
   unit: string;
+  showDurab?: boolean;
   onEdit: (row: ItemTxRow) => void;
   onDelete: (row: ItemTxRow) => void;
 }) {
+  const hasDurabCol = showDurab || rows.some((r) => r.quality !== null);
   return (
     <Panel>
       <div className="border-b border-line bg-surface-2/60 px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-2">
@@ -31,6 +34,7 @@ export function ItemRiwayatTable({
                 <th className={thClass}>Tanggal</th>
                 <th className={thClass}>Jenis</th>
                 <th className={`${thClass} text-right`}>Jumlah</th>
+                {hasDurabCol && <th className={`${thClass} text-right`}>Durab</th>}
                 <th className={`${thClass} text-right`}>Harga / Nilai</th>
                 <th className={thClass}>Penanggung jawab</th>
                 <th className={thClass}>Pembeli / Pihak</th>
@@ -73,6 +77,21 @@ export function ItemRiwayatTable({
                         <span className="block text-[10.5px] font-normal text-ink-3">habis</span>
                       )}
                     </td>
+                    {hasDurabCol && (
+                      <td
+                        className={`${tdClass} tnum whitespace-nowrap text-right ${
+                          r.quality === null
+                            ? "text-ink-3"
+                            : r.quality <= 25
+                              ? "font-medium text-bad"
+                              : r.quality <= 50
+                                ? "font-medium text-warn"
+                                : "text-ink-2"
+                        }`}
+                      >
+                        {r.quality === null ? "—" : `${r.quality}%`}
+                      </td>
+                    )}
                     <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
                       {r.totalValue === null ? (
                         <span className="text-ink-3">—</span>

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api-client";
-import type { StockCategory, StockRow, StockStats } from "@/lib/types";
+import { supportsDurab, type StockCategory, type StockRow, type StockStats } from "@/lib/types";
 import {
   Button,
   EmptyState,
@@ -369,6 +369,9 @@ function CategoryRows({
             </Link>
             <div className="text-[10.5px] text-ink-3">
               {r.batchCount > 0 ? `${r.batchCount} batch` : "tanpa batch"}
+              {supportsDurab(r) && r.latestQuality !== null && r.latestQuality !== undefined
+                ? ` · durab ${r.latestQuality}%`
+                : ""}
               {r.lastAt ? ` · terakhir ${formatTanggal(r.lastAt)}` : ""}
               {!r.active ? " · nonaktif" : ""}
             </div>

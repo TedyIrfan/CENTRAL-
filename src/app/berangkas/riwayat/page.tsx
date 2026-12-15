@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api-client";
-import type { HistoryRow } from "@/lib/types";
+import { supportsDurab, type HistoryRow } from "@/lib/types";
 import {
   Badge,
   Button,
@@ -216,6 +216,19 @@ export default function RiwayatPage() {
                             {r.type === "masuk" ? "+" : "−"}
                             {formatNum(r.qty)}{" "}
                             <span className="text-[11px] font-normal text-ink-3">{r.unit}</span>
+                            {r.quality !== null && r.quality !== undefined && (
+                              <span
+                                className={`block text-[10.5px] font-normal ${
+                                  r.quality <= 25
+                                    ? "text-bad"
+                                    : r.quality <= 50
+                                      ? "text-warn"
+                                      : "text-ink-3"
+                                }`}
+                              >
+                                durab {r.quality}%
+                              </span>
+                            )}
                           </>
                         )}
                       </td>
@@ -271,9 +284,18 @@ export default function RiwayatPage() {
           unit={editing.unit}
           mode={editing.type}
           lockQty={editing.trackMode === "SERIAL"}
+          showDurab={
+            editing.trackMode !== "SERIAL" &&
+            supportsDurab({
+              name: editing.itemName,
+              category: editing.category,
+              categoryLabel: editing.categoryLabel,
+            })
+          }
           initial={{
             id: editing.rawId,
             qty: editing.qty ?? 1,
+            quality: editing.quality ?? null,
             unitPrice: editing.unitPrice ?? null,
             fund: editing.fund ?? null,
             kind: editing.kind ?? null,

@@ -57,14 +57,16 @@ export async function recalculateItemFifoSafe(tx: Prisma.TransactionClient, item
   ]);
 
   let remainingOut = outAgg._sum.qty ?? 0;
+  const updates: Promise<unknown>[] = [];
   for (const batch of batches) {
     const consumed = Math.min(batch.qtyIn, Math.max(0, remainingOut));
     const nextLeft = batch.qtyIn - consumed;
     if (nextLeft !== batch.qtyLeft) {
-      await tx.stockBatch.update({ where: { id: batch.id }, data: { qtyLeft: nextLeft } });
+      updates.push(tx.stockBatch.update({ where: { id: batch.id }, data: { qtyLeft: nextLeft } }));
     }
     remainingOut -= consumed;
   }
+  if (updates.length > 0) await Promise.all(updates);
 }
 
 /** Temukan StockBatch yang terhubung dengan unit SN (langsung via batchId atau cocokkan data lama). */
@@ -83,10 +85,13 @@ export async function findLinkedBatch(
   });
   if (candidates.length === 0) return null;
 
-  const finRefs = await tx.financeEntry.findMany({
-    where: { source: "BERANGKAS_MASUK", refId: { in: candidates.map((b) => b.id) } },
-    select: { refId: true },
-  });
+  const finRefs =
+    candidates.length > 1 && unit.unitCost !== null && unit.unitCost > 0
+      ? await tx.financeEntry.findMany({
+          where: { source: "BERANGKAS_MASUK", refId: { in: candidates.map((b) => b.id) } },
+          select: { refId: true },
+        })
+      : [];
   const hasFinance = new Set(finRefs.map((f) => f.refId));
 
   let best: StockBatch | null = null;
@@ -129,7 +134,7 @@ export async function findLinkedOut(
   if (candidates.length === 0) return null;
 
   const finRefs =
-    unit.status === "TERJUAL"
+    candidates.length > 1 && unit.status === "TERJUAL"
       ? await tx.financeEntry.findMany({
           where: { source: "BERANGKAS_JUAL", refId: { in: candidates.map((o) => o.id) } },
           select: { refId: true },
@@ -272,11 +277,12 @@ export async function syncVaultUpdate(
 
     if (batch) {
       const when = next.acquiredAt ?? batch.receivedAt;
+      const promoteToPaid =
+        next.unitCost !== null && next.unitCost > 0 && Boolean(effectiveFund);
+      const nextFunding = batch.funding === "FREE" && promoteToPaid ? "KAS_CT" : batch.funding;
       if (batch.qtyIn === 1) {
         const nextOrigin =
-          batch.origin === "OPNAME" && next.unitCost !== null && next.unitCost > 0 && effectiveFund
-            ? "BELI"
-            : batch.origin;
+          batch.origin === "OPNAME" && promoteToPaid ? "BELI" : batch.origin;
         await tx.stockBatch.update({
           where: { id: batch.id },
           data: {
@@ -285,6 +291,7 @@ export async function syncVaultUpdate(
             party: next.enteredBy,
             note: next.note,
             origin: nextOrigin,
+            funding: nextFunding,
           },
         });
         if (next.batchId !== batch.id) {
@@ -292,7 +299,7 @@ export async function syncVaultUpdate(
         }
         await syncStockExpense(tx, {
           active:
-            batch.funding !== "FREE" &&
+            nextFunding !== "FREE" &&
             next.unitCost !== null &&
             next.unitCost > 0 &&
             Boolean(effectiveFund),
@@ -319,8 +326,8 @@ export async function syncVaultUpdate(
             qtyIn: 1,
             qtyLeft: 1,
             unitCost: next.unitCost,
-            origin: "BELI",
-            funding: batch.funding,
+            origin: promoteToPaid ? "BELI" : batch.origin,
+            funding: nextFunding,
             party: next.enteredBy,
             receivedAt: when,
             note: next.note,
@@ -329,7 +336,7 @@ export async function syncVaultUpdate(
         await tx.vaultItem.update({ where: { id: next.id }, data: { batchId: splitBatch.id } });
         await syncStockExpense(tx, {
           active:
-            batch.funding !== "FREE" &&
+            nextFunding !== "FREE" &&
             next.unitCost !== null &&
             next.unitCost > 0 &&
             Boolean(effectiveFund),

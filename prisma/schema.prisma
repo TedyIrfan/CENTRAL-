@@ -275,6 +275,7 @@ model StockOut {
   kind       OutKind   @default(DISTRIBUSI)
   qty        Int
   unitValue  Int?      @map("unit_value")
+  quality    Int?
   party      String?
   pj         String?
   occurredAt DateTime  @map("occurred_at")

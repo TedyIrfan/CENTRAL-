@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api-client";
-import { categoryLabel, type ItemCategory, type TrackMode } from "@/lib/types";
+import { categoryLabel, supportsDurab, type ItemCategory, type TrackMode } from "@/lib/types";
 import { IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { RingkasanStrip } from "@/components/ringkasan";
 import { useToast } from "@/components/toast";
@@ -105,6 +105,7 @@ function ItemDetailPage() {
   const keluar = outs.reduce((n, o) => n + o.qty, 0);
 
   const riwayat = buildRiwayat(batches, outs);
+  const hasDurab = detail ? supportsDurab(detail.item) : false;
 
   return (
     <div>
@@ -178,6 +179,7 @@ function ItemDetailPage() {
           <ItemRiwayatTable
             rows={riwayat}
             unit={detail.item.unit}
+            showDurab={hasDurab}
             onEdit={(row) => setEditingTx(row)}
             onDelete={(row) => setDeletingTx(row)}
           />
@@ -190,6 +192,7 @@ function ItemDetailPage() {
           itemId={detail.item.id}
           unit={detail.item.unit}
           mode="masuk"
+          showDurab={hasDurab}
           onClose={() => setModal(null)}
           onSaved={async (msg) => {
             setModal(null);
@@ -206,6 +209,7 @@ function ItemDetailPage() {
           unit={detail.item.unit}
           mode="keluar"
           stock={detail.stock}
+          showDurab={hasDurab}
           onClose={() => setModal(null)}
           onSaved={async (msg) => {
             setModal(null);
@@ -222,11 +226,13 @@ function ItemDetailPage() {
           unit={detail.item.unit}
           mode={editingTx.mode}
           stock={detail.stock}
+          showDurab={hasDurab}
           initial={
             editingTx.mode === "masuk"
               ? {
                   id: editingTx.batch.id,
                   qty: editingTx.batch.qtyIn,
+                  quality: editingTx.batch.quality,
                   unitPrice: editingTx.batch.unitCost,
                   fund: editingTx.batch.fund,
                   party: editingTx.batch.party,
@@ -237,6 +243,7 @@ function ItemDetailPage() {
               : {
                   id: editingTx.out.id,
                   qty: editingTx.out.qty,
+                  quality: editingTx.out.quality,
                   unitPrice: editingTx.out.unitValue,
                   fund: editingTx.out.fund,
                   kind: editingTx.out.kind,

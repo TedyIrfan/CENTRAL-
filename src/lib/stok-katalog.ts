@@ -272,7 +272,7 @@ export async function deleteItem(id: number) {
       units: delUnits.count,
       financeEntries: delFinIn.count + delFinOut.count,
     };
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 
   return { id, name: item.name, deleted };
 }

@@ -25,6 +25,8 @@ import {
 } from "@/lib/berangkas-sync";
 import { recordStockExpense, recordStockSale } from "@/lib/keuangan-stock";
 
+const TX_OPTS = { maxWait: 10000, timeout: 20000 };
+
 function parseOptionalFund(v: unknown, field: string, errors: Fields): FinanceFund | null {
   if (v === undefined || v === null || v === "") return null;
   const upper = typeof v === "string" ? v.toUpperCase() : "";
@@ -166,7 +168,7 @@ export async function createVault(input: Record<string, unknown>) {
         note,
       },
     });
-  });
+  }, TX_OPTS);
 
   return serialize(row, { fund, saleFund });
 }
@@ -224,7 +226,7 @@ export async function updateVault(id: number, input: Record<string, unknown>) {
     throw new ApiError(400, "Tidak ada field yang diubah");
   }
 
-  const result = await prisma.$transaction(async (tx) => {
+  const refreshed = await prisma.$transaction(async (tx) => {
     const updated =
       Object.keys(data).length > 0
         ? await tx.vaultItem.update({ where: { id }, data })
@@ -237,28 +239,28 @@ export async function updateVault(id: number, input: Record<string, unknown>) {
       saleFundProvided,
     });
 
-    const refreshed = (await tx.vaultItem.findUnique({ where: { id } })) ?? updated;
-    const [inFin, outFin] = await Promise.all([
-      refreshed.batchId !== null
-        ? tx.financeEntry.findUnique({
-            where: { source_refId: { source: "BERANGKAS_MASUK", refId: refreshed.batchId } },
-            select: { fund: true },
-          })
-        : Promise.resolve(null),
-      refreshed.outId !== null
-        ? tx.financeEntry.findUnique({
-            where: { source_refId: { source: "BERANGKAS_JUAL", refId: refreshed.outId } },
-            select: { fund: true },
-          })
-        : Promise.resolve(null),
-    ]);
-    return serialize(refreshed, {
-      fund: inFin?.fund ?? null,
-      saleFund: outFin?.fund ?? null,
-    });
-  });
+    return (await tx.vaultItem.findUnique({ where: { id } })) ?? updated;
+  }, TX_OPTS);
 
-  return result;
+  const [inFin, outFin] = await Promise.all([
+    refreshed.batchId !== null
+      ? prisma.financeEntry.findUnique({
+          where: { source_refId: { source: "BERANGKAS_MASUK", refId: refreshed.batchId } },
+          select: { fund: true },
+        })
+      : Promise.resolve(null),
+    refreshed.outId !== null
+      ? prisma.financeEntry.findUnique({
+          where: { source_refId: { source: "BERANGKAS_JUAL", refId: refreshed.outId } },
+          select: { fund: true },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  return serialize(refreshed, {
+    fund: inFin?.fund ?? null,
+    saleFund: outFin?.fund ?? null,
+  });
 }
 
 export async function deleteVault(id: number) {
@@ -268,7 +270,7 @@ export async function deleteVault(id: number) {
   await prisma.$transaction(async (tx) => {
     await tx.vaultItem.delete({ where: { id } });
     await syncVaultDelete(tx, row);
-  });
+  }, TX_OPTS);
 
   return { id, name: row.name, serialNumber: row.serialNumber };
 }

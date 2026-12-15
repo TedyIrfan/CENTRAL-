@@ -16,6 +16,7 @@ import { NumberInput } from "@/components/number-input";
 export type ItemTransaksiInitial = {
   id: number;
   qty: number;
+  quality?: number | null;
   unitPrice: number | null;
   fund: FinanceFund | null;
   kind?: OutKind | null;
@@ -34,6 +35,7 @@ export function ItemTransaksiModal({
   stock,
   initial,
   lockQty = false,
+  showDurab = false,
   onClose,
   onSaved,
 }: {
@@ -44,13 +46,18 @@ export function ItemTransaksiModal({
   stock?: number;
   initial?: ItemTransaksiInitial;
   lockQty?: boolean;
+  showDurab?: boolean;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }) {
   const isMasuk = mode === "masuk";
   const isEdit = Boolean(initial);
+  const withDurab = showDurab || (initial?.quality !== null && initial?.quality !== undefined);
 
   const [qty, setQty] = useState(initial ? String(initial.qty) : "");
+  const [quality, setQuality] = useState(
+    initial?.quality !== null && initial?.quality !== undefined ? String(initial.quality) : "",
+  );
   const [harga, setHarga] = useState(
     isMasuk && initial?.unitPrice !== null && initial?.unitPrice !== undefined
       ? String(initial.unitPrice)
@@ -103,8 +110,16 @@ export function ItemTransaksiModal({
       setErrors({ fund: "Pilih kantong keuangan (Uang Putih / Uang Merah)" });
       return;
     }
+    if (withDurab && quality !== "") {
+      const q = Number(quality);
+      if (!Number.isInteger(q) || q < 0 || q > 100) {
+        setErrors({ quality: "Durab harus bilangan bulat 0–100" });
+        return;
+      }
+    }
     setErrors({});
     setSaving(true);
+    const qualityPayload = withDurab ? { quality: quality === "" ? null : Number(quality) } : {};
     try {
       if (isMasuk) {
         if (initial) {
@@ -114,6 +129,7 @@ export function ItemTransaksiModal({
               method: "PATCH",
               body: {
                 ...(lockQty ? {} : { qty: Number(qty || 0) }),
+                ...qualityPayload,
                 unitCost: harga === "" ? null : Number(harga),
                 fund: fund === "" ? null : fund,
                 party: party.trim(),
@@ -131,6 +147,7 @@ export function ItemTransaksiModal({
               body: {
                 itemId,
                 qty: Number(qty || 0),
+                ...qualityPayload,
                 unitCost: harga === "" ? null : Number(harga),
                 funding: "KAS_CT",
                 fund: fund === "" ? null : fund,
@@ -150,6 +167,7 @@ export function ItemTransaksiModal({
               method: "PATCH",
               body: {
                 ...(lockQty ? {} : { qty: Number(qty || 0) }),
+                ...qualityPayload,
                 kind,
                 unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
                 fund: kind === "JUAL" && fund !== "" ? fund : null,
@@ -169,6 +187,7 @@ export function ItemTransaksiModal({
               body: {
                 itemId,
                 qty: Number(qty || 0),
+                ...qualityPayload,
                 kind,
                 unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
                 fund: fund === "" ? null : fund,
@@ -202,15 +221,22 @@ export function ItemTransaksiModal({
   return (
     <Modal title={title} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label={`Jumlah (${unit})`} error={errors.qty} hint={qtyHint}>
-          <NumberInput
-            value={qty}
-            onValueChange={setQty}
-            placeholder="0"
-            disabled={lockQty}
-            autoFocus={!lockQty}
-          />
-        </Field>
+        <div className={withDurab ? "grid gap-3 sm:grid-cols-2" : undefined}>
+          <Field label={`Jumlah (${unit})`} error={errors.qty} hint={qtyHint}>
+            <NumberInput
+              value={qty}
+              onValueChange={setQty}
+              placeholder="0"
+              disabled={lockQty}
+              autoFocus={!lockQty}
+            />
+          </Field>
+          {withDurab && (
+            <Field label="Durab (%)" error={errors.quality} hint="0–100% (opsional)">
+              <NumberInput value={quality} onValueChange={setQuality} placeholder="100" />
+            </Field>
+          )}
+        </div>
 
         {isMasuk ? (
           <div className="grid gap-3 sm:grid-cols-2">

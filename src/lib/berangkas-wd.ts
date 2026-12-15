@@ -220,7 +220,7 @@ export async function wdUnitsBulk(input: Record<string, unknown>) {
         ...(kind === "JUAL" && unitValue !== null ? { salePrice: unitValue } : {}),
       },
     });
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 
   const left = await prisma.stockBatch.aggregate({
     where: { itemId: item!.id },

@@ -22,6 +22,7 @@ export type Out = {
   kind: OutKind;
   qty: number;
   unitValue: number | null;
+  quality: number | null;
   fund: FinanceFund | null;
   party: string | null;
   pj: string | null;
@@ -37,6 +38,7 @@ export type ItemTxRow =
       date: string;
       qty: number;
       qtyLeft: number;
+      quality: number | null;
       unitPrice: number | null;
       totalValue: number | null;
       fund: FinanceFund | null;
@@ -53,6 +55,7 @@ export type ItemTxRow =
       date: string;
       qty: number;
       qtyLeft: null;
+      quality: number | null;
       unitPrice: number | null;
       totalValue: number | null;
       fund: FinanceFund | null;
@@ -82,6 +85,7 @@ export function buildRiwayat(batches: Batch[], outs: Out[]): ItemTxRow[] {
       date: b.receivedAt,
       qty: b.qtyIn,
       qtyLeft: b.qtyLeft,
+      quality: b.quality,
       unitPrice: b.unitCost,
       totalValue: b.unitCost === null ? null : b.unitCost * b.qtyIn,
       fund: b.fund,
@@ -98,6 +102,7 @@ export function buildRiwayat(batches: Batch[], outs: Out[]): ItemTxRow[] {
       date: o.occurredAt,
       qty: o.qty,
       qtyLeft: null,
+      quality: o.quality,
       unitPrice: o.unitValue,
       totalValue: o.unitValue === null ? null : o.unitValue * o.qty,
       fund: o.fund,

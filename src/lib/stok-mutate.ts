@@ -24,6 +24,7 @@ import { stockOf } from "@/lib/stok-read";
 const FUNDING = FUNDING_OPTIONS.map((o) => o.value);
 const ORIGINS = ORIGIN_OPTIONS.map((o) => o.value);
 const OUT_KINDS = OUT_KIND_OPTIONS.map((o) => o.value);
+const TX_OPTS = { maxWait: 10000, timeout: 20000 };
 
 async function requireItem(itemId: number | null | undefined, errors: Fields) {
   if (itemId === null || itemId === undefined) {
@@ -54,7 +55,7 @@ export async function createBatch(input: Record<string, unknown>) {
     max: 1_000_000_000_000,
     optional: true,
   });
-  const quality = parseIntField(input.quality, errors, "quality", "Kesehatan", { min: 0, max: 100, optional: true });
+  const quality = parseIntField(input.quality, errors, "quality", "Durab", { min: 0, max: 100, optional: true });
   const funding = parseEnum(input.funding, FUNDING, errors, "funding", "Sumber dana") ?? "KAS_CT";
   const origin = parseEnum(input.origin, ORIGINS, errors, "origin", "Asal barang") ?? "BELI";
   const party = parseText(input.party, errors, "party", "Dari / pihak", 100) ?? null;
@@ -134,6 +135,11 @@ export async function createOut(input: Record<string, unknown>) {
     max: 1_000_000_000_000,
     optional: true,
   });
+  const quality = parseIntField(input.quality, errors, "quality", "Durab", {
+    min: 0,
+    max: 100,
+    optional: true,
+  });
   const kind = parseEnum(input.kind, OUT_KINDS as OutKind[], errors, "kind", "Jenis keluar") ?? "DISTRIBUSI";
   const party = parseText(input.party, errors, "party", "Untuk / pihak", 100) ?? null;
   const pj = parseText(input.pj, errors, "pj", "PJ", 100) ?? null;
@@ -185,7 +191,17 @@ export async function createOut(input: Record<string, unknown>) {
     }
 
     const created = await tx.stockOut.create({
-      data: { itemId: item!.id, kind, qty: qty!, unitValue: unitValue ?? null, party, pj, occurredAt: when, note },
+      data: {
+        itemId: item!.id,
+        kind,
+        qty: qty!,
+        unitValue: unitValue ?? null,
+        quality: quality ?? null,
+        party,
+        pj,
+        occurredAt: when,
+        note,
+      },
     });
 
     // Hanya penjualan yang punya harga yang masuk ke Keuangan.
@@ -289,17 +305,17 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
       : current.unitCost;
   const nextQuality =
     "quality" in input
-      ? (parseIntField(input.quality, errors, "quality", "Kesehatan", {
+      ? (parseIntField(input.quality, errors, "quality", "Durab", {
           min: 0,
           max: 100,
           optional: true,
         }) ?? null)
       : current.quality;
-  const nextFunding =
+  const rawFunding =
     "funding" in input
       ? (parseEnum(input.funding, FUNDING, errors, "funding", "Sumber dana") ?? current.funding)
       : current.funding;
-  const nextOrigin =
+  const rawOrigin =
     "origin" in input
       ? (parseEnum(input.origin, ORIGINS, errors, "origin", "Asal barang") ?? current.origin)
       : current.origin;
@@ -316,6 +332,19 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
   const nextDate =
     "date" in input ? (parseDate(input.date, errors, "date", "Tanggal") ?? current.receivedAt) : current.receivedAt;
   const nextFund = "fund" in input ? parseFundField(input.fund, errors) : (existingFinance?.fund ?? null);
+
+  // Jika user mengisi harga modal + kantong keuangan pada batch stok awal (OPNAME/FREE)
+  // lewat form edit (yang tidak mengirim origin/funding), promosikan ke BELI / KAS_CT agar
+  // kantong dan catatan Keuangan benar-benar tersimpan.
+  const promoteToPaid =
+    "fund" in input &&
+    nextFund !== null &&
+    nextUnitCost !== null &&
+    nextUnitCost > 0;
+  const nextFunding =
+    !("funding" in input) && rawFunding === "FREE" && promoteToPaid ? "KAS_CT" : rawFunding;
+  const nextOrigin =
+    !("origin" in input) && rawOrigin === "OPNAME" && promoteToPaid ? "BELI" : rawOrigin;
 
   if (current.item.trackMode === "SERIAL" && nextQty !== current.qtyIn) {
     errors.qty = "Jumlah senjata mengikuti daftar SN — ubah di halaman detail senjata";
@@ -402,7 +431,7 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
     }
 
     return batch;
-  });
+  }, TX_OPTS);
 
   return {
     batch: { id: updated.id, qtyIn: updated.qtyIn, receivedAt: updated.receivedAt.toISOString() },
@@ -434,7 +463,7 @@ export async function deleteBatch(id: number) {
       recordDeleted: true,
       oldRecordQty: current.qtyIn,
     });
-  });
+  }, TX_OPTS);
 
   return {
     id,
@@ -473,6 +502,14 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
         }) ?? null)
       : current.unitValue;
   const nextUnitValue = nextKind === "JUAL" ? rawUnitValue : null;
+  const nextQuality =
+    "quality" in input
+      ? (parseIntField(input.quality, errors, "quality", "Durab", {
+          min: 0,
+          max: 100,
+          optional: true,
+        }) ?? null)
+      : current.quality;
   const nextParty =
     "party" in input ? (parseText(input.party, errors, "party", "Untuk / pihak", 100) ?? null) : current.party;
   const nextPj =
@@ -501,6 +538,7 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
         qty: nextQty,
         kind: nextKind,
         unitValue: nextUnitValue,
+        quality: nextQuality,
         party: nextParty,
         pj: nextPj,
         occurredAt: nextDate,
@@ -537,7 +575,7 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
     }
 
     return out;
-  });
+  }, TX_OPTS);
 
   return {
     out: { id: updated.id, qty: updated.qty, occurredAt: updated.occurredAt.toISOString() },
@@ -569,7 +607,7 @@ export async function deleteOut(id: number) {
       recordDeleted: true,
       oldRecordQty: current.qty,
     });
-  });
+  }, TX_OPTS);
 
   return {
     id,

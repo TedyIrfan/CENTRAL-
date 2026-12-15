@@ -24,6 +24,10 @@ export function handleError(err: unknown): Response {
     if (err.code === "P2002") {
       return Response.json({ error: "Data sudah ada" }, { status: 409 });
     }
+    if (err.code === "P2028") {
+      console.error(err);
+      return Response.json({ error: "Koneksi database terlalu lama, silakan coba lagi" }, { status: 503 });
+    }
   }
   console.error(err);
   return Response.json({ error: "Terjadi kesalahan server" }, { status: 500 });

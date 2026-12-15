@@ -44,19 +44,49 @@ export async function listHistory(p: HistoryParams) {
     needBatches
       ? prisma.stockBatch.findMany({
           where: range ? { receivedAt: range } : {},
-          include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
+          include: {
+            item: {
+              select: {
+                id: true,
+                name: true,
+                unit: true,
+                trackMode: true,
+                category: { select: { code: true, label: true } },
+              },
+            },
+          },
         })
       : Promise.resolve([]),
     needOuts
       ? prisma.stockOut.findMany({
           where: range ? { occurredAt: range } : {},
-          include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
+          include: {
+            item: {
+              select: {
+                id: true,
+                name: true,
+                unit: true,
+                trackMode: true,
+                category: { select: { code: true, label: true } },
+              },
+            },
+          },
         })
       : Promise.resolve([]),
     needMoves
       ? prisma.stockCategoryMove.findMany({
           where: range ? { movedAt: range } : {},
-          include: { item: { select: { id: true, name: true, unit: true, trackMode: true } } },
+          include: {
+            item: {
+              select: {
+                id: true,
+                name: true,
+                unit: true,
+                trackMode: true,
+                category: { select: { code: true, label: true } },
+              },
+            },
+          },
         })
       : Promise.resolve([]),
   ]);
@@ -88,9 +118,12 @@ export async function listHistory(p: HistoryParams) {
       at: b.receivedAt.toISOString(),
       itemId: b.item.id,
       itemName: b.item.name,
+      category: b.item.category.code,
+      categoryLabel: b.item.category.label,
       unit: b.item.unit,
       trackMode: b.item.trackMode,
       qty: b.qtyIn,
+      quality: b.quality,
       unitPrice: b.unitCost,
       value: b.unitCost === null ? null : b.unitCost * b.qtyIn,
       fund: inFundById.get(b.id) ?? null,
@@ -107,9 +140,12 @@ export async function listHistory(p: HistoryParams) {
       at: o.occurredAt.toISOString(),
       itemId: o.item.id,
       itemName: o.item.name,
+      category: o.item.category.code,
+      categoryLabel: o.item.category.label,
       unit: o.item.unit,
       trackMode: o.item.trackMode,
       qty: o.qty,
+      quality: o.quality,
       unitPrice: o.unitValue,
       value: o.unitValue === null ? null : o.unitValue * o.qty,
       fund: outFundById.get(o.id) ?? null,
@@ -126,9 +162,12 @@ export async function listHistory(p: HistoryParams) {
       at: m.movedAt.toISOString(),
       itemId: m.item.id,
       itemName: m.item.name,
+      category: m.item.category.code,
+      categoryLabel: m.item.category.label,
       unit: m.item.unit,
       trackMode: m.item.trackMode,
       qty: null,
+      quality: null,
       unitPrice: null,
       value: null,
       fund: null,

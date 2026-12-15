@@ -13,7 +13,7 @@ import {
 
 const itemInclude = {
   category: { select: { id: true, code: true, label: true } },
-  batches: { select: { qtyIn: true, qtyLeft: true, unitCost: true, receivedAt: true } },
+  batches: { select: { qtyIn: true, qtyLeft: true, unitCost: true, quality: true, receivedAt: true } },
   outs: { select: { qty: true, occurredAt: true } },
 } satisfies Prisma.ItemInclude;
 
@@ -30,6 +30,11 @@ function toStockRow(
 ): StockRow {
   const stock = item.batches.reduce((n, b) => n + b.qtyLeft, 0);
   const value = item.batches.reduce((n, b) => n + (b.unitCost ?? 0) * b.qtyLeft, 0);
+  const qualityBatches = [...item.batches]
+    .filter((b) => b.quality !== null)
+    .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
+  const latestQuality =
+    qualityBatches.find((b) => b.qtyLeft > 0)?.quality ?? qualityBatches[0]?.quality ?? null;
   const times = [
     ...item.batches.map((b) => b.receivedAt.getTime()),
     ...item.outs.map((o) => o.occurredAt.getTime()),
@@ -48,6 +53,7 @@ function toStockRow(
     stock,
     value,
     batchCount: item.batches.length,
+    latestQuality,
     lastAt: times.length ? new Date(Math.max(...times)).toISOString() : null,
     createdAt: item.createdAt.toISOString(),
     units,
@@ -257,6 +263,7 @@ export async function itemDetail(id: number) {
       kind: o.kind,
       qty: o.qty,
       unitValue: o.unitValue,
+      quality: o.quality,
       fund: outFundById.get(o.id) ?? null,
       party: o.party,
       pj: o.pj,

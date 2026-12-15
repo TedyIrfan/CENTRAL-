@@ -238,6 +238,21 @@ export const categoryLabel = (value: string, categories?: StockCategory[]) =>
   ITEM_CATEGORY_OPTIONS.find((o) => o.value === value)?.label ??
   value;
 
+const DURAB_KEYWORDS = ["ZAT KIMIA", "ZAT_KIMIA", "OLAHAN", "MENTAHAN", "BIBIT"];
+
+/** Barang non-senjata yang memakai format Durab (%): Zat Kimia, Olahan, Mentahan, Bibit. */
+export function supportsDurab(item: {
+  category?: string | null;
+  categoryLabel?: string | null;
+  name?: string | null;
+}): boolean {
+  const haystack = [item.category, item.categoryLabel, item.name]
+    .filter(Boolean)
+    .join(" ")
+    .toUpperCase();
+  return DURAB_KEYWORDS.some((kw) => haystack.includes(kw));
+}
+
 export type TrackMode = "QTY" | "SERIAL";
 
 export type FundingSource = "UANG_MAHLI" | "KAS_CT" | "BOS_TODY" | "FREE" | "LAINNYA";
@@ -308,6 +323,7 @@ export type StockRow = {
   stock: number;
   value: number;
   batchCount: number;
+  latestQuality?: number | null;
   lastAt: string | null;
   createdAt: string;
   units: UnitCounts | null;
@@ -354,9 +370,12 @@ export type HistoryRow = {
   at: string;
   itemId: number;
   itemName: string;
+  category?: string;
+  categoryLabel?: string;
   unit: string;
   trackMode?: TrackMode;
   qty: number | null;
+  quality?: number | null;
   unitPrice?: number | null;
   value: number | null;
   fund?: FinanceFund | null;
