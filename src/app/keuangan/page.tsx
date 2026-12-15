@@ -9,6 +9,7 @@ import {
   type FinanceEntry,
   type FinanceOverview,
   type FinancePeriod,
+  type StockCategory,
 } from "@/lib/types";
 import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
@@ -23,6 +24,7 @@ import {
 import { IconBox, IconPlus } from "@/components/icons";
 import { formatBulan, formatHari, formatRp, formatTanggal, hariIni } from "@/lib/format";
 import { formatEntryNote, fundLabel } from "@/lib/keuangan-format";
+import { printKeuanganNotaPdf } from "@/lib/keuangan-pdf";
 import { KeuanganDailyTable } from "@/components/keuangan-daily-table";
 import { KeuanganEntryTable } from "@/components/keuangan-entry-table";
 import { KeuanganCraftingTable } from "@/components/keuangan-crafting-table";
@@ -64,6 +66,7 @@ export default function KeuanganPage() {
   const [date, setDate] = useState("");
   const [week, setWeek] = useState("");
   const [data, setData] = useState<FinanceOverview | null>(null);
+  const [categories, setCategories] = useState<StockCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -114,6 +117,18 @@ export default function KeuanganPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load("bulanan");
   }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api<{ data: StockCategory[] }>("/api/stok/categories")
+      .then((res) => {
+        if (!cancelled) setCategories(res.data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function switchPeriod(next: FinancePeriod) {
     if (next === period) return;
@@ -303,8 +318,20 @@ export default function KeuanganPage() {
           </Link>
           <button
             type="button"
-            onClick={() => window.print()}
-            className="rounded-field border border-line-2 bg-surface px-2.5 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+            disabled={!data}
+            onClick={() => {
+              if (!data) return;
+              printKeuanganNotaPdf({
+                data,
+                entries: filtered,
+                periodLabel,
+                fundFilter,
+                kindFilter,
+                search,
+                categories,
+              });
+            }}
+            className="rounded-field border border-line-2 bg-surface px-2.5 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-50"
           >
             Cetak / PDF
           </button>
