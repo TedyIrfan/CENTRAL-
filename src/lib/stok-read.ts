@@ -12,8 +12,10 @@ import {
 /* ------------------------------------------------------------------ */
 
 const itemInclude = {
-  category: { select: { id: true, code: true, label: true } },
-  batches: { select: { qtyIn: true, qtyLeft: true, unitCost: true, quality: true, receivedAt: true } },
+  category: { select: { id: true, code: true, label: true, hasDurab: true } },
+  batches: {
+    select: { qtyIn: true, qtyLeft: true, unitCost: true, quality: true, depositedBy: true, receivedAt: true },
+  },
   outs: { select: { qty: true, occurredAt: true } },
 } satisfies Prisma.ItemInclude;
 
@@ -35,6 +37,10 @@ function toStockRow(
     .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
   const latestQuality =
     qualityBatches.find((b) => b.qtyLeft > 0)?.quality ?? qualityBatches[0]?.quality ?? null;
+  const depositorBatches = [...item.batches]
+    .filter((b) => b.depositedBy && b.depositedBy.trim() !== "")
+    .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime());
+  const latestDepositor = depositorBatches[0]?.depositedBy ?? null;
   const times = [
     ...item.batches.map((b) => b.receivedAt.getTime()),
     ...item.outs.map((o) => o.occurredAt.getTime()),
@@ -45,6 +51,7 @@ function toStockRow(
     category: item.category.code,
     categoryId: item.categoryId,
     categoryLabel: item.category.label,
+    categoryHasDurab: item.category.hasDurab,
     unit: item.unit,
     trackMode: item.trackMode,
     minStock: item.minStock,
@@ -54,6 +61,7 @@ function toStockRow(
     value,
     batchCount: item.batches.length,
     latestQuality,
+    latestDepositor,
     lastAt: times.length ? new Date(Math.max(...times)).toISOString() : null,
     createdAt: item.createdAt.toISOString(),
     units,
@@ -86,10 +94,57 @@ export function parseStockParams(sp: URLSearchParams): StockListParams {
 }
 
 export async function listStock(p: StockListParams) {
+  const q = p.search;
   const items = await prisma.item.findMany({
     where: {
       ...(p.category ? { category: { code: { equals: p.category, mode: "insensitive" } } } : {}),
-      ...(p.search ? { name: { contains: p.search, mode: "insensitive" } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { note: { contains: q, mode: "insensitive" } },
+              { category: { label: { contains: q, mode: "insensitive" } } },
+              { category: { code: { contains: q, mode: "insensitive" } } },
+              {
+                units: {
+                  some: {
+                    OR: [
+                      { serialNumber: { contains: q, mode: "insensitive" } },
+                      { holder: { contains: q, mode: "insensitive" } },
+                      { depositedBy: { contains: q, mode: "insensitive" } },
+                      { enteredBy: { contains: q, mode: "insensitive" } },
+                      { releasedBy: { contains: q, mode: "insensitive" } },
+                      { note: { contains: q, mode: "insensitive" } },
+                    ],
+                  },
+                },
+              },
+              {
+                batches: {
+                  some: {
+                    OR: [
+                      { depositedBy: { contains: q, mode: "insensitive" } },
+                      { party: { contains: q, mode: "insensitive" } },
+                      { pj: { contains: q, mode: "insensitive" } },
+                      { note: { contains: q, mode: "insensitive" } },
+                    ],
+                  },
+                },
+              },
+              {
+                outs: {
+                  some: {
+                    OR: [
+                      { party: { contains: q, mode: "insensitive" } },
+                      { pj: { contains: q, mode: "insensitive" } },
+                      { note: { contains: q, mode: "insensitive" } },
+                    ],
+                  },
+                },
+              },
+            ],
+          }
+        : {}),
     },
     // Barang yang baru ditambahkan tampil paling atas.
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -198,6 +253,7 @@ export async function itemOptions() {
       category: r.category,
       categoryId: r.categoryId,
       categoryLabel: r.categoryLabel,
+      categoryHasDurab: r.categoryHasDurab,
       trackMode: r.trackMode,
       stock: r.stock,
     }));
@@ -212,7 +268,7 @@ export async function itemDetail(id: number) {
   const item = await prisma.item.findUnique({
     where: { id },
     include: {
-      category: { select: { id: true, code: true, label: true } },
+      category: { select: { id: true, code: true, label: true, hasDurab: true } },
       batches: { orderBy: [{ receivedAt: "desc" }, { id: "desc" }], take: 100 },
       outs: { orderBy: [{ occurredAt: "desc" }, { id: "desc" }], take: 100 },
     },
@@ -253,6 +309,7 @@ export async function itemDetail(id: number) {
       quality: b.quality,
       funding: b.funding,
       origin: b.origin,
+      depositedBy: b.depositedBy,
       party: b.party,
       pj: b.pj,
       receivedAt: b.receivedAt.toISOString(),

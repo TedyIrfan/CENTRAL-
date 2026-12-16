@@ -21,13 +21,15 @@ import {
   SearchInput,
   selectClass,
 } from "@/components/ui";
-import { IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
+import { IconCopy, IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { useToast } from "@/components/toast";
 import { RingkasanStrip } from "@/components/ringkasan";
 import { SnUnitTable } from "@/components/sn-unit-table";
 import { SnMasukModal } from "@/components/sn-masuk-modal";
 import { SnKeluarModal } from "@/components/sn-keluar-modal";
+import { VaultBulkStatusModal } from "@/components/vault-bulk-status-modal";
 import { Pagination } from "@/components/pagination";
+import { copyText, formatVaultSerialsCopy, formatVaultUnitsCopy } from "@/lib/berangkas-copy";
 
 type Meta = { page: number; pageSize: number; total: number; totalPages: number };
 type WeaponInfo = {
@@ -77,6 +79,8 @@ function SenjataDetailPage() {
   const [snModal, setSnModal] = useState<"masuk" | "keluar" | null>(null);
   const [editingCatalog, setEditingCatalog] = useState(false);
   const [deletingCatalog, setDeletingCatalog] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [bulkStatusOpen, setBulkStatusOpen] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setSearch(searchInput), 250);
@@ -100,6 +104,7 @@ function SenjataDetailPage() {
       const res = await api<{ data: VaultItem[]; meta: Meta }>(`/api/berangkas?${qs}`);
       setItems(res.data);
       setMeta(res.meta);
+      setSelectedIds(new Set());
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat unit");
@@ -136,6 +141,45 @@ function SenjataDetailPage() {
 
   const stats = info?.stats;
   const filtering = Boolean(search || status);
+  const selectedItems = items.filter((it) => selectedIds.has(it.id));
+
+  function toggleSelect(id: number) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    if (items.length > 0 && selectedItems.length === items.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(items.map((it) => it.id)));
+    }
+  }
+
+  async function handleCopyUnits(list: VaultItem[], serialsOnly = false) {
+    if (list.length === 0) return;
+    const text = serialsOnly ? formatVaultSerialsCopy(list) : formatVaultUnitsCopy(list, true);
+    if (!text) {
+      toast("Tidak ada SN untuk disalin", "error");
+      return;
+    }
+    const ok = await copyText(text);
+    if (ok) {
+      toast(
+        serialsOnly
+          ? `${list.length} SN disalin`
+          : list.length === 1
+            ? `Data ${list[0].serialNumber ?? list[0].name} disalin`
+            : `${list.length} data unit disalin`,
+      );
+    } else {
+      toast("Gagal menyalin ke clipboard", "error");
+    }
+  }
 
   return (
     <div>
@@ -264,7 +308,7 @@ function SenjataDetailPage() {
 
           <div className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_190px]">
             <SearchInput
-              placeholder="Cari SN (boleh sebagian), pemegang, atau catatan…"
+              placeholder="Cari SN, nama setor, pembeli/pemegang, PJ, atau catatan…"
               value={searchInput}
               onChange={(e) => {
                 setSearchInput(e.target.value);
@@ -299,6 +343,28 @@ function SenjataDetailPage() {
             </div>
           )}
 
+          {selectedItems.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-field border border-ink/20 bg-surface-2 px-3 py-2 text-[12.5px]">
+              <span className="font-medium text-ink">
+                {selectedItems.length} unit dipilih
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button size="sm" variant="primary" onClick={() => setBulkStatusOpen(true)}>
+                  Ubah status
+                </Button>
+                <Button size="sm" onClick={() => handleCopyUnits(selectedItems, false)}>
+                  <IconCopy size={13} /> Salin data ({selectedItems.length})
+                </Button>
+                <Button size="sm" onClick={() => handleCopyUnits(selectedItems, true)}>
+                  Salin SN
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>
+                  Batal
+                </Button>
+              </div>
+            </div>
+          )}
+
           {!error && items.length === 0 ? (
             <EmptyState
               title={filtering ? "SN tidak ditemukan" : "Belum ada SN"}
@@ -329,6 +395,10 @@ function SenjataDetailPage() {
             <SnUnitTable
               items={items}
               search={search}
+              selectedIds={selectedIds}
+              onToggle={toggleSelect}
+              onToggleAll={toggleSelectAll}
+              onCopy={(item) => handleCopyUnits([item], false)}
               onEdit={(item) => setForm({ item })}
               onDelete={(item) => setDeleting(item)}
             />
@@ -353,6 +423,19 @@ function SenjataDetailPage() {
           onSaved={() => {
             setForm(null);
             refresh();
+          }}
+        />
+      )}
+
+      {bulkStatusOpen && selectedItems.length > 0 && (
+        <VaultBulkStatusModal
+          items={selectedItems}
+          onClose={() => setBulkStatusOpen(false)}
+          onSaved={async (msg) => {
+            setBulkStatusOpen(false);
+            setSelectedIds(new Set());
+            toast(msg);
+            await refresh();
           }}
         />
       )}

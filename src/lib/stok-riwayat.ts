@@ -11,6 +11,7 @@ export type Batch = {
   quality: number | null;
   funding: string;
   origin: string;
+  depositedBy: string | null;
   party: string | null;
   pj: string | null;
   receivedAt: string;
@@ -43,6 +44,7 @@ export type ItemTxRow =
       totalValue: number | null;
       fund: FinanceFund | null;
       label: string;
+      depositedBy: string | null;
       pj: string | null;
       buyer: null;
       note: string | null;
@@ -60,6 +62,7 @@ export type ItemTxRow =
       totalValue: number | null;
       fund: FinanceFund | null;
       label: string;
+      depositedBy: null;
       pj: string | null;
       buyer: string | null;
       note: string | null;
@@ -90,6 +93,7 @@ export function buildRiwayat(batches: Batch[], outs: Out[]): ItemTxRow[] {
       totalValue: b.unitCost === null ? null : b.unitCost * b.qtyIn,
       fund: b.fund,
       label: originLabel(b.origin),
+      depositedBy: b.depositedBy,
       pj: b.pj ?? b.party,
       buyer: null,
       note: b.note,
@@ -107,6 +111,7 @@ export function buildRiwayat(batches: Batch[], outs: Out[]): ItemTxRow[] {
       totalValue: o.unitValue === null ? null : o.unitValue * o.qty,
       fund: o.fund,
       label: outKindLabel(o.kind),
+      depositedBy: null,
       pj: o.pj ?? o.party,
       buyer: o.party,
       note: o.note,

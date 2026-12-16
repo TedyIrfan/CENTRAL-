@@ -18,12 +18,13 @@ import {
   thClass,
   theadRowClass,
 } from "@/components/ui";
-import { IconPencil, IconTrash } from "@/components/icons";
+import { IconCopy, IconPencil, IconTrash } from "@/components/icons";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
 import { Pagination } from "@/components/pagination";
 import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
 import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
+import { copyText } from "@/lib/berangkas-copy";
 
 type Meta = { page: number; pageSize: number; total: number; totalPages: number };
 
@@ -93,6 +94,23 @@ export default function RiwayatPage() {
     }
   }
 
+  async function copyHistoryRow(r: HistoryRow) {
+    const parts = [
+      formatTanggal(r.at),
+      r.type === "masuk" ? `Masuk (${r.label})` : r.type === "keluar" ? `Keluar (${r.label})` : `Pindah (${r.label})`,
+      r.itemName,
+    ];
+    if (r.qty !== null) parts.push(`${r.type === "masuk" ? "+" : "-"}${formatNum(r.qty)} ${r.unit}`);
+    if (r.quality !== null && r.quality !== undefined) parts.push(`Durab: ${r.quality}%`);
+    if (r.value !== null) parts.push(`Nilai: ${formatRp(r.value)}`);
+    if (r.depositedBy) parts.push(`Setor: ${r.depositedBy}`);
+    if (r.party) parts.push(`Pihak: ${r.party}`);
+    if (r.pj) parts.push(`PJ: ${r.pj}`);
+    if (r.note) parts.push(`Catatan: ${r.note}`);
+    const ok = await copyText(parts.join(" | "));
+    toast(ok ? `Riwayat ${r.itemName} disalin` : "Gagal menyalin ke clipboard", ok ? "success" : "error");
+  }
+
   const filtering = Boolean(search || type || from || to);
 
   return (
@@ -104,7 +122,7 @@ export default function RiwayatPage() {
 
       <div className="mb-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_170px_150px_150px]">
         <SearchInput
-          placeholder="Cari barang, kategori, pihak, PJ…"
+          placeholder="Cari barang, kategori, nama setor, pihak, PJ…"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Cari riwayat"
@@ -159,7 +177,7 @@ export default function RiwayatPage() {
       ) : (
         <Panel>
           <div className="overflow-x-auto">
-            <table className={`${tableClass} min-w-[960px]`}>
+            <table className={`${tableClass} min-w-[1060px]`}>
               <thead>
                 <tr className={theadRowClass}>
                   <th className={thClass}>Tanggal</th>
@@ -167,6 +185,7 @@ export default function RiwayatPage() {
                   <th className={thClass}>Barang</th>
                   <th className={`${thClass} text-right`}>Jumlah</th>
                   <th className={`${thClass} text-right`}>Nilai</th>
+                  <th className={thClass}>Nama setor</th>
                   <th className={thClass}>Pihak</th>
                   <th className={thClass}>PJ</th>
                   <th className={thClass}>Catatan</th>
@@ -235,30 +254,36 @@ export default function RiwayatPage() {
                       <td className={`${tdClass} tnum whitespace-nowrap text-right text-ink-2`}>
                         {r.value === null ? "—" : formatRp(r.value)}
                       </td>
+                      <td className={`${tdClass} whitespace-nowrap text-ink-2`}>
+                        {r.depositedBy ?? <span className="text-ink-3">—</span>}
+                      </td>
                       <td className={`${tdClass} text-ink-2`}>{r.party ?? "—"}</td>
                       <td className={`${tdClass} text-ink-2`}>{r.pj ?? "—"}</td>
                       <td className={`${tdClass} max-w-[200px] truncate text-ink-2`} title={r.note ?? ""}>
                         {r.note ?? "—"}
                       </td>
                       <td className={`${tdClass} whitespace-nowrap text-right`}>
-                        {isTx ? (
-                          <div className="flex justify-end gap-0.5">
-                            <IconButton label="Edit transaksi" onClick={() => setEditing(r)}>
-                              <IconPencil size={14} />
-                            </IconButton>
-                            {!isSerial && (
-                              <IconButton
-                                label="Hapus transaksi"
-                                tone="danger"
-                                onClick={() => setDeleting(r)}
-                              >
-                                <IconTrash size={14} />
+                        <div className="flex justify-end gap-0.5">
+                          <IconButton label="Salin catatan" onClick={() => copyHistoryRow(r)}>
+                            <IconCopy size={14} />
+                          </IconButton>
+                          {isTx && (
+                            <>
+                              <IconButton label="Edit transaksi" onClick={() => setEditing(r)}>
+                                <IconPencil size={14} />
                               </IconButton>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-ink-3">—</span>
-                        )}
+                              {!isSerial && (
+                                <IconButton
+                                  label="Hapus transaksi"
+                                  tone="danger"
+                                  onClick={() => setDeleting(r)}
+                                >
+                                  <IconTrash size={14} />
+                                </IconButton>
+                              )}
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -287,6 +312,7 @@ export default function RiwayatPage() {
           showDurab={
             editing.trackMode !== "SERIAL" &&
             supportsDurab({
+              categoryHasDurab: editing.categoryHasDurab,
               name: editing.itemName,
               category: editing.category,
               categoryLabel: editing.categoryLabel,
@@ -299,6 +325,7 @@ export default function RiwayatPage() {
             unitPrice: editing.unitPrice ?? null,
             fund: editing.fund ?? null,
             kind: editing.kind ?? null,
+            depositedBy: editing.depositedBy ?? null,
             party: editing.party,
             pj: editing.pj,
             date: editing.at,

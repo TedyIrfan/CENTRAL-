@@ -95,6 +95,11 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
     holder = input.holder.trim().slice(0, 100);
   }
 
+  let depositedBy: string | null = null;
+  if (typeof input.depositedBy === "string" && input.depositedBy.trim() !== "") {
+    depositedBy = input.depositedBy.trim().slice(0, 100);
+  }
+
   let note: string | null = null;
   if (typeof input.note === "string") {
     const n = input.note.trim();
@@ -140,6 +145,7 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
         unitCost,
         origin: "BELI",
         funding: funding!,
+        depositedBy,
         party: holder,
         receivedAt,
         note: note ?? "Input SN massal",
@@ -187,6 +193,7 @@ export async function createUnitsBulk(input: Record<string, unknown>) {
         serialNumber: sn,
         isWeapon: true,
         status,
+        depositedBy,
         enteredBy: holder,
         ...(isImmediateOut ? { releasedBy: holder, holder, leftAt: receivedAt } : {}),
         acquiredAt: receivedAt,

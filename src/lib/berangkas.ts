@@ -13,4 +13,5 @@ export {
 } from "./berangkas-query";
 export { createVault, updateVault, deleteVault } from "./berangkas-crud";
 export { createUnitsBulk } from "./berangkas-bulk";
+export { bulkUpdateVaultStatus } from "./berangkas-bulk-status";
 export { wdUnitsBulk } from "./berangkas-wd";

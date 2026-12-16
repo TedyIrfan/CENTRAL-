@@ -65,6 +65,7 @@ function buildWhere(p: Pick<VaultListParams, "search" | "status" | "name" | "ite
       { name: { contains: p.search, mode: "insensitive" } },
       { serialNumber: { contains: p.search, mode: "insensitive" } },
       { holder: { contains: p.search, mode: "insensitive" } },
+      { depositedBy: { contains: p.search, mode: "insensitive" } },
       { enteredBy: { contains: p.search, mode: "insensitive" } },
       { releasedBy: { contains: p.search, mode: "insensitive" } },
       { note: { contains: p.search, mode: "insensitive" } },
@@ -167,7 +168,7 @@ export async function vaultStats(itemId?: number) {
 export async function weaponInfo(id: number) {
   const item = await prisma.item.findUnique({
     where: { id },
-    include: { category: { select: { id: true, code: true, label: true } } },
+    include: { category: { select: { id: true, code: true, label: true, hasDurab: true } } },
   });
   if (!item) throw new ApiError(404, "Senjata tidak ditemukan");
 
@@ -191,6 +192,7 @@ export async function weaponInfo(id: number) {
       category: item.category.code,
       categoryId: item.categoryId,
       categoryLabel: item.category.label,
+      categoryHasDurab: item.category.hasDurab,
       trackMode: item.trackMode,
       unit: item.unit,
       minStock: item.minStock,

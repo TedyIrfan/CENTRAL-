@@ -23,7 +23,7 @@ export async function listCatalog(search?: string) {
     where: search ? { name: { contains: search, mode: "insensitive" } } : {},
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     include: {
-      category: { select: { id: true, code: true, label: true } },
+      category: { select: { id: true, code: true, label: true, hasDurab: true } },
       batches: { select: { qtyLeft: true } },
       _count: { select: { batches: true, outs: true } },
     },
@@ -34,6 +34,7 @@ export async function listCatalog(search?: string) {
     category: i.category.code,
     categoryId: i.categoryId,
     categoryLabel: i.category.label,
+    categoryHasDurab: i.category.hasDurab,
     unit: i.unit,
     trackMode: i.trackMode,
     minStock: i.minStock,

@@ -14,6 +14,7 @@ export function serialize(
     durability: r.durability,
     status: r.status,
     holder: r.holder,
+    depositedBy: r.depositedBy,
     enteredBy: r.enteredBy,
     releasedBy: r.releasedBy,
     acquiredAt: r.acquiredAt ? r.acquiredAt.toISOString() : null,

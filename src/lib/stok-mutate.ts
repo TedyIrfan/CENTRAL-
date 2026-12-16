@@ -58,6 +58,7 @@ export async function createBatch(input: Record<string, unknown>) {
   const quality = parseIntField(input.quality, errors, "quality", "Durab", { min: 0, max: 100, optional: true });
   const funding = parseEnum(input.funding, FUNDING, errors, "funding", "Sumber dana") ?? "KAS_CT";
   const origin = parseEnum(input.origin, ORIGINS, errors, "origin", "Asal barang") ?? "BELI";
+  const depositedBy = parseText(input.depositedBy, errors, "depositedBy", "Nama setor", 100) ?? null;
   const party = parseText(input.party, errors, "party", "Dari / pihak", 100) ?? null;
   const pj = parseText(input.pj, errors, "pj", "PJ", 100) ?? null;
   const note = parseText(input.note, errors, "note", "Catatan", 300) ?? null;
@@ -94,6 +95,7 @@ export async function createBatch(input: Record<string, unknown>) {
         quality: quality ?? null,
         funding,
         origin,
+        depositedBy,
         party,
         pj,
         receivedAt: when,
@@ -319,6 +321,10 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
     "origin" in input
       ? (parseEnum(input.origin, ORIGINS, errors, "origin", "Asal barang") ?? current.origin)
       : current.origin;
+  const nextDepositedBy =
+    "depositedBy" in input
+      ? (parseText(input.depositedBy, errors, "depositedBy", "Nama setor", 100) ?? null)
+      : current.depositedBy;
   const nextParty =
     "party" in input ? (parseText(input.party, errors, "party", "Dari / pihak", 100) ?? null) : current.party;
   const nextPj =
@@ -367,6 +373,7 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
         quality: nextQuality,
         funding: nextFunding,
         origin: nextOrigin,
+        depositedBy: nextDepositedBy,
         party: nextParty,
         pj: nextPj,
         receivedAt: nextDate,
@@ -424,6 +431,7 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
         data: {
           unitCost: nextUnitCost,
           acquiredAt: nextDate,
+          depositedBy: nextDepositedBy,
           enteredBy: nextParty,
           note: nextNote,
         },

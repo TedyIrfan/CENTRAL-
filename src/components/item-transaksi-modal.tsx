@@ -20,6 +20,7 @@ export type ItemTransaksiInitial = {
   unitPrice: number | null;
   fund: FinanceFund | null;
   kind?: OutKind | null;
+  depositedBy?: string | null;
   party: string | null;
   pj: string | null;
   date: string;
@@ -70,6 +71,7 @@ export function ItemTransaksiModal({
       : "",
   );
   const [kind, setKind] = useState<OutKind>(initial?.kind ?? "DISTRIBUSI");
+  const [depositedBy, setDepositedBy] = useState(initial?.depositedBy ?? "");
   const [party, setParty] = useState(
     initial ? (isMasuk ? (initial.party ?? initial.pj ?? "") : (initial.party ?? "")) : "",
   );
@@ -132,6 +134,7 @@ export function ItemTransaksiModal({
                 ...qualityPayload,
                 unitCost: harga === "" ? null : Number(harga),
                 fund: fund === "" ? null : fund,
+                depositedBy: depositedBy.trim() || null,
                 party: party.trim(),
                 note: note.trim(),
                 date,
@@ -151,6 +154,7 @@ export function ItemTransaksiModal({
                 unitCost: harga === "" ? null : Number(harga),
                 funding: "KAS_CT",
                 fund: fund === "" ? null : fund,
+                depositedBy: depositedBy.trim() || null,
                 party: party.trim(),
                 note: note.trim(),
                 date,
@@ -322,12 +326,21 @@ export function ItemTransaksiModal({
               className={inputClass}
               value={isMasuk ? party : releasedBy}
               onChange={(e) => (isMasuk ? setParty(e.target.value) : setReleasedBy(e.target.value))}
-              placeholder={isMasuk ? "Nama penyetor / pengirim" : "Nama yang menyerahkan barang"}
+              placeholder={isMasuk ? "Yang memasukkan / mencatat" : "Nama yang menyerahkan barang"}
             />
           </Field>
         </div>
 
-        {!isMasuk && (
+        {isMasuk ? (
+          <Field label="Nama setor" error={errors.depositedBy} hint="Opsional — nama anggota / orang yang menyetor">
+            <input
+              className={inputClass}
+              value={depositedBy}
+              onChange={(e) => setDepositedBy(e.target.value)}
+              placeholder="Nama penyetor barang"
+            />
+          </Field>
+        ) : (
           <Field label={buyerLabel} error={errors.party} hint="Wajib diisi">
             <input
               className={inputClass}

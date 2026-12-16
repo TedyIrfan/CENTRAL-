@@ -46,11 +46,13 @@ export function CategoryManagerModal({
   }, [initialCategories]);
   const [showAdd, setShowAdd] = useState(false);
   const [newLabel, setNewLabel] = useState("");
+  const [newHasDurab, setNewHasDurab] = useState(false);
   const [newError, setNewError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
   const [editId, setEditId] = useState<number | null>(null);
   const [editLabel, setEditLabel] = useState("");
+  const [editHasDurab, setEditHasDurab] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -64,10 +66,11 @@ export function CategoryManagerModal({
     try {
       const res = await api<{ data: StockCategory }>("/api/stok/categories", {
         method: "POST",
-        body: { label: newLabel },
+        body: { label: newLabel, hasDurab: newHasDurab },
       });
-      toast(`Kategori "${res.data.label}" ditambahkan`);
+      toast(`Kategori "${res.data.label}" (${res.data.hasDurab ? "Durab" : "Non-Durab"}) ditambahkan`);
       setNewLabel("");
+      setNewHasDurab(false);
       setShowAdd(false);
       await Promise.all([refreshSelf(), Promise.resolve(onChanged())]);
     } catch (err) {
@@ -86,9 +89,9 @@ export function CategoryManagerModal({
     try {
       const res = await api<{ data: StockCategory }>(`/api/stok/categories/${editId}`, {
         method: "PATCH",
-        body: { label: editLabel },
+        body: { label: editLabel, hasDurab: editHasDurab },
       });
-      toast(`Kategori diperbarui menjadi "${res.data.label}"`);
+      toast(`Kategori "${res.data.label}" diperbarui`);
       setEditId(null);
       await Promise.all([refreshSelf(), Promise.resolve(onChanged())]);
     } catch (err) {
@@ -134,13 +137,18 @@ export function CategoryManagerModal({
               >
                 {editId === cat.id ? (
                   <form onSubmit={saveEdit} className="flex-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <input
-                        className={inputClass}
+                        className={`${inputClass} min-w-[160px] flex-1`}
                         value={editLabel}
                         onChange={(e) => setEditLabel(e.target.value)}
                         autoFocus
                         aria-label="Nama kategori"
+                      />
+                      <DurabToggle
+                        value={cat.code === "SENJATA" ? true : editHasDurab}
+                        onChange={setEditHasDurab}
+                        disabled={cat.code === "SENJATA"}
                       />
                       <IconButton label="Simpan kategori" type="submit" disabled={savingEdit}>
                         <IconCheck size={14} />
@@ -173,17 +181,29 @@ export function CategoryManagerModal({
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
-                      <span className="text-[13px] font-medium text-ink">{cat.label}</span>
-                      <span className="ml-2 text-[11.5px] text-ink-3">
-                        {cat.itemCount} barang
-                        {isProtected ? " · bawaan" : ""}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[13px] font-medium text-ink">{cat.label}</span>
+                        <span
+                          className={`rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
+                            cat.hasDurab
+                              ? "border-warn/30 bg-warn-soft text-warn"
+                              : "border-line bg-surface-2 text-ink-3"
+                          }`}
+                        >
+                          {cat.hasDurab ? "Durab" : "Non-Durab"}
+                        </span>
+                        <span className="text-[11.5px] text-ink-3">
+                          {cat.itemCount} barang
+                          {isProtected ? " · bawaan" : ""}
+                        </span>
+                      </div>
                     </div>
                     <IconButton
-                      label={`Ubah nama ${cat.label}`}
+                      label={`Edit ${cat.label}`}
                       onClick={() => {
                         setEditId(cat.id);
                         setEditLabel(cat.label);
+                        setEditHasDurab(cat.hasDurab);
                         setEditError(null);
                         setConfirmDeleteId(null);
                       }}
@@ -210,32 +230,43 @@ export function CategoryManagerModal({
       </div>
 
       {showAdd && (
-        <form onSubmit={addCategory} className="mt-3">
-          <div className="flex items-center gap-2">
+        <form onSubmit={addCategory} className="mt-3 space-y-2 rounded-field border border-line bg-surface-2/40 p-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <input
-              className={inputClass}
+              className={`${inputClass} min-w-[180px] flex-1`}
               placeholder="Nama kategori baru"
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
               autoFocus
               aria-label="Nama kategori baru"
             />
-            <Button type="submit" size="sm" variant="primary" disabled={adding}>
-              {adding ? "Menyimpan…" : "Simpan"}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                setShowAdd(false);
-                setNewLabel("");
-                setNewError(null);
-              }}
-            >
-              Batal
-            </Button>
+            <DurabToggle value={newHasDurab} onChange={setNewHasDurab} />
           </div>
-          {newError && <p className="mt-1 text-[11.5px] text-bad">{newError}</p>}
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] text-ink-3">
+              {newHasDurab
+                ? "Durab: barang di kategori ini memiliki kolom Durab (%)."
+                : "Non-Durab: barang di kategori ini tanpa kolom Durab (%)."}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <Button type="submit" size="sm" variant="primary" disabled={adding}>
+                {adding ? "Menyimpan…" : "Simpan"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setShowAdd(false);
+                  setNewLabel("");
+                  setNewHasDurab(false);
+                  setNewError(null);
+                }}
+              >
+                Batal
+              </Button>
+            </div>
+          </div>
+          {newError && <p className="text-[11.5px] text-bad">{newError}</p>}
         </form>
       )}
 
@@ -258,5 +289,44 @@ export function CategoryManagerModal({
         <Button onClick={onClose}>Tutup</Button>
       </div>
     </Modal>
+  );
+}
+
+function DurabToggle({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div
+      className="inline-flex shrink-0 rounded-field border border-line-2 bg-surface p-0.5 text-[11.5px]"
+      role="group"
+      aria-label="Pengaturan Durab"
+    >
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onChange(false)}
+        className={`rounded-[5px] px-2 py-1 font-medium transition-colors disabled:opacity-50 ${
+          !value ? "bg-ink text-white" : "text-ink-2 hover:text-ink"
+        }`}
+      >
+        Non-Durab
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onChange(true)}
+        className={`rounded-[5px] px-2 py-1 font-medium transition-colors disabled:opacity-50 ${
+          value ? "bg-ink text-white" : "text-ink-2 hover:text-ink"
+        }`}
+      >
+        Durab
+      </button>
+    </div>
   );
 }

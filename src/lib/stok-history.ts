@@ -51,7 +51,7 @@ export async function listHistory(p: HistoryParams) {
                 name: true,
                 unit: true,
                 trackMode: true,
-                category: { select: { code: true, label: true } },
+                category: { select: { code: true, label: true, hasDurab: true } },
               },
             },
           },
@@ -67,7 +67,7 @@ export async function listHistory(p: HistoryParams) {
                 name: true,
                 unit: true,
                 trackMode: true,
-                category: { select: { code: true, label: true } },
+                category: { select: { code: true, label: true, hasDurab: true } },
               },
             },
           },
@@ -83,7 +83,7 @@ export async function listHistory(p: HistoryParams) {
                 name: true,
                 unit: true,
                 trackMode: true,
-                category: { select: { code: true, label: true } },
+                category: { select: { code: true, label: true, hasDurab: true } },
               },
             },
           },
@@ -120,6 +120,7 @@ export async function listHistory(p: HistoryParams) {
       itemName: b.item.name,
       category: b.item.category.code,
       categoryLabel: b.item.category.label,
+      categoryHasDurab: b.item.category.hasDurab,
       unit: b.item.unit,
       trackMode: b.item.trackMode,
       qty: b.qtyIn,
@@ -129,6 +130,7 @@ export async function listHistory(p: HistoryParams) {
       fund: inFundById.get(b.id) ?? null,
       kind: null,
       label: originLabel(b.origin),
+      depositedBy: b.depositedBy,
       party: b.party,
       pj: b.pj,
       note: b.note,
@@ -142,6 +144,7 @@ export async function listHistory(p: HistoryParams) {
       itemName: o.item.name,
       category: o.item.category.code,
       categoryLabel: o.item.category.label,
+      categoryHasDurab: o.item.category.hasDurab,
       unit: o.item.unit,
       trackMode: o.item.trackMode,
       qty: o.qty,
@@ -151,6 +154,7 @@ export async function listHistory(p: HistoryParams) {
       fund: outFundById.get(o.id) ?? null,
       kind: o.kind,
       label: kindLabel(o.kind),
+      depositedBy: null,
       party: o.party,
       pj: o.pj,
       note: o.note,
@@ -164,6 +168,7 @@ export async function listHistory(p: HistoryParams) {
       itemName: m.item.name,
       category: m.item.category.code,
       categoryLabel: m.item.category.label,
+      categoryHasDurab: m.item.category.hasDurab,
       unit: m.item.unit,
       trackMode: m.item.trackMode,
       qty: null,
@@ -173,6 +178,7 @@ export async function listHistory(p: HistoryParams) {
       fund: null,
       kind: null,
       label: `${m.fromCategory} → ${m.toCategory}`,
+      depositedBy: null,
       party: null,
       pj: null,
       note: m.note ?? "Pindah kategori",
@@ -181,7 +187,7 @@ export async function listHistory(p: HistoryParams) {
 
   const filtered = p.search
     ? rows.filter((r) =>
-        [r.itemName, r.label, r.party, r.pj, r.note]
+        [r.itemName, r.categoryLabel, r.label, r.depositedBy, r.party, r.pj, r.note]
           .filter(Boolean)
           .some((v) => String(v).toLowerCase().includes(p.search!)),
       )

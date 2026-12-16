@@ -54,6 +54,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
   );
   const [fund, setFund] = useState<FinanceFund | "">(item?.fund ?? "");
   const [saleFund, setSaleFund] = useState<FinanceFund | "">(item?.saleFund ?? "");
+  const [depositedBy, setDepositedBy] = useState(item?.depositedBy ?? "");
   const [enteredBy, setEnteredBy] = useState(item?.enteredBy ?? "");
   const [releasedBy, setReleasedBy] = useState(item?.releasedBy ?? "");
   const [holder, setHolder] = useState(item?.holder ?? "");
@@ -84,6 +85,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
       leftAt: isOut ? (leftAt || null) : null,
       unitCost: nextUnitCost,
       salePrice: nextSalePrice,
+      depositedBy: depositedBy.trim() || null,
       enteredBy: enteredBy.trim() || null,
       releasedBy: hasExitSection ? (releasedBy.trim() || null) : null,
       holder: hasExitSection ? (holder.trim() || null) : null,
@@ -179,12 +181,20 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
                 onChange={(e) => setAcquiredAt(e.target.value)}
               />
             </Field>
+            <Field label="Nama setor" error={errors.depositedBy}>
+              <input
+                className={inputClass}
+                value={depositedBy}
+                onChange={(e) => setDepositedBy(e.target.value)}
+                placeholder="Nama penyetor barang"
+              />
+            </Field>
             <Field label="Penanggung jawab masuk" error={errors.enteredBy}>
               <input
                 className={inputClass}
                 value={enteredBy}
                 onChange={(e) => setEnteredBy(e.target.value)}
-                placeholder="Nama penyetor"
+                placeholder="Yang memasukkan / mencatat"
               />
             </Field>
             <Field label="Harga modal (Rp)" error={errors.unitCost}>

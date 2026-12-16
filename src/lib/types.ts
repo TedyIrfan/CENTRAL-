@@ -179,6 +179,7 @@ export type VaultItem = {
   durability: number | null;
   status: WeaponStatus;
   holder: string | null;
+  depositedBy: string | null;
   enteredBy: string | null;
   releasedBy: string | null;
   acquiredAt: string | null;
@@ -214,6 +215,7 @@ export type StockCategory = {
   id: number;
   code: string;
   label: string;
+  hasDurab: boolean;
   sortOrder: number;
   itemCount: number;
 };
@@ -240,12 +242,14 @@ export const categoryLabel = (value: string, categories?: StockCategory[]) =>
 
 const DURAB_KEYWORDS = ["ZAT KIMIA", "ZAT_KIMIA", "OLAHAN", "MENTAHAN", "BIBIT"];
 
-/** Barang non-senjata yang memakai format Durab (%): Zat Kimia, Olahan, Mentahan, Bibit. */
+/** Cek apakah barang memakai format Durab (%) dari pengaturan kategori (fallback ke keyword lama). */
 export function supportsDurab(item: {
+  categoryHasDurab?: boolean | null;
   category?: string | null;
   categoryLabel?: string | null;
   name?: string | null;
 }): boolean {
+  if (typeof item.categoryHasDurab === "boolean") return item.categoryHasDurab;
   const haystack = [item.category, item.categoryLabel, item.name]
     .filter(Boolean)
     .join(" ")
@@ -315,6 +319,7 @@ export type StockRow = {
   category: ItemCategory;
   categoryId: number;
   categoryLabel: string;
+  categoryHasDurab?: boolean;
   unit: string;
   trackMode: TrackMode;
   minStock: number;
@@ -324,6 +329,7 @@ export type StockRow = {
   value: number;
   batchCount: number;
   latestQuality?: number | null;
+  latestDepositor?: string | null;
   lastAt: string | null;
   createdAt: string;
   units: UnitCounts | null;
@@ -344,6 +350,7 @@ export type ItemOption = {
   category: ItemCategory;
   categoryId: number;
   categoryLabel: string;
+  categoryHasDurab?: boolean;
   trackMode: TrackMode;
   stock: number;
 };
@@ -354,6 +361,7 @@ export type CatalogItem = {
   category: ItemCategory;
   categoryId: number;
   categoryLabel: string;
+  categoryHasDurab?: boolean;
   unit: string;
   trackMode: TrackMode;
   minStock: number;
@@ -372,6 +380,7 @@ export type HistoryRow = {
   itemName: string;
   category?: string;
   categoryLabel?: string;
+  categoryHasDurab?: boolean;
   unit: string;
   trackMode?: TrackMode;
   qty: number | null;
@@ -381,6 +390,7 @@ export type HistoryRow = {
   fund?: FinanceFund | null;
   kind?: OutKind | null;
   label: string;
+  depositedBy?: string | null;
   party: string | null;
   pj: string | null;
   note: string | null;

@@ -145,6 +145,7 @@ model VaultItem {
   durability   Int?
   status       WeaponStatus @default(TERSEDIA)
   holder       String?
+  depositedBy  String?      @map("deposited_by")
   enteredBy    String?      @map("entered_by")
   releasedBy   String?      @map("released_by")
   acquiredAt   DateTime?    @map("acquired_at")
@@ -167,6 +168,7 @@ model StockCategory {
   id        Int      @id @default(autoincrement())
   code      String   @unique
   label     String   @unique
+  hasDurab  Boolean  @default(false) @map("has_durab")
   sortOrder Int      @default(0) @map("sort_order")
   createdAt DateTime @default(now()) @map("created_at")
   items     Item[]
@@ -255,9 +257,10 @@ model StockBatch {
   unitCost   Int?          @map("unit_cost")
   quality    Int?
   funding    FundingSource @default(KAS_CT)
-  origin     BatchOrigin   @default(BELI)
-  party      String?
-  pj         String?
+  origin      BatchOrigin   @default(BELI)
+  depositedBy String?       @map("deposited_by")
+  party       String?
+  pj          String?
   receivedAt DateTime      @map("received_at")
   note       String?
   units      VaultItem[]

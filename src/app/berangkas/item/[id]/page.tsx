@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api-client";
 import { categoryLabel, supportsDurab, type ItemCategory, type TrackMode } from "@/lib/types";
-import { IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
+import { IconCopy, IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { RingkasanStrip } from "@/components/ringkasan";
 import { useToast } from "@/components/toast";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
@@ -15,7 +15,8 @@ import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
 import { ItemFormModal } from "@/components/item-form";
 import { ItemDeleteModal } from "@/components/item-delete-modal";
 import { Modal } from "@/components/modal";
-import { Button } from "@/components/ui";
+import { Button, SearchInput } from "@/components/ui";
+import { copyText, formatItemTxRowsCopy } from "@/lib/berangkas-copy";
 
 type Detail = {
   item: {
@@ -24,6 +25,7 @@ type Detail = {
     category: ItemCategory;
     categoryId: number;
     categoryLabel: string;
+    categoryHasDurab?: boolean;
     unit: string;
     trackMode: TrackMode;
     minStock: number;
@@ -59,6 +61,8 @@ function ItemDetailPage() {
   const [editingTx, setEditingTx] = useState<ItemTxRow | null>(null);
   const [deletingTx, setDeletingTx] = useState<ItemTxRow | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
+  const [txSearch, setTxSearch] = useState("");
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     try {
@@ -105,7 +109,44 @@ function ItemDetailPage() {
   const keluar = outs.reduce((n, o) => n + o.qty, 0);
 
   const riwayat = buildRiwayat(batches, outs);
+  const q = txSearch.trim().toLowerCase();
+  const filteredRiwayat = q
+    ? riwayat.filter((r) =>
+        [formatTanggal(r.date), r.label, r.mode, r.depositedBy, r.pj, r.buyer, r.note]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(q)),
+      )
+    : riwayat;
+  const selectedRows = filteredRiwayat.filter((r) => selectedKeys.has(r.key));
   const hasDurab = detail ? supportsDurab(detail.item) : false;
+
+  function toggleTx(key: string) {
+    setSelectedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  function toggleAllTx() {
+    if (filteredRiwayat.length > 0 && selectedRows.length === filteredRiwayat.length) {
+      setSelectedKeys(new Set());
+    } else {
+      setSelectedKeys(new Set(filteredRiwayat.map((r) => r.key)));
+    }
+  }
+
+  async function handleCopyTx(list: ItemTxRow[]) {
+    if (!detail || list.length === 0) return;
+    const text = formatItemTxRowsCopy(list, detail.item.name, detail.item.unit);
+    const ok = await copyText(text);
+    if (ok) {
+      toast(list.length === 1 ? "Data transaksi disalin" : `${list.length} data transaksi disalin`);
+    } else {
+      toast("Gagal menyalin ke clipboard", "error");
+    }
+  }
 
   return (
     <div>
@@ -176,10 +217,42 @@ function ItemDetailPage() {
             ]}
           />
 
+          {riwayat.length > 0 && (
+            <div className="mb-3">
+              <SearchInput
+                placeholder="Cari transaksi (nama setor, PJ, pembeli, catatan, tanggal)…"
+                value={txSearch}
+                onChange={(e) => {
+                  setTxSearch(e.target.value);
+                  setSelectedKeys(new Set());
+                }}
+                aria-label="Cari riwayat transaksi barang"
+              />
+            </div>
+          )}
+
+          {selectedRows.length > 0 && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-field border border-ink/20 bg-surface-2 px-3 py-2 text-[12.5px]">
+              <span className="font-medium text-ink">{selectedRows.length} transaksi dipilih</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button size="sm" variant="primary" onClick={() => handleCopyTx(selectedRows)}>
+                  <IconCopy size={13} /> Salin data ({selectedRows.length})
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setSelectedKeys(new Set())}>
+                  Batal
+                </Button>
+              </div>
+            </div>
+          )}
+
           <ItemRiwayatTable
-            rows={riwayat}
+            rows={filteredRiwayat}
             unit={detail.item.unit}
             showDurab={hasDurab}
+            selectedKeys={selectedKeys}
+            onToggle={toggleTx}
+            onToggleAll={toggleAllTx}
+            onCopy={(row) => handleCopyTx([row])}
             onEdit={(row) => setEditingTx(row)}
             onDelete={(row) => setDeletingTx(row)}
           />
@@ -235,6 +308,7 @@ function ItemDetailPage() {
                   quality: editingTx.batch.quality,
                   unitPrice: editingTx.batch.unitCost,
                   fund: editingTx.batch.fund,
+                  depositedBy: editingTx.batch.depositedBy,
                   party: editingTx.batch.party,
                   pj: editingTx.batch.pj,
                   date: editingTx.batch.receivedAt,

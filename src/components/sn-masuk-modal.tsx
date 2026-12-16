@@ -29,6 +29,7 @@ export function SnMasukModal({
   onSaved: (msg: string) => void;
 }) {
   const [serials, setSerials] = useState("");
+  const [depositedBy, setDepositedBy] = useState("");
   const [holder, setHolder] = useState("");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(hariIni());
@@ -73,6 +74,7 @@ export function SnMasukModal({
             fund: fund === "" ? null : fund,
             durability: durability === "" ? null : Number(durability),
             status,
+            depositedBy: depositedBy.trim() || null,
             holder: holder.trim(),
             note: note.trim(),
             date,
@@ -159,16 +161,30 @@ export function SnMasukModal({
           </label>
         </div>
 
-        <label className="block">
-          <span className="mb-1 block text-[12px] font-medium text-ink-2">
-            Penanggung jawab <span className="font-normal text-ink-3">(wajib)</span>
-          </span>
-          <input
-            className={inputClass}
-            value={holder}
-            onChange={(e) => setHolder(e.target.value)}
-          />
-        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-medium text-ink-2">
+              Nama setor <span className="font-normal text-ink-3">(opsional)</span>
+            </span>
+            <input
+              className={inputClass}
+              value={depositedBy}
+              onChange={(e) => setDepositedBy(e.target.value)}
+              placeholder="Nama penyetor barang"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-medium text-ink-2">
+              Penanggung jawab <span className="font-normal text-ink-3">(wajib)</span>
+            </span>
+            <input
+              className={inputClass}
+              value={holder}
+              onChange={(e) => setHolder(e.target.value)}
+              placeholder="Yang memasukkan ke brankas"
+            />
+          </label>
+        </div>
 
         <label className="block">
           <span className="mb-1 block text-[12px] font-medium text-ink-2">Keterangan</span>

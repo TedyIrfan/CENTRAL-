@@ -255,6 +255,7 @@ export async function syncVaultUpdate(
   const inChanged =
     prev.unitCost !== next.unitCost ||
     !sameDay(prev.acquiredAt, next.acquiredAt) ||
+    prev.depositedBy !== next.depositedBy ||
     prev.enteredBy !== next.enteredBy ||
     prev.note !== next.note ||
     Boolean(opts.fundProvided);
@@ -288,6 +289,7 @@ export async function syncVaultUpdate(
           data: {
             unitCost: next.unitCost,
             receivedAt: when,
+            depositedBy: next.depositedBy,
             party: next.enteredBy,
             note: next.note,
             origin: nextOrigin,
@@ -328,6 +330,7 @@ export async function syncVaultUpdate(
             unitCost: next.unitCost,
             origin: promoteToPaid ? "BELI" : batch.origin,
             funding: nextFunding,
+            depositedBy: next.depositedBy,
             party: next.enteredBy,
             receivedAt: when,
             note: next.note,
@@ -362,6 +365,7 @@ export async function syncVaultUpdate(
           unitCost: next.unitCost,
           origin: "BELI",
           funding: "KAS_CT",
+          depositedBy: next.depositedBy,
           party: next.enteredBy,
           receivedAt: when,
           note: next.note,

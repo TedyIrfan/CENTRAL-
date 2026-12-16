@@ -52,6 +52,7 @@ export async function createVault(input: Record<string, unknown>) {
   const durability = parseDurability(input.durability, errors);
   const status = parseStatus(input.status, errors) ?? WeaponStatus.TERSEDIA;
   const note = parseNote(input.note, errors);
+  const depositedBy = parseOptionalText(input.depositedBy, "depositedBy", "Nama setor", 100, errors);
   const enteredBy = parseOptionalText(input.enteredBy, "enteredBy", "Penanggung jawab masuk", 100, errors);
   const releasedBy = parseOptionalText(input.releasedBy, "releasedBy", "Penanggung jawab keluar", 100, errors);
   const holder = parseOptionalText(input.holder, "holder", "Pembeli / pemegang", 100, errors);
@@ -92,6 +93,7 @@ export async function createVault(input: Record<string, unknown>) {
           unitCost: unitCost ?? null,
           origin: "BELI",
           funding: "KAS_CT",
+          depositedBy: depositedBy ?? null,
           party: enteredBy ?? null,
           receivedAt,
           note: note ?? null,
@@ -158,6 +160,7 @@ export async function createVault(input: Record<string, unknown>) {
         serialNumber,
         durability,
         status,
+        depositedBy,
         enteredBy,
         releasedBy,
         holder,
@@ -194,6 +197,9 @@ export async function updateVault(id: number, input: Record<string, unknown>) {
   if ("durability" in input) data.durability = parseDurability(input.durability, errors);
   if ("status" in input) data.status = parseStatus(input.status, errors);
   if ("note" in input) data.note = parseNote(input.note, errors);
+  if ("depositedBy" in input) {
+    data.depositedBy = parseOptionalText(input.depositedBy, "depositedBy", "Nama setor", 100, errors);
+  }
   if ("enteredBy" in input) {
     data.enteredBy = parseOptionalText(input.enteredBy, "enteredBy", "Penanggung jawab masuk", 100, errors);
   }
