@@ -22,9 +22,9 @@ import {
   selectClass,
 } from "@/components/ui";
 import { IconBox, IconPlus } from "@/components/icons";
-import { formatBulan, formatHari, formatRp, formatTanggal, hariIni } from "@/lib/format";
-import { formatEntryNote, fundLabel } from "@/lib/keuangan-format";
-import { printKeuanganNotaPdf } from "@/lib/keuangan-pdf";
+import { formatRp, formatTanggal, hariIni } from "@/lib/format";
+import { filterFinanceEntries, financeOverviewPath, formatPeriodLabel, fundLabel } from "@/lib/keuangan-format";
+import { KeuanganPrintModal } from "@/components/keuangan-print-modal";
 import { KeuanganDailyTable } from "@/components/keuangan-daily-table";
 import { KeuanganEntryTable } from "@/components/keuangan-entry-table";
 import { KeuanganCraftingTable } from "@/components/keuangan-crafting-table";
@@ -51,14 +51,6 @@ function shiftMonth(month: string, deltaMonths: number): string {
   return dt.toISOString().slice(0, 7);
 }
 
-function formatPeriodLabel(data: FinanceOverview): string {
-  if (data.period === "harian") return formatHari(data.date);
-  if (data.period === "mingguan") {
-    return `${formatTanggal(data.rangeStart)} – ${formatTanggal(data.rangeEnd)}`;
-  }
-  return formatBulan(data.month);
-}
-
 export default function KeuanganPage() {
   const toast = useToast();
   const [period, setPeriod] = useState<FinancePeriod>("bulanan");
@@ -75,6 +67,7 @@ export default function KeuanganPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
 
+  const [printOpen, setPrintOpen] = useState(false);
   const [entryModal, setEntryModal] = useState<{ entry?: FinanceEntry } | null>(null);
   const [deletingEntry, setDeletingEntry] = useState<FinanceEntry | null>(null);
   const [craftingModal, setCraftingModal] = useState<{ run?: CraftingRun } | null>(null);
@@ -88,12 +81,7 @@ export default function KeuanganPage() {
   const load = useCallback(async (nextPeriod: FinancePeriod, value?: string) => {
     setLoading(true);
     try {
-      const qs = new URLSearchParams({ period: nextPeriod });
-      if (nextPeriod === "bulanan" && value) qs.set("month", value);
-      if (nextPeriod === "harian" && value) qs.set("date", value);
-      if (nextPeriod === "mingguan" && value) qs.set("week", value);
-
-      const res = await api<{ data: FinanceOverview }>(`/api/keuangan?${qs.toString()}`);
+      const res = await api<{ data: FinanceOverview }>(financeOverviewPath(nextPeriod, value));
       setData(res.data);
       setPeriod(res.data.period);
       setMonth(res.data.month);
@@ -203,25 +191,10 @@ export default function KeuanganPage() {
   }
 
   const entries = useMemo(() => data?.entries ?? [], [data]);
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return entries.filter((e) => {
-      if (fundFilter && e.fund !== fundFilter) return false;
-      if (kindFilter === "PENGELUARAN") {
-        const isOut =
-          e.debit > 0 || (e.debit === 0 && e.credit === 0 && (e.kind === "PENGELUARAN" || e.kind === "HUTANG"));
-        if (!isOut) return false;
-      } else if (kindFilter === "PEMASUKAN") {
-        const isIn =
-          e.credit > 0 || (e.debit === 0 && e.credit === 0 && (e.kind === "PENJUALAN" || e.kind === "KAS"));
-        if (!isIn) return false;
-      }
-      if (!q) return true;
-      return [e.itemName, e.groupName, e.pj, formatEntryNote(e), e.dateLabel]
-        .filter(Boolean)
-        .some((s) => (s as string).toLowerCase().includes(q));
-    });
-  }, [entries, fundFilter, kindFilter, search]);
+  const filtered = useMemo(
+    () => filterFinanceEntries(entries, { fundFilter, kindFilter, search }),
+    [entries, fundFilter, kindFilter, search],
+  );
 
   const crafting = data?.crafting ?? [];
   const days = data?.days ?? [];
@@ -318,19 +291,8 @@ export default function KeuanganPage() {
           </Link>
           <button
             type="button"
-            disabled={!data}
-            onClick={() => {
-              if (!data) return;
-              printKeuanganNotaPdf({
-                data,
-                entries: filtered,
-                periodLabel,
-                fundFilter,
-                kindFilter,
-                search,
-                categories,
-              });
-            }}
+            disabled={!data || loading || !!error}
+            onClick={() => setPrintOpen(true)}
             className="rounded-field border border-line-2 bg-surface px-2.5 py-1 text-[11.5px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-50"
           >
             Cetak / PDF
@@ -535,6 +497,15 @@ export default function KeuanganPage() {
             ubah dari halaman Berangkas.
           </p>
         </div>
+      )}
+
+      {printOpen && data && (
+        <KeuanganPrintModal
+          initial={data}
+          filters={{ fundFilter, kindFilter, search: searchInput }}
+          categories={categories}
+          onClose={() => setPrintOpen(false)}
+        />
       )}
 
       {entryModal && (

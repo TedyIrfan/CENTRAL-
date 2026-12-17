@@ -4,9 +4,50 @@ import {
   type FinanceEntry,
   type FinanceFund,
   type FinanceKind,
+  type FinanceOverview,
+  type FinancePeriod,
 } from "@/lib/types";
+import { formatBulan, formatHari, formatTanggal } from "@/lib/format";
 
 // Helper tampilan keuangan yang aman dipakai di client (tanpa Prisma).
+
+export function financeOverviewPath(period: FinancePeriod, value?: string) {
+  const params = new URLSearchParams({ period });
+  if (value) {
+    const key = { harian: "date", mingguan: "week", bulanan: "month" }[period];
+    params.set(key, value);
+  }
+  return `/api/keuangan?${params}`;
+}
+
+export function formatPeriodLabel(data: FinanceOverview): string {
+  if (data.period === "harian") return formatHari(data.date);
+  if (data.period === "mingguan") {
+    return `${formatTanggal(data.rangeStart)} – ${formatTanggal(data.rangeEnd)}`;
+  }
+  return formatBulan(data.month);
+}
+
+export type FinanceFilters = { fundFilter: string; kindFilter: string; search: string };
+
+export function filterFinanceEntries(
+  entries: FinanceEntry[],
+  { fundFilter, kindFilter, search }: FinanceFilters,
+) {
+  const q = search.trim().toLowerCase();
+  return entries.filter((e) => {
+    if (fundFilter && e.fund !== fundFilter) return false;
+    const zero = e.debit === 0 && e.credit === 0;
+    if (kindFilter === "PENGELUARAN") {
+      if (!(e.debit > 0 || (zero && (e.kind === "PENGELUARAN" || e.kind === "HUTANG")))) return false;
+    } else if (kindFilter === "PEMASUKAN") {
+      if (!(e.credit > 0 || (zero && (e.kind === "PENJUALAN" || e.kind === "KAS")))) return false;
+    }
+    if (!q) return true;
+    return [e.itemName, e.groupName, e.pj, formatEntryNote(e), e.dateLabel]
+      .some((s) => s?.toLowerCase().includes(q));
+  });
+}
 
 export function fundLabel(fund: FinanceFund) {
   return FINANCE_FUND_OPTIONS.find((o) => o.value === fund)?.label ?? fund;

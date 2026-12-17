@@ -33,6 +33,7 @@ import { ItemDeleteModal } from "@/components/item-delete-modal";
 import { SnUnitTable } from "@/components/sn-unit-table";
 import { VaultFormModal } from "@/components/vault-form";
 import { VaultBulkStatusModal } from "@/components/vault-bulk-status-modal";
+import { StokPrintModal } from "@/components/stok-print-modal";
 import { Modal } from "@/components/modal";
 import { useToast } from "@/components/toast";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
@@ -54,6 +55,9 @@ export default function StokPage() {
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [loadedFilter, setLoadedFilter] = useState({ search: "", category: "" });
+  const requestId = useRef(0);
   const [formModal, setFormModal] = useState<{ item?: EditableItem } | null>(null);
   const [deletingItem, setDeletingItem] = useState<StockRow | null>(null);
 
@@ -75,6 +79,7 @@ export default function StokPage() {
   }, [searchInput]);
 
   const load = useCallback(async () => {
+    const id = ++requestId.current;
     const qs = new URLSearchParams();
     if (search) qs.set("search", search);
     if (category) qs.set("category", category);
@@ -91,6 +96,8 @@ export default function StokPage() {
           ? api<{ data: VaultItem[]; meta: { total: number } }>(`/api/berangkas?${unitQs}`)
           : Promise.resolve(null),
       ]);
+      if (id !== requestId.current) return;
+      setLoadedFilter({ search, category });
       setRows(stockRes.data);
       setStats(stockRes.stats);
       setCategories(stockRes.categories);
@@ -109,9 +116,9 @@ export default function StokPage() {
       });
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat stok");
+      if (id === requestId.current) setError(e instanceof Error ? e.message : "Gagal memuat stok");
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [search, category, unitStatusFilter]);
 
@@ -129,12 +136,10 @@ export default function StokPage() {
   }, [load]);
 
   useEffect(() => {
-    const onPrintPdf = () => {
-      printStokNotaPdf({ rows, categories, categoryFilter: category });
-    };
+    const onPrintPdf = () => setPrintOpen(true);
     window.addEventListener("berangkas:print-pdf", onPrintPdf);
     return () => window.removeEventListener("berangkas:print-pdf", onPrintPdf);
-  }, [rows, categories, category]);
+  }, []);
 
   async function confirmDeleteUnit() {
     if (!deletingUnit) return;
@@ -616,6 +621,19 @@ export default function StokPage() {
           ? `${rows.length} barang${matchedUnitsTotal > 0 ? ` · ${matchedUnitsTotal} unit SN` : ""} cocok dengan filter.`
           : "Klik barang untuk buka halaman depo / WD-nya. Ceklis beberapa baris untuk salin data sekaligus."}
       </p>
+
+      {printOpen && (
+        <StokPrintModal
+          count={rows.length}
+          pending={loading || loadedFilter.category !== category || loadedFilter.search !== searchInput}
+          error={error}
+          onClose={() => setPrintOpen(false)}
+          onPrint={(names) => {
+            printStokNotaPdf({ rows, categories, categoryFilter: category, search, ...names });
+            setPrintOpen(false);
+          }}
+        />
+      )}
 
       {formModal && (
         <ItemFormModal

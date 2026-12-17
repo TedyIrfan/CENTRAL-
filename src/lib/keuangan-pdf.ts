@@ -6,7 +6,13 @@ import {
   type StockCategory,
 } from "@/lib/types";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
-import { formatEntryNote, fundLabel } from "@/lib/keuangan-format";
+import {
+  type FinanceFilters,
+  filterFinanceEntries,
+  formatEntryNote,
+  formatPeriodLabel,
+  fundLabel,
+} from "@/lib/keuangan-format";
 
 function esc(text: string): string {
   return text
@@ -163,10 +169,6 @@ function renderCategoryTablesHtml(
   toneClass: "ok" | "bad",
   totalLabel: string,
 ): string {
-  if (groups.length === 0) {
-    return `<p class="empty-note">Tidak ada transaksi pada bagian ini.</p>`;
-  }
-
   let grandAmount = 0;
   let grandTx = 0;
 
@@ -203,12 +205,14 @@ function renderCategoryTablesHtml(
 
       return `
         <section class="sec">
-          <div class="sec-head">
-            <span class="sec-title">${pad2(idx + 1)} &middot; ${esc(g.label.toUpperCase())}</span>
-            <span class="sec-meta">${g.entries.length} transaksi${g.hasQty ? ` &middot; ${formatNum(g.totalQty)} qty` : ""} &middot; ${esc(formatRp(g.totalAmount))}</span>
-          </div>
           <table>
             <thead>
+              <tr><th colspan="7" class="group-title">
+                <div class="sec-head">
+                  <span class="sec-title">${pad2(idx + 1)} &middot; ${esc(g.label.toUpperCase())}</span>
+                  <span class="sec-meta">${g.entries.length} transaksi${g.hasQty ? ` &middot; ${formatNum(g.totalQty)} qty` : ""} &middot; ${esc(formatRp(g.totalAmount))}</span>
+                </div>
+              </th></tr>
               <tr>
                 <th class="w-no">No</th>
                 <th class="w-date">Tanggal</th>
@@ -234,6 +238,7 @@ function renderCategoryTablesHtml(
     })
     .join("");
 
+  if (groups.length === 1) return sections;
   return `
     ${sections}
     <div class="sub-total-bar">
@@ -299,30 +304,21 @@ function renderOtherEntriesHtml(entries: FinanceEntry[]): string {
     </div>`;
 }
 
-/**
- * Bangun dokumen HTML bergaya nota resmi Keuangan Central T:
- * dipisah per kantong (Uang Putih & Uang Merah), lalu Penjualan dan Pengeluaran/Pembelian
- * dikelompokkan per kategori barang, lalu cetak ke PDF lewat iframe terisolasi.
- */
-export function printKeuanganNotaPdf({
-  data,
-  entries,
-  periodLabel,
-  fundFilter,
-  kindFilter,
-  search,
-  categories,
-}: {
+type KeuanganPrintOptions = FinanceFilters & {
   data: FinanceOverview;
-  entries: FinanceEntry[];
-  periodLabel: string;
-  fundFilter: string;
-  kindFilter: string;
-  search: string;
   categories: StockCategory[];
-}) {
+  pimpinan: string;
+  penanggungJawab: string;
+};
+
+export function buildKeuanganNotaHtml(options: KeuanganPrintOptions) {
+  const { data, categories, fundFilter, kindFilter, search, pimpinan, penanggungJawab } = options;
+  if (!pimpinan.trim() || !penanggungJawab.trim()) {
+    throw new Error("Nama pimpinan dan penanggung jawab wajib diisi");
+  }
   const { dateFmt, docNo, printedAt } = formatNowWib();
-  const logoUrl = `${window.location.origin}/logo.png`;
+  const entries = filterFinanceEntries(data.entries, options);
+  const periodLabel = formatPeriodLabel(data);
 
   const periodName =
     data.period === "harian" ? "Harian" : data.period === "mingguan" ? "Mingguan" : "Bulanan";
@@ -354,6 +350,7 @@ export function printKeuanganNotaPdf({
   const grandTotals = computeTotals(entries);
 
   const fundBlocksHtml = fundsToShow
+    .filter((fund) => entries.some((entry) => entry.fund === fund))
     .map((fund) => {
       const fundRows = fund === "UANG_PUTIH" ? uputEntries : umerEntries;
       const totals = fund === "UANG_PUTIH" ? uputTotals : umerTotals;
@@ -367,7 +364,7 @@ export function printKeuanganNotaPdf({
       const salesGroups = groupByCategory(salesRows, "credit", categories);
       const expenseGroups = groupByCategory(expenseRows, "debit", categories);
 
-      const salesBlockHtml = showSales
+      const salesBlockHtml = showSales && salesRows.length
         ? `
           <div class="kind-block">
             <div class="kind-heading kind-sale">
@@ -378,7 +375,7 @@ export function printKeuanganNotaPdf({
           </div>`
         : "";
 
-      const expenseBlockHtml = showExpenses
+      const expenseBlockHtml = showExpenses && expenseRows.length
         ? `
           <div class="kind-block">
             <div class="kind-heading kind-exp">
@@ -405,14 +402,10 @@ export function printKeuanganNotaPdf({
             </div>
           </div>
 
-          ${
-            fundRows.length === 0
-              ? `<p class="empty-note">Tidak ada transaksi ${label.toLowerCase()} pada periode / filter ini.</p>`
-              : `${salesBlockHtml}${expenseBlockHtml}${otherBlockHtml}`
-          }
+          ${salesBlockHtml}${expenseBlockHtml}${otherBlockHtml}
 
           ${
-            fundRows.length > 0
+            otherRows.length > 0
               ? `
                 <div class="fund-recap">
                   <div><span class="recap-k">Penjualan</span><span class="recap-v ok">${esc(formatRp(totals.penjualan))}</span></div>
@@ -427,7 +420,7 @@ export function printKeuanganNotaPdf({
     })
     .join("");
 
-  const html = `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
@@ -435,7 +428,17 @@ export function printKeuanganNotaPdf({
   <style>
     @page {
       size: A4 portrait;
-      margin: 13mm 14mm 15mm 14mm;
+      margin: 15mm 14mm 17mm;
+      @top-left { content: "CENTRAL T     /     KEUANGAN"; }
+      @top-right { content: "${docNo}"; }
+      @bottom-left { content: "Dokumen internal     /     ${printedAt}"; }
+      @bottom-right { content: "Halaman " counter(page) " dari " counter(pages); }
+      font: 8pt Arial, sans-serif;
+      color: #59626b;
+    }
+    @page :first {
+      @top-left { content: none; }
+      @top-right { content: none; }
     }
 
     * {
@@ -454,99 +457,30 @@ export function printKeuanganNotaPdf({
       line-height: 1.42;
     }
 
-    .watermark {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 0;
+    header { break-inside: avoid; color: #19242e; font: 10pt/1.35 Arial, sans-serif; }
+    .masthead {
+      display: flex; align-items: center; gap: 4mm;
+      border-bottom: 2pt solid #19242e; padding-bottom: 4mm;
     }
-    .watermark img {
-      width: 320px;
-      max-width: 62%;
-      height: auto;
-      opacity: 0.08;
-      filter: blur(3px) grayscale(100%);
+    .masthead img { width: 15mm; height: 21mm; object-fit: contain; }
+    .org { color: #846123; font-size: 8pt; font-weight: bold; letter-spacing: 2pt; }
+    h1 { font: bold 23pt/1.2 Georgia, serif; letter-spacing: -.5pt; margin: 1mm 0; }
+    .meta { flex: none; margin-left: auto; text-align: right; font-size: 9pt; }
+    .meta strong { display: block; font-size: 8pt; letter-spacing: .6pt; margin-bottom: 2mm; }
+    .people {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4mm;
+      padding: 2.5mm 0; border-bottom: .8pt solid #b7bfc5;
     }
-
-    .doc {
-      position: relative;
-      z-index: 1;
-    }
-
-    .kop {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-      padding-bottom: 12px;
-      border-bottom: 2.5px solid #111113;
-      position: relative;
-    }
-    .kop::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -5px;
-      border-bottom: 1px solid #a1a1aa;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand img {
-      height: 52px;
-      width: auto;
-      object-fit: contain;
-    }
-    .brand-org {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      line-height: 1.1;
-      color: #111113;
-    }
-    .brand-title {
-      margin-top: 2px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #27272a;
-    }
-    .brand-sub {
-      margin-top: 2px;
-      font-size: 9.5px;
-      color: #71717a;
-    }
-
-    .meta-box {
-      border: 1px dashed #a1a1aa;
-      border-radius: 6px;
-      padding: 7px 10px;
-      background: rgba(250, 250, 250, 0.85);
-      min-width: 225px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 9px;
-    }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 1.5px 0;
-    }
-    .meta-k { color: #71717a; }
-    .meta-v { font-weight: 600; color: #111113; text-align: right; }
+    .people div { display: flex; gap: 3mm; align-items: baseline; }
+    .people span, .scope { font-size: 9pt; color: #52616b; flex: none; }
+    .people strong, .scope, .name, .pj-col { overflow-wrap: anywhere; }
+    .scope { margin-top: 2.5mm; }
 
     .summary {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin: 16px 0 14px 0;
+      margin: 12px 0 6px;
     }
     .sum-card {
       border: 1px solid #d4d4d8;
@@ -577,11 +511,11 @@ export function printKeuanganNotaPdf({
     }
 
     .fund-block {
-      margin-top: 14px;
+      margin-top: 10px;
     }
     .fund-block + .fund-block {
-      margin-top: 20px;
-      padding-top: 14px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 2px dashed #d4d4d8;
     }
 
@@ -633,7 +567,7 @@ export function printKeuanganNotaPdf({
     }
 
     .kind-block {
-      margin-bottom: 12px;
+      margin-bottom: 9px;
     }
     .kind-heading {
       display: flex;
@@ -666,9 +600,9 @@ export function printKeuanganNotaPdf({
 
     .sec {
       margin-bottom: 10px;
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
+    thead { display: table-header-group; break-after: avoid; }
+    th.group-title { padding: 0; border: 0; text-transform: none; }
     .sec-head {
       display: flex;
       justify-content: space-between;
@@ -783,11 +717,9 @@ export function printKeuanganNotaPdf({
       color: #52525b;
       font-size: 9.5px;
     }
-    .pj-col {
-      font-size: 9.5px;
-      color: #3f3f46;
-      white-space: nowrap;
-    }
+    .pj-col { font-size: 9.5px; color: #3f3f46; }
+    tr { break-inside: avoid; }
+    tfoot { display: table-row-group; break-before: avoid; }
     .name { font-weight: 600; color: #111113; }
     .sub-note {
       margin-top: 1px;
@@ -829,77 +761,34 @@ export function printKeuanganNotaPdf({
       background: #fef3c7;
     }
 
-    .closing {
-      margin-top: 18px;
-      padding-top: 10px;
-      border-top: 1px dashed #a1a1aa;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
     .note {
+      margin: 0;
+      color: #52616b;
       font-size: 9px;
-      color: #52525b;
-      margin: 0 0 16px 0;
-    }
-    .sigs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      text-align: center;
-      margin-top: 6px;
-    }
-    .sig-role {
-      font-size: 9.5px;
-      font-weight: 600;
-      color: #3f3f46;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .sig-space { height: 48px; }
-    .sig-line {
-      width: 175px;
-      margin: 0 auto;
-      border-bottom: 1px solid #52525b;
-    }
-    .sig-cap {
-      margin-top: 4px;
-      font-size: 9px;
-      color: #71717a;
-    }
-    .foot-bar {
-      margin-top: 14px;
-      padding-top: 6px;
-      border-top: 1px solid #e4e4e7;
-      display: flex;
-      justify-content: space-between;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 8.5px;
-      color: #71717a;
+      break-inside: avoid;
     }
   </style>
 </head>
 <body>
-  <div class="watermark" aria-hidden="true">
-    <img src="${esc(logoUrl)}" alt="" />
-  </div>
-
-  <div class="doc">
-    <header class="kop">
-      <div class="brand">
-        <img src="${esc(logoUrl)}" alt="Central T" />
-        <div>
-          <div class="brand-org">CENTRAL T</div>
-          <div class="brand-title">NOTA LAPORAN KEUANGAN PER KATEGORI BARANG</div>
-          <div class="brand-sub">Rekap Penjualan &amp; Pengeluaran/Pembelian &middot; Uang Putih &amp; Uang Merah</div>
-        </div>
+  <header>
+    <div class="masthead">
+      <img src="/logo.png" alt="Central T">
+      <div>
+        <div class="org">CENTRAL T</div>
+        <h1>Laporan Keuangan</h1>
+        <div>${esc(periodName)} &middot; ${esc(periodLabel)}</div>
       </div>
-      <div class="meta-box">
-        <div class="meta-row"><span class="meta-k">NO. NOTA</span><span class="meta-v">${esc(docNo)}</span></div>
-        <div class="meta-row"><span class="meta-k">PERIODE</span><span class="meta-v">${esc(periodName)} &middot; ${esc(periodLabel)}</span></div>
-        <div class="meta-row"><span class="meta-k">CAKUPAN</span><span class="meta-v">${esc(scopeLabel)}</span></div>
-        <div class="meta-row"><span class="meta-k">DICETAK</span><span class="meta-v">${esc(dateFmt)}</span></div>
+      <div class="meta">
+        <strong>${docNo}</strong>
+        ${esc(dateFmt)}<br>${printedAt.split(" ").slice(1).join(" ")}
       </div>
-    </header>
+    </div>
+    <div class="people">
+      <div><span>Pimpinan</span><strong>${esc(pimpinan.trim())}</strong></div>
+      <div><span>PJ</span><strong>${esc(penanggungJawab.trim())}</strong></div>
+    </div>
+    <div class="scope">${esc(scopeLabel)} &middot; ${entries.length} transaksi</div>
+  </header>
 
     <div class="summary">
       <div class="sum-card">
@@ -924,37 +813,16 @@ export function printKeuanganNotaPdf({
       </div>
     </div>
 
-    ${fundBlocksHtml}
-
-    <div class="closing">
-      <p class="note">
-        Catatan: Laporan ini mengelompokkan seluruh transaksi penjualan dan pengeluaran/pembelian
-        keuangan Central T berdasarkan kantong dana (Uang Putih &amp; Uang Merah) serta kategori barang.
-        Laba kotor = Penjualan &minus; Pengeluaran. Laba bersih = Laba kotor + Kas &minus; Hutang.
-      </p>
-      <div class="sigs">
-        <div>
-          <div class="sig-role">Penanggung Jawab Keuangan</div>
-          <div class="sig-space"></div>
-          <div class="sig-line"></div>
-          <div class="sig-cap">Nama &amp; Tanda Tangan</div>
-        </div>
-        <div>
-          <div class="sig-role">Mengetahui / Pimpinan</div>
-          <div class="sig-space"></div>
-          <div class="sig-line"></div>
-          <div class="sig-cap">Nama &amp; Tanda Tangan</div>
-        </div>
-      </div>
-      <div class="foot-bar">
-        <span>CENTRAL T &middot; DOKUMEN KEUANGAN INTERNAL</span>
-        <span>${esc(docNo)} &middot; Dicetak ${esc(printedAt)}</span>
-      </div>
-    </div>
-  </div>
+    <p class="note">
+      Laba kotor = penjualan &minus; pengeluaran. Laba bersih = laba kotor + kas &minus; hutang.
+    </p>
+    ${fundBlocksHtml || '<p class="empty-note">Tidak ada transaksi untuk periode dan filter ini.</p>'}
 </body>
 </html>`;
+}
 
+export function printKeuanganNotaPdf(options: KeuanganPrintOptions) {
+  const html = buildKeuanganNotaHtml(options);
   const prev = document.getElementById("ct-pdf-print-frame");
   if (prev) prev.remove();
 
@@ -970,35 +838,24 @@ export function printKeuanganNotaPdf({
 
   const win = iframe.contentWindow;
   const doc = iframe.contentDocument ?? win?.document;
-  if (!win || !doc) return;
+  if (!win || !doc) {
+    iframe.remove();
+    throw new Error("Dialog cetak tidak tersedia");
+  }
 
   doc.open();
   doc.write(html);
   doc.close();
+  win.addEventListener("afterprint", () => iframe.remove(), { once: true });
 
+  const logo = doc.images[0];
   const triggerPrint = () => {
+    if (logo) logo.onload = logo.onerror = null;
+    window.clearTimeout(fallback);
+    if (!iframe.isConnected) return;
     win.focus();
     win.print();
   };
-
-  const imgs = Array.from(doc.images);
-  if (imgs.length === 0 || imgs.every((img) => img.complete)) {
-    setTimeout(triggerPrint, 80);
-  } else {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      setTimeout(triggerPrint, 80);
-    };
-    let pending = imgs.filter((img) => !img.complete).length;
-    for (const img of imgs) {
-      if (img.complete) continue;
-      img.onload = img.onerror = () => {
-        pending -= 1;
-        if (pending <= 0) finish();
-      };
-    }
-    setTimeout(finish, 1500);
-  }
+  const fallback = window.setTimeout(triggerPrint, !logo || logo.complete ? 0 : 2500);
+  if (logo && !logo.complete) logo.onload = logo.onerror = triggerPrint;
 }
