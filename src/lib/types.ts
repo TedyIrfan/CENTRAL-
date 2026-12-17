@@ -534,5 +534,6 @@ export type FinanceOverview = {
   total: FundSummary;
   days: FinanceDaySummary[];
   entries: FinanceEntry[];
+  craftingCategories: string[];
   crafting: CraftingRun[];
 };

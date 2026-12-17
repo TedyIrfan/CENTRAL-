@@ -14,6 +14,15 @@ function hashPassword(password) {
 }
 
 try {
+  await prisma.craftingCategory.createMany({
+    data: [
+      { name: "Ammo", sortOrder: 1 },
+      { name: "Vest Pulau", sortOrder: 2 },
+      { name: "Perkakas", sortOrder: 3 },
+    ],
+    skipDuplicates: true,
+  });
+
   const positionCount = await prisma.position.count();
   if (positionCount === 0) {
     for (const [i, name] of POSITIONS.entries()) {

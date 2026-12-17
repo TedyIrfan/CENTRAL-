@@ -375,6 +375,15 @@ model FinanceEntry {
   @@map("finance_entries")
 }
 
+/// Katalog kategori Crafting di Keuangan, terpisah dari kategori stok.
+model CraftingCategory {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  sortOrder Int    @default(0) @map("sort_order")
+
+  @@map("crafting_categories")
+}
+
 /// Satu batch crafting: biaya bahan (HPP) dan hasil jualnya.
 model CraftingRun {
   id        Int            @id @default(autoincrement())

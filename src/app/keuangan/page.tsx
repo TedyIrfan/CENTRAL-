@@ -504,14 +504,21 @@ export default function KeuanganPage() {
                     Biaya bahan (HPP) vs hasil jual per batch pada periode ini.
                   </p>
                 </div>
-                <Button size="sm" className="print-hide" onClick={() => setCraftingModal({})}>
-                  <IconPlus /> Crafting
-                </Button>
+                <ul aria-label="Kategori crafting" className="flex flex-wrap gap-1.5">
+                  {data.craftingCategories.map((name) => (
+                    <li
+                      key={name}
+                      className="rounded-md border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink-2"
+                    >
+                      {name}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               {crafting.length === 0 ? (
                 <EmptyState title="Belum ada crafting" icon={<IconBox size={18} />}>
-                  Catat biaya bahan dan hasil jualnya supaya laba per batch kelihatan.
+                  Belum ada batch yang tercatat pada periode ini.
                 </EmptyState>
               ) : (
                 <KeuanganCraftingTable

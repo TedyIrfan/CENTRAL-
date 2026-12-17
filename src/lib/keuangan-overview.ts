@@ -145,7 +145,7 @@ export async function financeOverview(input?: string | null | FinanceOverviewQue
 
   const { period, month, date, rangeStart, rangeEnd, start, end } = await resolveRange(query);
 
-  const [entries, runs] = await Promise.all([
+  const [entries, runs, craftingCategories] = await Promise.all([
     prisma.financeEntry.findMany({
       where: { date: { gte: start, lt: end } },
       orderBy: [{ date: "desc" }, { id: "desc" }],
@@ -154,6 +154,10 @@ export async function financeOverview(input?: string | null | FinanceOverviewQue
       where: { date: { gte: start, lt: end } },
       orderBy: [{ date: "desc" }, { id: "desc" }],
       include: { costs: { orderBy: { id: "asc" } } },
+    }),
+    prisma.craftingCategory.findMany({
+      select: { name: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
   ]);
 
@@ -278,6 +282,7 @@ export async function financeOverview(input?: string | null | FinanceOverviewQue
             ? (outHrefMap.get(e.refId) ?? null)
             : null,
     })),
+    craftingCategories: craftingCategories.map((category) => category.name),
     crafting: runs.map((r) => {
       const expenseTotal = r.costs.reduce((n, c) => n + c.amount, 0);
       return {
