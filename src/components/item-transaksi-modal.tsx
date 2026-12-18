@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api-client";
 import {
   FINANCE_FUND_OPTIONS,
   OUT_KIND_OPTIONS,
+  craftingCategoryDisplayName,
+  craftingOutKindLabel,
+  type CraftingCategoryOption,
   type FinanceFund,
   type OutKind,
 } from "@/lib/types";
@@ -20,6 +23,8 @@ export type ItemTransaksiInitial = {
   unitPrice: number | null;
   fund: FinanceFund | null;
   kind?: OutKind | null;
+  craftingCategoryId?: number | null;
+  craftingTitle?: string | null;
   depositedBy?: string | null;
   party: string | null;
   pj: string | null;
@@ -27,7 +32,14 @@ export type ItemTransaksiInitial = {
   note: string | null;
 };
 
-/** Form modal untuk mencatat & mengedit barang masuk / keluar dengan format yang sama. */
+type RecentRunSuggestion = {
+  id: number;
+  categoryId: number | null;
+  title: string;
+  date: string;
+};
+
+/** Form modal untuk mencatat, menduplikat, & mengedit barang masuk / keluar dengan format yang sama. */
 export function ItemTransaksiModal({
   title,
   itemId,
@@ -35,6 +47,7 @@ export function ItemTransaksiModal({
   mode,
   stock,
   initial,
+  isDuplicate = false,
   lockQty = false,
   showDurab = false,
   onClose,
@@ -46,13 +59,14 @@ export function ItemTransaksiModal({
   mode: "masuk" | "keluar";
   stock?: number;
   initial?: ItemTransaksiInitial;
+  isDuplicate?: boolean;
   lockQty?: boolean;
   showDurab?: boolean;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }) {
   const isMasuk = mode === "masuk";
-  const isEdit = Boolean(initial);
+  const isEdit = Boolean(initial) && !isDuplicate;
   const withDurab = showDurab || (initial?.quality !== null && initial?.quality !== undefined);
 
   const [qty, setQty] = useState(initial ? String(initial.qty) : "");
@@ -70,7 +84,15 @@ export function ItemTransaksiModal({
       ? String(initial.unitPrice)
       : "",
   );
-  const [kind, setKind] = useState<OutKind>(initial?.kind ?? "DISTRIBUSI");
+  const [kindSelection, setKindSelection] = useState<string>(() => {
+    if (initial?.kind === "CRAFTING" && initial.craftingCategoryId) {
+      return `CRAFTING:${initial.craftingCategoryId}`;
+    }
+    return initial?.kind ?? "DISTRIBUSI";
+  });
+  const [craftingTitle, setCraftingTitle] = useState(initial?.craftingTitle ?? "");
+  const [craftingCats, setCraftingCats] = useState<CraftingCategoryOption[]>([]);
+  const [recentRuns, setRecentRuns] = useState<RecentRunSuggestion[]>([]);
   const [depositedBy, setDepositedBy] = useState(initial?.depositedBy ?? "");
   const [party, setParty] = useState(
     initial ? (isMasuk ? (initial.party ?? initial.pj ?? "") : (initial.party ?? "")) : "",
@@ -81,6 +103,46 @@ export function ItemTransaksiModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (isMasuk) return;
+    let cancelled = false;
+    api<{ data: { categories: CraftingCategoryOption[]; recentRuns: RecentRunSuggestion[] } }>(
+      "/api/keuangan/crafting/categories",
+    )
+      .then((res) => {
+        if (!cancelled) {
+          setCraftingCats(res.data.categories);
+          setRecentRuns(res.data.recentRuns);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isMasuk]);
+
+  const isCraftingWithCat = kindSelection.startsWith("CRAFTING:");
+  const kind: OutKind =
+    isCraftingWithCat || kindSelection === "CRAFTING"
+      ? "CRAFTING"
+      : (kindSelection as OutKind);
+  const selectedCraftingCatId = isCraftingWithCat
+    ? Number(kindSelection.slice("CRAFTING:".length))
+    : null;
+  const selectedCraftingCat = selectedCraftingCatId
+    ? craftingCats.find((c) => c.id === selectedCraftingCatId)
+    : undefined;
+
+  const matchingRunTitles = selectedCraftingCatId
+    ? Array.from(
+        new Set(
+          recentRuns
+            .filter((r) => r.categoryId === selectedCraftingCatId && r.title.trim() !== "")
+            .map((r) => r.title),
+        ),
+      )
+    : [];
+
   const partyMissing = party.trim() === "";
   const releasedByMissing = !isMasuk && releasedBy.trim() === "";
   const buyerLabel =
@@ -88,9 +150,11 @@ export function ItemTransaksiModal({
       ? "Nama pembeli"
       : kind === "WD"
         ? "Nama peminjam"
-        : kind === "HILANG" || kind === "DILOOTING"
-          ? "Terakhir dipegang"
-          : "Penerima / pemegang";
+        : kind === "CRAFTING"
+          ? "Pelaksana crafting / penerima"
+          : kind === "HILANG" || kind === "DILOOTING"
+            ? "Terakhir dipegang"
+            : "Penerima / pemegang";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -122,9 +186,21 @@ export function ItemTransaksiModal({
     setErrors({});
     setSaving(true);
     const qualityPayload = withDurab ? { quality: quality === "" ? null : Number(quality) } : {};
+    const craftingPayload =
+      kind === "CRAFTING"
+        ? {
+            craftingCategoryId: selectedCraftingCatId,
+            craftingTitle: craftingTitle.trim() || null,
+            unitValue: unitValue !== "" ? Number(unitValue) : null,
+          }
+        : {
+            craftingCategoryId: null,
+            unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
+          };
+
     try {
       if (isMasuk) {
-        if (initial) {
+        if (isEdit && initial) {
           const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>(
             `/api/stok/masuk/${initial.id}`,
             {
@@ -164,7 +240,7 @@ export function ItemTransaksiModal({
           onSaved(`Barang masuk ${qty} ${res.data.item.unit} · stok ${formatNum(res.data.stock)}`);
         }
       } else {
-        if (initial) {
+        if (isEdit && initial) {
           const res = await api<{ data: { item: { name: string; unit: string }; stock: number } }>(
             `/api/stok/keluar/${initial.id}`,
             {
@@ -173,7 +249,7 @@ export function ItemTransaksiModal({
                 ...(lockQty ? {} : { qty: Number(qty || 0) }),
                 ...qualityPayload,
                 kind,
-                unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
+                ...craftingPayload,
                 fund: kind === "JUAL" && fund !== "" ? fund : null,
                 party: party.trim(),
                 pj: releasedBy.trim(),
@@ -193,8 +269,8 @@ export function ItemTransaksiModal({
                 qty: Number(qty || 0),
                 ...qualityPayload,
                 kind,
-                unitValue: kind === "JUAL" && unitValue !== "" ? Number(unitValue) : null,
-                fund: fund === "" ? null : fund,
+                ...craftingPayload,
+                fund: kind === "JUAL" && fund !== "" ? fund : null,
                 party: party.trim(),
                 pj: releasedBy.trim(),
                 note: note.trim(),
@@ -217,10 +293,13 @@ export function ItemTransaksiModal({
   const qtyHint = lockQty
     ? "Jumlah senjata mengikuti daftar SN — kelola SN di halaman senjata"
     : !isMasuk && stock !== undefined
-      ? initial
+      ? isEdit && initial
         ? `Stok tersedia ${formatNum(stock)} (maks ${formatNum(stock + initial.qty)} untuk transaksi ini)`
         : `Stok tersedia ${formatNum(stock)}`
       : undefined;
+
+  const nonCraftingOptions = OUT_KIND_OPTIONS.filter((o) => o.value !== "CRAFTING");
+  const showLegacyCrafting = kindSelection === "CRAFTING" || (initial?.kind === "CRAFTING" && !initial?.craftingCategoryId);
 
   return (
     <Modal title={title} onClose={onClose}>
@@ -263,43 +342,99 @@ export function ItemTransaksiModal({
             </Field>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Jenis keluar" error={errors.kind}>
-              <select className={selectClass} value={kind} onChange={(e) => setKind(e.target.value as OutKind)}>
-                {OUT_KIND_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {kind === "JUAL" && (
-              <Field
-                label="Harga jual / unit (opsional)"
-                error={errors.unitValue}
-                hint="Diisi → otomatis jadi penjualan di Keuangan"
-              >
-                <NumberInput value={unitValue} onValueChange={setUnitValue} placeholder="0" />
-              </Field>
-            )}
-            {kind === "JUAL" && (
-              <Field label="Kantong keuangan" error={errors.fund} hint="Wajib bila harga jual diisi">
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Jenis keluar" error={errors.kind ?? errors.craftingCategoryId}>
                 <select
                   className={selectClass}
-                  value={fund}
-                  onChange={(e) => setFund(e.target.value as FinanceFund | "")}
+                  value={kindSelection}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setKindSelection(next);
+                    if (!next.startsWith("CRAFTING:") && next !== "JUAL") {
+                      setUnitValue("");
+                    }
+                  }}
                 >
-                  <option value="">— Pilih —</option>
-                  {FINANCE_FUND_OPTIONS.map((o) => (
+                  {nonCraftingOptions.slice(0, 3).map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                  {craftingCats.map((c) => (
+                    <option key={c.id} value={`CRAFTING:${c.id}`}>
+                      {craftingOutKindLabel(c.name)}
+                    </option>
+                  ))}
+                  {(showLegacyCrafting || craftingCats.length === 0) && (
+                    <option value="CRAFTING">Dipakai crafting (umum)</option>
+                  )}
+                  {nonCraftingOptions.slice(3).map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>
                   ))}
                 </select>
               </Field>
+              {kind === "JUAL" && (
+                <Field
+                  label="Harga jual / unit (opsional)"
+                  error={errors.unitValue}
+                  hint="Diisi → otomatis jadi penjualan di Keuangan"
+                >
+                  <NumberInput value={unitValue} onValueChange={setUnitValue} placeholder="0" />
+                </Field>
+              )}
+              {kind === "JUAL" && (
+                <Field label="Kantong keuangan" error={errors.fund} hint="Wajib bila harga jual diisi">
+                  <select
+                    className={selectClass}
+                    value={fund}
+                    onChange={(e) => setFund(e.target.value as FinanceFund | "")}
+                  >
+                    <option value="">— Pilih —</option>
+                    {FINANCE_FUND_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              {isCraftingWithCat && (
+                <Field
+                  label="HPP / unit (opsional)"
+                  error={errors.unitValue}
+                  hint="Kosongkan = otomatis dari harga modal stok (FIFO)"
+                >
+                  <NumberInput value={unitValue} onValueChange={setUnitValue} placeholder="Otomatis FIFO" />
+                </Field>
+              )}
+            </div>
+
+            {isCraftingWithCat && (
+              <Field
+                label="Nama batch crafting (opsional)"
+                error={errors.craftingTitle}
+                hint="Kosongkan untuk otomatis gabung di kategori & tanggal ini"
+              >
+                <input
+                  className={inputClass}
+                  list="crafting-run-titles"
+                  value={craftingTitle}
+                  onChange={(e) => setCraftingTitle(e.target.value)}
+                  placeholder="Contoh: 33 PERKAKAS BESAR"
+                />
+                <datalist id="crafting-run-titles">
+                  {matchingRunTitles.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
+              </Field>
             )}
           </div>
         )}
+
         {isMasuk && harga !== "" && Number(harga) > 0 && (
           <p className="-mt-1 text-[11.5px] text-ink-3">
             Harga × jumlah akan otomatis {isEdit ? "diperbarui" : "tercatat"} sebagai{" "}
@@ -310,6 +445,15 @@ export function ItemTransaksiModal({
           <p className="-mt-1 text-[11.5px] text-ink-3">
             Qty × harga jual akan otomatis {isEdit ? "diperbarui" : "tercatat"} sebagai{" "}
             <b className="font-medium text-ink-2">penjualan</b> di Keuangan.
+          </p>
+        )}
+        {!isMasuk && isCraftingWithCat && (
+          <p className="-mt-1 text-[11.5px] text-ink-3">
+            Stok berkurang dan HPP bahan otomatis {isEdit ? "diperbarui" : "tercatat"} di tabel{" "}
+            <b className="font-medium text-ink-2">
+              Crafting {selectedCraftingCat ? craftingCategoryDisplayName(selectedCraftingCat.name) : ""}
+            </b>{" "}
+            pada halaman Keuangan.
           </p>
         )}
 

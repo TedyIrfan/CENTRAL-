@@ -153,10 +153,22 @@ export async function financeOverview(input?: string | null | FinanceOverviewQue
     prisma.craftingRun.findMany({
       where: { date: { gte: start, lt: end } },
       orderBy: [{ date: "desc" }, { id: "desc" }],
-      include: { costs: { orderBy: { id: "asc" } } },
+      include: {
+        category: { select: { id: true, name: true } },
+        costs: {
+          orderBy: { id: "asc" },
+          include: {
+            stockOut: {
+              select: {
+                item: { select: { id: true, trackMode: true } },
+              },
+            },
+          },
+        },
+      },
     }),
     prisma.craftingCategory.findMany({
-      select: { name: true },
+      select: { id: true, name: true, sortOrder: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     }),
   ]);
@@ -283,11 +295,14 @@ export async function financeOverview(input?: string | null | FinanceOverviewQue
             : null,
     })),
     craftingCategories: craftingCategories.map((category) => category.name),
+    craftingCategoryList: craftingCategories,
     crafting: runs.map((r) => {
       const expenseTotal = r.costs.reduce((n, c) => n + c.amount, 0);
       return {
         id: r.id,
         fund: r.fund,
+        categoryId: r.categoryId,
+        categoryName: r.category?.name ?? null,
         title: r.title,
         date: r.date.toISOString().slice(0, 10),
         saleTotal: r.saleTotal,
@@ -296,6 +311,8 @@ export async function financeOverview(input?: string | null | FinanceOverviewQue
         note: r.note,
         costs: r.costs.map((c) => ({
           id: c.id,
+          stockOutId: c.stockOutId,
+          berangkasHref: c.stockOut?.item ? itemHref(c.stockOut.item) : null,
           itemName: c.itemName,
           qty: c.qty,
           unitPrice: c.unitPrice,

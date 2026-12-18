@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { IconButton, tableClass, tdClass, thClass, theadRowClass } from "@/components/ui";
-import { IconPencil, IconTrash } from "@/components/icons";
+import { IconDuplicate, IconPencil, IconTrash } from "@/components/icons";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
 import { formatEntryNote, fundClass, fundLabel, kindClass, kindLabel, showDateLabel } from "@/lib/keuangan-format";
 import type { FinanceEntry } from "@/lib/types";
 
-/** Tabel transaksi keuangan. Hanya baris ini yang bisa diedit/dihapus manual. */
+/** Tabel transaksi keuangan. Hanya baris manual yang bisa diedit/dihapus, semua baris bisa diduplikat. */
 export function KeuanganEntryTable({
   rows,
+  onDuplicate,
   onEdit,
   onDelete,
 }: {
   rows: FinanceEntry[];
+  onDuplicate: (entry: FinanceEntry) => void;
   onEdit: (entry: FinanceEntry) => void;
   onDelete: (entry: FinanceEntry) => void;
 }) {
@@ -88,17 +90,20 @@ export function KeuanganEntryTable({
                 {formatEntryNote(e) ?? <span className="text-ink-3">—</span>}
               </td>
               <td className={`${tdClass} text-right print-hide`}>
-                {e.source === "MANUAL" ? (
-                  <div className="flex justify-end gap-0.5">
-                    <IconButton label="Edit" onClick={() => onEdit(e)}>
-                      <IconPencil size={14} />
-                    </IconButton>
-                    <IconButton label="Hapus" tone="danger" onClick={() => onDelete(e)}>
-                      <IconTrash size={14} />
-                    </IconButton>
-                  </div>
-                ) : !e.berangkasHref ? (
-                  <div className="flex justify-end gap-0.5">
+                <div className="flex items-center justify-end gap-0.5">
+                  <IconButton label={`Duplikat ${e.itemName}`} onClick={() => onDuplicate(e)}>
+                    <IconDuplicate size={14} />
+                  </IconButton>
+                  {e.source === "MANUAL" ? (
+                    <>
+                      <IconButton label="Edit" onClick={() => onEdit(e)}>
+                        <IconPencil size={14} />
+                      </IconButton>
+                      <IconButton label="Hapus" tone="danger" onClick={() => onDelete(e)}>
+                        <IconTrash size={14} />
+                      </IconButton>
+                    </>
+                  ) : !e.berangkasHref ? (
                     <IconButton
                       label="Hapus transaksi yatim (data Berangkas sudah tidak ada)"
                       tone="danger"
@@ -106,15 +111,15 @@ export function KeuanganEntryTable({
                     >
                       <IconTrash size={14} />
                     </IconButton>
-                  </div>
-                ) : (
-                  <span
-                    className="text-[10.5px] text-ink-3"
-                    title="Dibuat otomatis dari Berangkas — ubah di halaman Berangkas"
-                  >
-                    otomatis
-                  </span>
-                )}
+                  ) : (
+                    <span
+                      className="ml-1 text-[10.5px] text-ink-3"
+                      title="Dibuat otomatis dari Berangkas — ubah di halaman Berangkas"
+                    >
+                      otomatis
+                    </span>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

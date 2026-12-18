@@ -21,7 +21,7 @@ import {
   thClass,
   theadRowClass,
 } from "@/components/ui";
-import { IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
+import { IconDuplicate, IconMinus, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { formatRp, formatTanggal } from "@/lib/format";
 import { fundLabel, tone } from "@/lib/keuangan-format";
 import { KeuanganKasModal } from "@/components/keuangan-kas-modal";
@@ -39,7 +39,7 @@ export default function KasPage() {
   const [error, setError] = useState<string | null>(null);
   const [fundFilter, setFundFilter] = useState("");
   const [search, setSearch] = useState("");
-  const [modal, setModal] = useState<{ mode?: "masuk" | "keluar"; entry?: FinanceEntry } | null>(null);
+  const [modal, setModal] = useState<{ mode?: "masuk" | "keluar"; entry?: FinanceEntry; duplicate?: boolean } | null>(null);
   const [deleting, setDeleting] = useState<FinanceEntry | null>(null);
 
   const load = useCallback(async () => {
@@ -212,6 +212,12 @@ export default function KasPage() {
                           <td className={`${tdClass} text-ink-2`}>{row.pj ?? "—"}</td>
                           <td className={`${tdClass} text-ink-2`}>{row.note ?? "—"}</td>
                           <td className={`${tdClass} whitespace-nowrap text-right`}>
+                            <IconButton
+                              label={`Duplikat ${row.itemName}`}
+                              onClick={() => setModal({ entry: row, duplicate: true })}
+                            >
+                              <IconDuplicate size={14} />
+                            </IconButton>
                             <IconButton label={`Edit ${row.itemName}`} onClick={() => setModal({ entry: row })}>
                               <IconPencil size={14} />
                             </IconButton>
@@ -238,6 +244,7 @@ export default function KasPage() {
         <KeuanganKasModal
           mode={modal.mode}
           entry={modal.entry}
+          isDuplicate={modal.duplicate}
           onClose={() => setModal(null)}
           onSaved={async (msg) => {
             setModal(null);

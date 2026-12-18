@@ -17,6 +17,7 @@ import { hariIni } from "@/lib/format";
 
 type Props = {
   item?: VaultItem;
+  isDuplicate?: boolean;
   suggestions: string[];
   defaultName?: string;
   onClose: () => void;
@@ -33,11 +34,12 @@ function holderLabelFor(status: VaultStatus) {
   return "Terakhir dipegang";
 }
 
-export function VaultFormModal({ item, suggestions, defaultName, onClose, onSaved }: Props) {
+export function VaultFormModal({ item, isDuplicate = false, suggestions, defaultName, onClose, onSaved }: Props) {
+  const isEdit = Boolean(item) && !isDuplicate;
   const toast = useToast();
   const [name, setName] = useState(item?.name ?? defaultName ?? "");
   const [isWeapon, setIsWeapon] = useState(item?.isWeapon ?? true);
-  const [serialNumber, setSerialNumber] = useState(item?.serialNumber ?? "");
+  const [serialNumber, setSerialNumber] = useState(isDuplicate ? "" : (item?.serialNumber ?? ""));
   const [durability, setDurability] = useState(
     item?.durability !== null && item?.durability !== undefined ? String(item.durability) : "",
   );
@@ -72,8 +74,8 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
 
     const nextUnitCost = unitCost === "" ? null : Number(unitCost);
     const nextSalePrice = salePrice === "" ? null : Number(salePrice);
-    const fundChanged = !item || fund !== (item.fund ?? "");
-    const saleFundChanged = !item || saleFund !== (item.saleFund ?? "");
+    const fundChanged = !isEdit || fund !== (item?.fund ?? "");
+    const saleFundChanged = !isEdit || saleFund !== (item?.saleFund ?? "");
 
     const body: Record<string, unknown> = {
       name,
@@ -95,7 +97,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
     if (saleFundChanged) body.saleFund = saleFund === "" ? null : saleFund;
 
     try {
-      if (item) {
+      if (isEdit && item) {
         await api(`/api/berangkas/${item.id}`, { method: "PATCH", body });
         toast(`${item.serialNumber ?? item.name} diperbarui`);
       } else {
@@ -113,7 +115,13 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
 
   return (
     <Modal
-      title={item ? `Edit ${item.serialNumber ? `${item.name} · ${item.serialNumber}` : item.name}` : "Tambah barang ke Berangkas"}
+      title={
+        isEdit && item
+          ? `Edit ${item.serialNumber ? `${item.name} · ${item.serialNumber}` : item.name}`
+          : isDuplicate && item
+            ? `Duplikat unit — ${item.name}`
+            : "Tambah barang ke Berangkas"
+      }
       onClose={onClose}
       size="lg"
     >
@@ -126,7 +134,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: DA, Pistol"
-              autoFocus
+              autoFocus={!isDuplicate}
             />
             <datalist id="vault-name-suggestions">
               {suggestions.map((s) => (
@@ -141,6 +149,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
               onChange={(e) => setSerialNumber(e.target.value)}
               placeholder={isWeapon ? "Serial number" : "Tidak perlu untuk barang ini"}
               disabled={!isWeapon}
+              autoFocus={isDuplicate && isWeapon}
             />
           </Field>
         </div>
@@ -310,7 +319,7 @@ export function VaultFormModal({ item, suggestions, defaultName, onClose, onSave
             Batal
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? "Menyimpan…" : item ? "Simpan perubahan" : "Tambah"}
+            {saving ? "Menyimpan…" : isEdit ? "Simpan perubahan" : "Tambah"}
           </Button>
         </div>
       </form>

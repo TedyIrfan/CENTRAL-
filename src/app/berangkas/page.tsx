@@ -27,7 +27,7 @@ import {
   thClass,
   theadRowClass,
 } from "@/components/ui";
-import { IconBox, IconCopy, IconPencil, IconPlus, IconTrash } from "@/components/icons";
+import { IconBox, IconCopy, IconDuplicate, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { ItemFormModal, type EditableItem } from "@/components/item-form";
 import { ItemDeleteModal } from "@/components/item-delete-modal";
 import { SnUnitTable } from "@/components/sn-unit-table";
@@ -58,7 +58,7 @@ export default function StokPage() {
   const [printOpen, setPrintOpen] = useState(false);
   const [loadedFilter, setLoadedFilter] = useState({ search: "", category: "" });
   const requestId = useRef(0);
-  const [formModal, setFormModal] = useState<{ item?: EditableItem } | null>(null);
+  const [formModal, setFormModal] = useState<{ item?: EditableItem; duplicate?: boolean } | null>(null);
   const [deletingItem, setDeletingItem] = useState<StockRow | null>(null);
 
   // Pencarian unit SN lintas semua senjata saat mengetik di kotak cari
@@ -66,7 +66,7 @@ export default function StokPage() {
   const [matchedUnitsTotal, setMatchedUnitsTotal] = useState(0);
   const [unitStatusFilter, setUnitStatusFilter] = useState("");
   const [selectedUnitIds, setSelectedUnitIds] = useState<Set<number>>(new Set());
-  const [editingUnit, setEditingUnit] = useState<VaultItem | null>(null);
+  const [unitFormModal, setUnitFormModal] = useState<{ item: VaultItem; duplicate?: boolean } | null>(null);
   const [deletingUnit, setDeletingUnit] = useState<VaultItem | null>(null);
   const [bulkStatusOpen, setBulkStatusOpen] = useState(false);
 
@@ -383,7 +383,8 @@ export default function StokPage() {
               onToggle={toggleUnit}
               onToggleAll={toggleAllUnits}
               onCopy={(unit) => handleCopyUnits([unit], false)}
-              onEdit={(unit) => setEditingUnit(unit)}
+              onDuplicate={(unit) => setUnitFormModal({ item: unit, duplicate: true })}
+              onEdit={(unit) => setUnitFormModal({ item: unit })}
               onDelete={(unit) => setDeletingUnit(unit)}
             />
           )}
@@ -548,6 +549,12 @@ export default function StokPage() {
                               >
                                 <IconCopy size={14} />
                               </IconButton>
+                              <IconButton
+                                label={`Duplikat ${w.name}`}
+                                onClick={() => setFormModal({ item: w, duplicate: true })}
+                              >
+                                <IconDuplicate size={14} />
+                              </IconButton>
                               <IconButton label={`Edit ${w.name}`} onClick={() => setFormModal({ item: w })}>
                                 <IconPencil size={14} />
                               </IconButton>
@@ -604,6 +611,7 @@ export default function StokPage() {
                         selectedIds={selectedRowIds}
                         onToggle={toggleRow}
                         onCopy={(row) => handleCopyStockRows([row])}
+                        onDuplicate={(row) => setFormModal({ item: row, duplicate: true })}
                         onEdit={(row) => setFormModal({ item: row })}
                         onDelete={(row) => setDeletingItem(row)}
                       />
@@ -638,6 +646,7 @@ export default function StokPage() {
       {formModal && (
         <ItemFormModal
           item={formModal.item}
+          isDuplicate={formModal.duplicate}
           categories={categories}
           onClose={() => setFormModal(null)}
           onSaved={() => {
@@ -658,14 +667,15 @@ export default function StokPage() {
         />
       )}
 
-      {editingUnit && (
+      {unitFormModal && (
         <VaultFormModal
-          item={editingUnit}
+          item={unitFormModal.item}
+          isDuplicate={unitFormModal.duplicate}
           suggestions={[]}
-          defaultName={editingUnit.name}
-          onClose={() => setEditingUnit(null)}
+          defaultName={unitFormModal.item.name}
+          onClose={() => setUnitFormModal(null)}
           onSaved={() => {
-            setEditingUnit(null);
+            setUnitFormModal(null);
             load();
           }}
         />
@@ -709,6 +719,7 @@ function CategoryRows({
   selectedIds,
   onToggle,
   onCopy,
+  onDuplicate,
   onEdit,
   onDelete,
 }: {
@@ -718,6 +729,7 @@ function CategoryRows({
   selectedIds: Set<number>;
   onToggle: (id: number) => void;
   onCopy: (row: StockRow) => void;
+  onDuplicate: (row: StockRow) => void;
   onEdit: (row: StockRow) => void;
   onDelete: (row: StockRow) => void;
 }) {
@@ -779,6 +791,9 @@ function CategoryRows({
               <div className="flex justify-end gap-0.5">
                 <IconButton label={`Salin ${r.name}`} onClick={() => onCopy(r)}>
                   <IconCopy size={14} />
+                </IconButton>
+                <IconButton label={`Duplikat ${r.name}`} onClick={() => onDuplicate(r)}>
+                  <IconDuplicate size={14} />
                 </IconButton>
                 <IconButton label={`Edit ${r.name}`} onClick={() => onEdit(r)}>
                   <IconPencil size={14} />

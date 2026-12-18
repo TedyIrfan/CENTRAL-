@@ -58,7 +58,7 @@ function ItemDetailPage() {
   const [modal, setModal] = useState<"masuk" | "keluar" | null>(null);
   const [editing, setEditing] = useState(false);
   const [deletingItem, setDeletingItem] = useState(false);
-  const [editingTx, setEditingTx] = useState<ItemTxRow | null>(null);
+  const [editingTx, setEditingTx] = useState<{ row: ItemTxRow; duplicate?: boolean } | null>(null);
   const [deletingTx, setDeletingTx] = useState<ItemTxRow | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [txSearch, setTxSearch] = useState("");
@@ -253,7 +253,8 @@ function ItemDetailPage() {
             onToggle={toggleTx}
             onToggleAll={toggleAllTx}
             onCopy={(row) => handleCopyTx([row])}
-            onEdit={(row) => setEditingTx(row)}
+            onDuplicate={(row) => setEditingTx({ row, duplicate: true })}
+            onEdit={(row) => setEditingTx({ row })}
             onDelete={(row) => setDeletingTx(row)}
           />
         </>
@@ -294,37 +295,40 @@ function ItemDetailPage() {
 
       {editingTx && detail && (
         <ItemTransaksiModal
-          title={`Edit barang ${editingTx.mode} — ${detail.item.name}`}
+          title={`${editingTx.duplicate ? "Duplikat" : "Edit"} barang ${editingTx.row.mode} — ${detail.item.name}`}
           itemId={detail.item.id}
           unit={detail.item.unit}
-          mode={editingTx.mode}
+          mode={editingTx.row.mode}
+          isDuplicate={editingTx.duplicate}
           stock={detail.stock}
           showDurab={hasDurab}
           initial={
-            editingTx.mode === "masuk"
+            editingTx.row.mode === "masuk"
               ? {
-                  id: editingTx.batch.id,
-                  qty: editingTx.batch.qtyIn,
-                  quality: editingTx.batch.quality,
-                  unitPrice: editingTx.batch.unitCost,
-                  fund: editingTx.batch.fund,
-                  depositedBy: editingTx.batch.depositedBy,
-                  party: editingTx.batch.party,
-                  pj: editingTx.batch.pj,
-                  date: editingTx.batch.receivedAt,
-                  note: editingTx.batch.note,
+                  id: editingTx.row.batch.id,
+                  qty: editingTx.row.batch.qtyIn,
+                  quality: editingTx.row.batch.quality,
+                  unitPrice: editingTx.row.batch.unitCost,
+                  fund: editingTx.row.batch.fund,
+                  depositedBy: editingTx.row.batch.depositedBy,
+                  party: editingTx.row.batch.party,
+                  pj: editingTx.row.batch.pj,
+                  date: editingTx.row.batch.receivedAt,
+                  note: editingTx.row.batch.note,
                 }
               : {
-                  id: editingTx.out.id,
-                  qty: editingTx.out.qty,
-                  quality: editingTx.out.quality,
-                  unitPrice: editingTx.out.unitValue,
-                  fund: editingTx.out.fund,
-                  kind: editingTx.out.kind,
-                  party: editingTx.out.party,
-                  pj: editingTx.out.pj,
-                  date: editingTx.out.occurredAt,
-                  note: editingTx.out.note,
+                  id: editingTx.row.out.id,
+                  qty: editingTx.row.out.qty,
+                  quality: editingTx.row.out.quality,
+                  unitPrice: editingTx.row.out.unitValue,
+                  fund: editingTx.row.out.fund,
+                  kind: editingTx.row.out.kind,
+                  craftingCategoryId: editingTx.row.out.craftingCategoryId,
+                  craftingTitle: editingTx.row.out.craftingRunTitle,
+                  party: editingTx.row.out.party,
+                  pj: editingTx.row.out.pj,
+                  date: editingTx.row.out.occurredAt,
+                  note: editingTx.row.out.note,
                 }
           }
           onClose={() => setEditingTx(null)}

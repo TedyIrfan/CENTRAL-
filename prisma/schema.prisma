@@ -272,21 +272,25 @@ model StockBatch {
 
 /// Barang keluar: jual, distribusi, WD, dipakai crafting, hilang, rusak.
 model StockOut {
-  id         Int       @id @default(autoincrement())
-  itemId     Int       @map("item_id")
-  item       Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
-  kind       OutKind   @default(DISTRIBUSI)
-  qty        Int
-  unitValue  Int?      @map("unit_value")
-  quality    Int?
-  party      String?
-  pj         String?
-  occurredAt DateTime  @map("occurred_at")
-  note       String?
-  units      VaultItem[]
-  createdAt  DateTime  @default(now()) @map("created_at")
+  id                 Int               @id @default(autoincrement())
+  itemId             Int               @map("item_id")
+  item               Item              @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  kind               OutKind           @default(DISTRIBUSI)
+  craftingCategoryId Int?              @map("crafting_category_id")
+  craftingCategory   CraftingCategory? @relation(fields: [craftingCategoryId], references: [id], onDelete: SetNull)
+  qty                Int
+  unitValue          Int?              @map("unit_value")
+  quality            Int?
+  party              String?
+  pj                 String?
+  occurredAt         DateTime          @map("occurred_at")
+  note               String?
+  units              VaultItem[]
+  craftingCosts      CraftingCost[]
+  createdAt          DateTime          @default(now()) @map("created_at")
 
   @@index([itemId, occurredAt])
+  @@index([craftingCategoryId])
   @@map("stock_outs")
 }
 
@@ -377,39 +381,47 @@ model FinanceEntry {
 
 /// Katalog kategori Crafting di Keuangan, terpisah dari kategori stok.
 model CraftingCategory {
-  id        Int    @id @default(autoincrement())
-  name      String @unique
-  sortOrder Int    @default(0) @map("sort_order")
+  id        Int           @id @default(autoincrement())
+  name      String        @unique
+  sortOrder Int           @default(0) @map("sort_order")
+  runs      CraftingRun[]
+  stockOuts StockOut[]
 
   @@map("crafting_categories")
 }
 
 /// Satu batch crafting: biaya bahan (HPP) dan hasil jualnya.
 model CraftingRun {
-  id        Int            @id @default(autoincrement())
-  fund      FinanceFund    @default(UANG_PUTIH)
-  title     String
-  date      DateTime
-  saleTotal Int            @default(0) @map("sale_total")
-  note      String?
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @updatedAt @map("updated_at")
-  costs     CraftingCost[]
+  id         Int               @id @default(autoincrement())
+  fund       FinanceFund       @default(UANG_PUTIH)
+  categoryId Int?              @map("category_id")
+  category   CraftingCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title      String
+  date       DateTime
+  saleTotal  Int               @default(0) @map("sale_total")
+  note       String?
+  createdAt  DateTime          @default(now()) @map("created_at")
+  updatedAt  DateTime          @updatedAt @map("updated_at")
+  costs      CraftingCost[]
 
   @@index([date])
+  @@index([categoryId, date])
   @@map("crafting_runs")
 }
 
 model CraftingCost {
-  id        Int         @id @default(autoincrement())
-  runId     Int         @map("run_id")
-  run       CraftingRun @relation(fields: [runId], references: [id], onDelete: Cascade)
-  itemName  String      @map("item_name")
-  qty       Int
-  unitPrice Int         @map("unit_price")
-  amount    Int
+  id         Int         @id @default(autoincrement())
+  runId      Int         @map("run_id")
+  run        CraftingRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  stockOutId Int?        @map("stock_out_id")
+  stockOut   StockOut?   @relation(fields: [stockOutId], references: [id], onDelete: Cascade)
+  itemName   String      @map("item_name")
+  qty        Int
+  unitPrice  Int         @map("unit_price")
+  amount     Int
 
   @@index([runId])
+  @@index([stockOutId])
   @@map("crafting_costs")
 }
 

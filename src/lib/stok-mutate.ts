@@ -9,6 +9,11 @@ import {
   syncStockSale,
 } from "@/lib/keuangan-stock";
 import {
+  cleanupEmptyCraftingRuns,
+  resyncItemCraftingCosts,
+  syncStockOutToCrafting,
+} from "@/lib/keuangan-crafting-sync";
+import {
   FUNDING_OPTIONS,
   ORIGIN_OPTIONS,
   OUT_KIND_OPTIONS,
@@ -118,6 +123,8 @@ export async function createBatch(input: Record<string, unknown>) {
       });
     }
 
+    await resyncItemCraftingCosts(tx, item!.id);
+
     return batch;
   });
 
@@ -143,6 +150,14 @@ export async function createOut(input: Record<string, unknown>) {
     optional: true,
   });
   const kind = parseEnum(input.kind, OUT_KINDS as OutKind[], errors, "kind", "Jenis keluar") ?? "DISTRIBUSI";
+  const craftingCategoryId = parseIntField(
+    input.craftingCategoryId,
+    errors,
+    "craftingCategoryId",
+    "Kategori crafting",
+    { min: 1, max: 2_147_483_647, optional: true },
+  );
+  const craftingTitle = parseText(input.craftingTitle, errors, "craftingTitle", "Judul batch crafting", 120) ?? null;
   const party = parseText(input.party, errors, "party", "Untuk / pihak", 100) ?? null;
   const pj = parseText(input.pj, errors, "pj", "PJ", 100) ?? null;
   const note = parseText(input.note, errors, "note", "Catatan", 300) ?? null;
@@ -158,6 +173,14 @@ export async function createOut(input: Record<string, unknown>) {
 
   const item = await requireItem(itemId ?? null, errors);
 
+  if (kind === "CRAFTING" && craftingCategoryId !== null && craftingCategoryId !== undefined) {
+    const exists = await prisma.craftingCategory.findUnique({
+      where: { id: craftingCategoryId },
+      select: { id: true },
+    });
+    if (!exists) errors.craftingCategoryId = "Kategori crafting tidak ditemukan";
+  }
+
   const willCreateSale = kind === "JUAL" && unitValue !== null && unitValue !== undefined && unitValue > 0;
   if (willCreateSale && !fund) {
     errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
@@ -167,6 +190,8 @@ export async function createOut(input: Record<string, unknown>) {
 
   const now = new Date();
   const when = occurredAt ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const finalCraftingCategoryId = kind === "CRAFTING" ? (craftingCategoryId ?? null) : null;
+  const storedUnitValue = kind === "JUAL" || kind === "CRAFTING" ? (unitValue ?? null) : null;
 
   const result = await prisma.$transaction(async (tx) => {
     const batches = await tx.stockBatch.findMany({
@@ -196,8 +221,9 @@ export async function createOut(input: Record<string, unknown>) {
       data: {
         itemId: item!.id,
         kind,
+        craftingCategoryId: finalCraftingCategoryId,
         qty: qty!,
-        unitValue: unitValue ?? null,
+        unitValue: storedUnitValue,
         quality: quality ?? null,
         party,
         pj,
@@ -221,6 +247,18 @@ export async function createOut(input: Record<string, unknown>) {
         refId: created.id,
       });
     }
+
+    await syncStockOutToCrafting(tx, {
+      stockOutId: created.id,
+      itemId: item!.id,
+      itemName: item!.name,
+      kind,
+      qty: qty!,
+      date: when,
+      craftingCategoryId: finalCraftingCategoryId,
+      craftingTitle,
+      overrideUnitPrice: kind === "CRAFTING" ? storedUnitValue : null,
+    });
 
     return created;
   });
@@ -382,6 +420,7 @@ export async function updateBatch(id: number, input: Record<string, unknown>) {
     });
 
     await recalculateItemFifo(tx, current.itemId, current.item.unit, "qty");
+    await resyncItemCraftingCosts(tx, current.itemId);
 
     const isAggregatedFinance =
       existingFinance !== null &&
@@ -461,6 +500,7 @@ export async function deleteBatch(id: number) {
   await prisma.$transaction(async (tx) => {
     await tx.stockBatch.delete({ where: { id } });
     await recalculateItemFifo(tx, current.itemId, current.item.unit);
+    await resyncItemCraftingCosts(tx, current.itemId);
     await removeStockFinanceQty(tx, {
       source: "BERANGKAS_MASUK",
       refId: id,
@@ -501,6 +541,19 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
     "kind" in input
       ? (parseEnum(input.kind, OUT_KINDS as OutKind[], errors, "kind", "Jenis keluar") ?? current.kind)
       : current.kind;
+  const parsedCraftingCatId =
+    "craftingCategoryId" in input
+      ? parseIntField(input.craftingCategoryId, errors, "craftingCategoryId", "Kategori crafting", {
+          min: 1,
+          max: 2_147_483_647,
+          optional: true,
+        })
+      : current.craftingCategoryId;
+  const nextCraftingCategoryId = nextKind === "CRAFTING" ? (parsedCraftingCatId ?? null) : null;
+  const craftingTitle =
+    "craftingTitle" in input
+      ? (parseText(input.craftingTitle, errors, "craftingTitle", "Judul batch crafting", 120) ?? null)
+      : undefined;
   const rawUnitValue =
     "unitValue" in input
       ? (parseIntField(input.unitValue, errors, "unitValue", "Nilai satuan", {
@@ -509,7 +562,7 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
           optional: true,
         }) ?? null)
       : current.unitValue;
-  const nextUnitValue = nextKind === "JUAL" ? rawUnitValue : null;
+  const nextUnitValue = nextKind === "JUAL" || nextKind === "CRAFTING" ? rawUnitValue : null;
   const nextQuality =
     "quality" in input
       ? (parseIntField(input.quality, errors, "quality", "Durab", {
@@ -532,6 +585,14 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
     errors.qty = "Jumlah senjata mengikuti daftar SN — ubah di halaman detail senjata";
   }
 
+  if (nextKind === "CRAFTING" && nextCraftingCategoryId !== null) {
+    const exists = await prisma.craftingCategory.findUnique({
+      where: { id: nextCraftingCategoryId },
+      select: { id: true },
+    });
+    if (!exists) errors.craftingCategoryId = "Kategori crafting tidak ditemukan";
+  }
+
   const willHaveSale = nextKind === "JUAL" && nextUnitValue !== null && nextUnitValue > 0;
   if (willHaveSale && !nextFund) {
     errors.fund = "Pilih kantong keuangan (Uang Putih / Uang Merah)";
@@ -545,6 +606,7 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
       data: {
         qty: nextQty,
         kind: nextKind,
+        craftingCategoryId: nextCraftingCategoryId,
         unitValue: nextUnitValue,
         quality: nextQuality,
         party: nextParty,
@@ -568,6 +630,19 @@ export async function updateOut(id: number, input: Record<string, unknown>) {
       note: nextNote,
       refId: id,
     });
+
+    await syncStockOutToCrafting(tx, {
+      stockOutId: id,
+      itemId: current.itemId,
+      itemName: current.item.name,
+      kind: nextKind,
+      qty: nextQty,
+      date: nextDate,
+      craftingCategoryId: nextCraftingCategoryId,
+      craftingTitle,
+      overrideUnitPrice: nextKind === "CRAFTING" ? nextUnitValue : null,
+    });
+    await resyncItemCraftingCosts(tx, current.itemId);
 
     if (current.item.trackMode === "SERIAL") {
       await tx.vaultItem.updateMany({
@@ -603,6 +678,10 @@ export async function deleteOut(id: number) {
   }
 
   await prisma.$transaction(async (tx) => {
+    const prevCosts = await tx.craftingCost.findMany({
+      where: { stockOutId: id },
+      select: { runId: true },
+    });
     await tx.stockOut.delete({ where: { id } });
     await recalculateItemFifo(tx, current.itemId, current.item.unit);
     await removeStockFinanceQty(tx, {
@@ -615,6 +694,11 @@ export async function deleteOut(id: number) {
       recordDeleted: true,
       oldRecordQty: current.qty,
     });
+    await cleanupEmptyCraftingRuns(
+      tx,
+      prevCosts.map((c) => c.runId),
+    );
+    await resyncItemCraftingCosts(tx, current.itemId);
   }, TX_OPTS);
 
   return {

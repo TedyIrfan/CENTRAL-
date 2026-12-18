@@ -389,6 +389,9 @@ export type HistoryRow = {
   value: number | null;
   fund?: FinanceFund | null;
   kind?: OutKind | null;
+  craftingCategoryId?: number | null;
+  craftingCategoryName?: string | null;
+  craftingRunTitle?: string | null;
   label: string;
   depositedBy?: string | null;
   party: string | null;
@@ -494,8 +497,33 @@ export type FundSummary = {
   labaBersih: number;
 };
 
+export type CraftingCategoryOption = {
+  id: number;
+  name: string;
+  sortOrder: number;
+};
+
+/** Nama tampilan kategori crafting (misal "Perkakas" -> "Perkakas Besar & Kecil"). */
+export function craftingCategoryDisplayName(name: string): string {
+  const lower = name.trim().toLowerCase();
+  if (lower === "perkakas") return "Perkakas Besar & Kecil";
+  return name.trim();
+}
+
+/** Label jenis barang keluar di Berangkas untuk kategori crafting terkait. */
+export function craftingOutKindLabel(name: string): string {
+  return `Dipakai crafting ${craftingCategoryDisplayName(name).toLowerCase()}`;
+}
+
+/** Judul header tabel crafting di Keuangan (sesuai format Excel). */
+export function craftingTableHeading(name: string): string {
+  return `TOTAL PENGELUARAN CRAFTING ${craftingCategoryDisplayName(name).toUpperCase()}`;
+}
+
 export type CraftingCost = {
   id: number;
+  stockOutId?: number | null;
+  berangkasHref?: string | null;
   itemName: string;
   qty: number;
   unitPrice: number;
@@ -505,6 +533,8 @@ export type CraftingCost = {
 export type CraftingRun = {
   id: number;
   fund: FinanceFund;
+  categoryId: number | null;
+  categoryName: string | null;
   title: string;
   date: string;
   saleTotal: number;
@@ -535,5 +565,6 @@ export type FinanceOverview = {
   days: FinanceDaySummary[];
   entries: FinanceEntry[];
   craftingCategories: string[];
+  craftingCategoryList: CraftingCategoryOption[];
   crafting: CraftingRun[];
 };

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { VAULT_STATUS_OPTIONS, type VaultItem } from "@/lib/types";
 import { IconButton, Panel, tableClass, tdClass, thClass, theadRowClass } from "@/components/ui";
-import { IconCopy, IconPencil, IconTrash } from "@/components/icons";
+import { IconCopy, IconDuplicate, IconPencil, IconTrash } from "@/components/icons";
 import { formatRp, formatTanggal } from "@/lib/format";
 
 /** Tabel unit senjata per nomor seri (satu SN = satu unit) dengan ceklis & aksi cepat salin. */
@@ -14,6 +14,7 @@ export function SnUnitTable({
   onToggle,
   onToggleAll,
   onCopy,
+  onDuplicate,
   onEdit,
   onDelete,
 }: {
@@ -24,6 +25,7 @@ export function SnUnitTable({
   onToggle?: (id: number) => void;
   onToggleAll?: () => void;
   onCopy?: (item: VaultItem) => void;
+  onDuplicate?: (item: VaultItem) => void;
   onEdit: (item: VaultItem) => void;
   onDelete: (item: VaultItem) => void;
 }) {
@@ -165,6 +167,11 @@ export function SnUnitTable({
                       {onCopy && (
                         <IconButton label={`Salin ${it.serialNumber ?? it.name}`} onClick={() => onCopy(it)}>
                           <IconCopy size={14} />
+                        </IconButton>
+                      )}
+                      {onDuplicate && (
+                        <IconButton label={`Duplikat ${it.serialNumber ?? it.name}`} onClick={() => onDuplicate(it)}>
+                          <IconDuplicate size={14} />
                         </IconButton>
                       )}
                       <IconButton label="Edit" onClick={() => onEdit(it)}>

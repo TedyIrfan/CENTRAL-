@@ -14,16 +14,19 @@ import { Button, Field, inputClass, selectClass } from "@/components/ui";
 import { hariIni } from "@/lib/format";
 import { NumberInput } from "@/components/number-input";
 
-/** Form tambah/edit transaksi keuangan manual. */
+/** Form tambah, duplikat, & edit transaksi keuangan manual. */
 export function KeuanganEntryModal({
   entry,
+  isDuplicate = false,
   onClose,
   onSaved,
 }: {
   entry?: FinanceEntry;
+  isDuplicate?: boolean;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }) {
+  const isEdit = Boolean(entry) && !isDuplicate;
   const [fund, setFund] = useState<FinanceFund>(entry?.fund ?? "UANG_PUTIH");
   const [kind, setKind] = useState<FinanceKind>(entry?.kind ?? "PENGELUARAN");
   const [date, setDate] = useState(entry?.date ?? hariIni());
@@ -82,12 +85,12 @@ export function KeuanganEntryModal({
         pj: pj.trim() || null,
         note: note.trim() || null,
       };
-      if (entry) {
+      if (isEdit && entry) {
         await api(`/api/keuangan/entries/${entry.id}`, { method: "PATCH", body });
         onSaved("Transaksi diperbarui");
       } else {
         await api("/api/keuangan/entries", { method: "POST", body });
-        onSaved("Transaksi dicatat");
+        onSaved(isDuplicate ? "Transaksi diduplikat" : "Transaksi dicatat");
       }
     } catch (err) {
       const fields = (err as { fields?: Record<string, string> }).fields;
@@ -98,7 +101,11 @@ export function KeuanganEntryModal({
   }
 
   return (
-    <Modal title={entry ? "Edit transaksi" : "Catat transaksi"} onClose={onClose} size="lg">
+    <Modal
+      title={isEdit ? "Edit transaksi" : isDuplicate ? "Duplikat transaksi" : "Catat transaksi"}
+      onClose={onClose}
+      size="lg"
+    >
       <form onSubmit={submit} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Kantong" error={errors.fund}>
@@ -195,7 +202,7 @@ export function KeuanganEntryModal({
             Batal
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? "Menyimpan…" : entry ? "Simpan" : "Catat"}
+            {saving ? "Menyimpan…" : isEdit ? "Simpan" : "Catat"}
           </Button>
         </div>
       </form>

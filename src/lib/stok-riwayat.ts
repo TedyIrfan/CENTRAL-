@@ -1,4 +1,10 @@
-import { ORIGIN_OPTIONS, OUT_KIND_OPTIONS, type FinanceFund, type OutKind } from "@/lib/types";
+import {
+  ORIGIN_OPTIONS,
+  OUT_KIND_OPTIONS,
+  craftingOutKindLabel,
+  type FinanceFund,
+  type OutKind,
+} from "@/lib/types";
 
 // Tipe ini mencerminkan respons GET /api/stok/item/[id] dan aman dipakai di client.
 
@@ -21,6 +27,9 @@ export type Batch = {
 export type Out = {
   id: number;
   kind: OutKind;
+  craftingCategoryId?: number | null;
+  craftingCategoryName?: string | null;
+  craftingRunTitle?: string | null;
   qty: number;
   unitValue: number | null;
   quality: number | null;
@@ -110,7 +119,10 @@ export function buildRiwayat(batches: Batch[], outs: Out[]): ItemTxRow[] {
       unitPrice: o.unitValue,
       totalValue: o.unitValue === null ? null : o.unitValue * o.qty,
       fund: o.fund,
-      label: outKindLabel(o.kind),
+      label:
+        o.kind === "CRAFTING" && o.craftingCategoryName
+          ? craftingOutKindLabel(o.craftingCategoryName)
+          : outKindLabel(o.kind),
       depositedBy: null,
       pj: o.pj ?? o.party,
       buyer: o.party,

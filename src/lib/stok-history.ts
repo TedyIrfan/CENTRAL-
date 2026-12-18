@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { HistoryRow } from "@/lib/types";
+import { craftingOutKindLabel, type HistoryRow } from "@/lib/types";
 import { kindLabel, originLabel, parseDay } from "@/lib/stok-parse";
 
 /* ------------------------------------------------------------------ */
@@ -61,6 +61,12 @@ export async function listHistory(p: HistoryParams) {
       ? prisma.stockOut.findMany({
           where: range ? { occurredAt: range } : {},
           include: {
+            craftingCategory: { select: { id: true, name: true } },
+            craftingCosts: {
+              select: { run: { select: { title: true } } },
+              orderBy: { id: "asc" },
+              take: 1,
+            },
             item: {
               select: {
                 id: true,
@@ -153,7 +159,13 @@ export async function listHistory(p: HistoryParams) {
       value: o.unitValue === null ? null : o.unitValue * o.qty,
       fund: outFundById.get(o.id) ?? null,
       kind: o.kind,
-      label: kindLabel(o.kind),
+      craftingCategoryId: o.craftingCategoryId ?? null,
+      craftingCategoryName: o.craftingCategory?.name ?? null,
+      craftingRunTitle: o.craftingCosts[0]?.run.title ?? null,
+      label:
+        o.kind === "CRAFTING" && o.craftingCategory
+          ? craftingOutKindLabel(o.craftingCategory.name)
+          : kindLabel(o.kind),
       depositedBy: null,
       party: o.party,
       pj: o.pj,

@@ -27,7 +27,7 @@ import { filterFinanceEntries, financeOverviewPath, formatPeriodLabel, fundLabel
 import { KeuanganPrintModal } from "@/components/keuangan-print-modal";
 import { KeuanganDailyTable } from "@/components/keuangan-daily-table";
 import { KeuanganEntryTable } from "@/components/keuangan-entry-table";
-import { KeuanganCraftingTable } from "@/components/keuangan-crafting-table";
+import { KeuanganCraftingCategoryPanel } from "@/components/keuangan-crafting-table";
 import { KeuanganEntryModal } from "@/components/keuangan-entry-modal";
 import { KeuanganCraftingModal } from "@/components/keuangan-crafting-modal";
 
@@ -68,9 +68,13 @@ export default function KeuanganPage() {
   const [search, setSearch] = useState("");
 
   const [printOpen, setPrintOpen] = useState(false);
-  const [entryModal, setEntryModal] = useState<{ entry?: FinanceEntry } | null>(null);
+  const [entryModal, setEntryModal] = useState<{ entry?: FinanceEntry; duplicate?: boolean } | null>(null);
   const [deletingEntry, setDeletingEntry] = useState<FinanceEntry | null>(null);
-  const [craftingModal, setCraftingModal] = useState<{ run?: CraftingRun } | null>(null);
+  const [craftingModal, setCraftingModal] = useState<{
+    run?: CraftingRun;
+    categoryId?: number | null;
+    duplicate?: boolean;
+  } | null>(null);
   const [deletingRun, setDeletingRun] = useState<CraftingRun | null>(null);
 
   useEffect(() => {
@@ -450,46 +454,48 @@ export default function KeuanganPage() {
               ) : (
                 <KeuanganEntryTable
                   rows={filtered}
+                  onDuplicate={(entry) => setEntryModal({ entry, duplicate: true })}
                   onEdit={(entry) => setEntryModal({ entry })}
                   onDelete={(entry) => setDeletingEntry(entry)}
                 />
               )}
             </Panel>
 
-            <Panel>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/70 px-3 py-2">
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                 <div>
-                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-2">
-                    Crafting
+                  <h2 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-2">
+                    Crafting (per Kategori)
                   </h2>
-                  <p className="text-[10.5px] text-ink-3">
-                    Biaya bahan (HPP) vs hasil jual per batch pada periode ini.
+                  <p className="text-[11px] text-ink-3">
+                    Bahan otomatis masuk dari Berangkas sesuai harga modal (FIFO). Isi Total Jual per batch di sini.
                   </p>
                 </div>
-                <ul aria-label="Kategori crafting" className="flex flex-wrap gap-1.5">
-                  {data.craftingCategories.map((name) => (
-                    <li
-                      key={name}
-                      className="rounded-md border border-line bg-surface px-2 py-1 text-[11px] font-medium text-ink-2"
-                    >
-                      {name}
-                    </li>
-                  ))}
-                </ul>
               </div>
 
-              {crafting.length === 0 ? (
-                <EmptyState title="Belum ada crafting" icon={<IconBox size={18} />}>
-                  Belum ada batch yang tercatat pada periode ini.
-                </EmptyState>
-              ) : (
-                <KeuanganCraftingTable
-                  runs={crafting}
+              {(data.craftingCategoryList ?? []).map((cat) => (
+                <KeuanganCraftingCategoryPanel
+                  key={cat.id}
+                  categoryName={cat.name}
+                  runs={crafting.filter((r) => r.categoryId === cat.id)}
+                  onCreate={() => setCraftingModal({ categoryId: cat.id })}
+                  onDuplicate={(run) => setCraftingModal({ run, duplicate: true })}
+                  onEdit={(run) => setCraftingModal({ run })}
+                  onDelete={(run) => setDeletingRun(run)}
+                />
+              ))}
+
+              {crafting.some((r) => r.categoryId === null) && (
+                <KeuanganCraftingCategoryPanel
+                  categoryName="Lainnya"
+                  runs={crafting.filter((r) => r.categoryId === null)}
+                  onCreate={() => setCraftingModal({ categoryId: null })}
+                  onDuplicate={(run) => setCraftingModal({ run, duplicate: true })}
                   onEdit={(run) => setCraftingModal({ run })}
                   onDelete={(run) => setDeletingRun(run)}
                 />
               )}
-            </Panel>
+            </section>
 
           <p className="text-[11.5px] text-ink-3">
             Laba kotor = penjualan − pengeluaran. Laba bersih = laba kotor + kas − hutang.
@@ -511,6 +517,7 @@ export default function KeuanganPage() {
       {entryModal && (
         <KeuanganEntryModal
           entry={entryModal.entry}
+          isDuplicate={entryModal.duplicate}
           onClose={() => setEntryModal(null)}
           onSaved={async (msg) => {
             setEntryModal(null);
@@ -523,6 +530,9 @@ export default function KeuanganPage() {
       {craftingModal && (
         <KeuanganCraftingModal
           run={craftingModal.run}
+          isDuplicate={craftingModal.duplicate}
+          categories={data?.craftingCategoryList ?? []}
+          defaultCategoryId={craftingModal.categoryId}
           onClose={() => setCraftingModal(null)}
           onSaved={async (msg) => {
             setCraftingModal(null);

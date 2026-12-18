@@ -38,7 +38,14 @@ function costValues(input: unknown, index: number): CostValues {
 
 function craftingValues(
   input: Record<string, unknown>,
-  existing?: { fund: FinanceFund; title: string; date: Date; saleTotal: number; note: string | null },
+  existing?: {
+    fund: FinanceFund;
+    categoryId: number | null;
+    title: string;
+    date: Date;
+    saleTotal: number;
+    note: string | null;
+  },
 ) {
   const errors: Fields = {};
   const fund = input.fund !== undefined || !existing ? parseFund(input.fund, errors) : existing.fund;
@@ -50,6 +57,20 @@ function craftingValues(
   const note =
     input.note !== undefined ? (parseText(input.note, 300) ?? null) : (existing?.note ?? null);
 
+  let categoryId: number | null = existing?.categoryId ?? null;
+  if (input.categoryId !== undefined) {
+    if (input.categoryId === null || input.categoryId === "") {
+      categoryId = null;
+    } else {
+      const parsedCat = parseOptionalInt(input.categoryId, 2_147_483_647);
+      if (!parsedCat || parsedCat <= 0) {
+        errors.categoryId = "Kategori crafting tidak valid";
+      } else {
+        categoryId = parsedCat;
+      }
+    }
+  }
+
   const rawCosts = input.costs;
   if (rawCosts !== undefined && !Array.isArray(rawCosts)) {
     errors.costs = "Daftar biaya tidak valid";
@@ -59,6 +80,7 @@ function craftingValues(
   const costs = Array.isArray(rawCosts) ? rawCosts.map(costValues) : [];
   return {
     fund: fund as FinanceFund,
+    categoryId,
     title: titleRaw as string,
     date: date as Date,
     saleTotal: saleTotalRaw ?? 0,
@@ -67,23 +89,39 @@ function craftingValues(
   };
 }
 
+async function ensureCraftingCategoryExists(categoryId: number | null) {
+  if (categoryId === null) return;
+  const cat = await prisma.craftingCategory.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+  if (!cat) fail({ categoryId: "Kategori crafting tidak ditemukan" });
+}
+
 export async function createCraftingRun(input: Record<string, unknown>) {
   const values = craftingValues(input);
+  await ensureCraftingCategoryExists(values.categoryId);
   const row = await prisma.craftingRun.create({
     data: {
       fund: values.fund,
+      categoryId: values.categoryId,
       title: values.title,
       date: values.date,
       saleTotal: values.saleTotal,
       note: values.note,
       costs: { create: values.costs },
     },
-    include: { costs: true },
+    include: {
+      category: { select: { id: true, name: true } },
+      costs: { orderBy: { id: "asc" } },
+    },
   });
   const expenseTotal = row.costs.reduce((n, c) => n + c.amount, 0);
   return {
     id: row.id,
     fund: row.fund,
+    categoryId: row.categoryId,
+    categoryName: row.category?.name ?? null,
     title: row.title,
     date: row.date.toISOString().slice(0, 10),
     saleTotal: row.saleTotal,
@@ -98,12 +136,14 @@ export async function updateCraftingRun(id: number, input: Record<string, unknow
   const existing = await prisma.craftingRun.findUnique({ where: { id } });
   if (!existing) throw new ApiError(404, "Crafting tidak ditemukan");
   const values = craftingValues(input, existing);
+  await ensureCraftingCategoryExists(values.categoryId);
 
   await prisma.$transaction(async (tx) => {
     await tx.craftingRun.update({
       where: { id },
       data: {
         fund: values.fund,
+        categoryId: values.categoryId,
         title: values.title,
         date: values.date,
         saleTotal: values.saleTotal,
@@ -111,7 +151,8 @@ export async function updateCraftingRun(id: number, input: Record<string, unknow
       },
     });
     if (Array.isArray(input.costs)) {
-      await tx.craftingCost.deleteMany({ where: { runId: id } });
+      // Hanya kelola baris biaya manual — baris dari Berangkas (stockOutId != null) tetap dikunci & disinkron dari Berangkas.
+      await tx.craftingCost.deleteMany({ where: { runId: id, stockOutId: null } });
       if (values.costs.length) {
         await tx.craftingCost.createMany({
           data: values.costs.map((c) => ({ ...c, runId: id })),
@@ -122,13 +163,18 @@ export async function updateCraftingRun(id: number, input: Record<string, unknow
 
   const row = await prisma.craftingRun.findUnique({
     where: { id },
-    include: { costs: { orderBy: { id: "asc" } } },
+    include: {
+      category: { select: { id: true, name: true } },
+      costs: { orderBy: { id: "asc" } },
+    },
   });
   if (!row) throw new ApiError(404, "Crafting tidak ditemukan");
   const expenseTotal = row.costs.reduce((n, c) => n + c.amount, 0);
   return {
     id: row.id,
     fund: row.fund,
+    categoryId: row.categoryId,
+    categoryName: row.category?.name ?? null,
     title: row.title,
     date: row.date.toISOString().slice(0, 10),
     saleTotal: row.saleTotal,
@@ -140,6 +186,15 @@ export async function updateCraftingRun(id: number, input: Record<string, unknow
 }
 
 export async function deleteCraftingRun(id: number) {
+  const linkedCount = await prisma.craftingCost.count({
+    where: { runId: id, stockOutId: { not: null } },
+  });
+  if (linkedCount > 0) {
+    throw new ApiError(
+      422,
+      "Batch ini berisi bahan otomatis dari Berangkas — hapus catatan keluarnya di Berangkas terlebih dahulu",
+    );
+  }
   const row = await prisma.craftingRun.delete({ where: { id } });
   return { id: row.id, title: row.title };
 }

@@ -8,18 +8,21 @@ import { Button, Field, inputClass, selectClass } from "@/components/ui";
 import { hariIni } from "@/lib/format";
 import { NumberInput } from "@/components/number-input";
 
-/** Form tambah atau kurangi dana kas (Uang Putih / Uang Merah). */
+/** Form tambah, duplikat, atau kurangi dana kas (Uang Putih / Uang Merah). */
 export function KeuanganKasModal({
   mode = "masuk",
   entry,
+  isDuplicate = false,
   onClose,
   onSaved,
 }: {
   mode?: "masuk" | "keluar";
   entry?: FinanceEntry;
+  isDuplicate?: boolean;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }) {
+  const isEdit = Boolean(entry) && !isDuplicate;
   const [direction, setDirection] = useState<"masuk" | "keluar">(
     entry ? (entry.debit > 0 ? "keluar" : "masuk") : mode,
   );
@@ -66,12 +69,18 @@ export function KeuanganKasModal({
         pj: pj.trim() || null,
         note: note.trim() || null,
       };
-      if (entry) {
+      if (isEdit && entry) {
         await api(`/api/keuangan/entries/${entry.id}`, { method: "PATCH", body });
         onSaved("Mutasi kas diperbarui");
       } else {
         await api("/api/keuangan/entries", { method: "POST", body });
-        onSaved(direction === "masuk" ? "Dana kas ditambahkan" : "Dana kas dikurangi");
+        onSaved(
+          isDuplicate
+            ? "Mutasi kas diduplikat"
+            : direction === "masuk"
+              ? "Dana kas ditambahkan"
+              : "Dana kas dikurangi",
+        );
       }
     } catch (err) {
       const fields = (err as { fields?: Record<string, string> }).fields;
@@ -81,11 +90,13 @@ export function KeuanganKasModal({
     }
   }
 
-  const title = entry
+  const title = isEdit
     ? "Edit mutasi kas"
-    : direction === "masuk"
-      ? "Tambah dana kas"
-      : "Kurangi dana kas";
+    : isDuplicate
+      ? "Duplikat mutasi kas"
+      : direction === "masuk"
+        ? "Tambah dana kas"
+        : "Kurangi dana kas";
 
   return (
     <Modal title={title} onClose={onClose}>

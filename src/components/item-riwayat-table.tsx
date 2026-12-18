@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Badge, IconButton, Panel, tableClass, tdClass, thClass, theadRowClass } from "@/components/ui";
-import { IconCopy, IconPencil, IconTrash } from "@/components/icons";
+import { IconCopy, IconDuplicate, IconPencil, IconTrash } from "@/components/icons";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
 import { fundLabel } from "@/lib/keuangan-format";
 import type { ItemTxRow } from "@/lib/stok-riwayat";
@@ -14,6 +14,7 @@ export function ItemRiwayatTable({
   onToggle,
   onToggleAll,
   onCopy,
+  onDuplicate,
   onEdit,
   onDelete,
 }: {
@@ -24,6 +25,7 @@ export function ItemRiwayatTable({
   onToggle?: (key: string) => void;
   onToggleAll?: () => void;
   onCopy?: (row: ItemTxRow) => void;
+  onDuplicate?: (row: ItemTxRow) => void;
   onEdit: (row: ItemTxRow) => void;
   onDelete: (row: ItemTxRow) => void;
 }) {
@@ -172,6 +174,11 @@ export function ItemRiwayatTable({
                         {onCopy && (
                           <IconButton label="Salin transaksi" onClick={() => onCopy(r)}>
                             <IconCopy size={14} />
+                          </IconButton>
+                        )}
+                        {onDuplicate && (
+                          <IconButton label="Duplikat transaksi" onClick={() => onDuplicate(r)}>
+                            <IconDuplicate size={14} />
                           </IconButton>
                         )}
                         <IconButton label="Edit transaksi" onClick={() => onEdit(r)}>

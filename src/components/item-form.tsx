@@ -21,15 +21,18 @@ export type EditableItem = {
 
 export function ItemFormModal({
   item,
+  isDuplicate = false,
   categories: initialCategories,
   onClose,
   onSaved,
 }: {
   item?: EditableItem;
+  isDuplicate?: boolean;
   categories?: StockCategory[];
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const isEdit = Boolean(item) && !isDuplicate;
   const toast = useToast();
   const [fetchedCategories, setFetchedCategories] = useState<StockCategory[]>([]);
   const categories =
@@ -67,7 +70,7 @@ export function ItemFormModal({
     e.preventDefault();
     setErrors({});
     setSaving(true);
-    const body = item
+    const body = isEdit
       ? {
           name,
           categoryId: selectedCategoryId || undefined,
@@ -78,9 +81,10 @@ export function ItemFormModal({
       : {
           name,
           categoryId: selectedCategoryId || undefined,
+          ...(isDuplicate ? { unit, note } : {}),
         };
     try {
-      if (item) {
+      if (isEdit && item) {
         await api(`/api/stok/items/${item.id}`, { method: "PATCH", body });
         toast(`${name.trim().toUpperCase()} diperbarui`);
       } else {
@@ -97,7 +101,16 @@ export function ItemFormModal({
   }
 
   return (
-    <Modal title={item ? `Edit / pindah — ${item.name}` : "Tambah barang ke katalog"} onClose={onClose}>
+    <Modal
+      title={
+        isEdit && item
+          ? `Edit / pindah — ${item.name}`
+          : isDuplicate && item
+            ? `Duplikat barang — ${item.name}`
+            : "Tambah barang ke katalog"
+      }
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-3">
         <Field label="Nama barang" error={errors.name}>
           <input
@@ -122,13 +135,13 @@ export function ItemFormModal({
           </select>
         </Field>
 
-        {item && (
+        {isEdit && (
           <p className="text-[11.5px] text-ink-3">
             Stok, nilai, dan seluruh riwayat transaksi barang ini otomatis ikut pindah ke kategori baru.
           </p>
         )}
 
-        {item && (
+        {(isEdit || isDuplicate) && (
           <div>
             <button
               type="button"
@@ -150,15 +163,17 @@ export function ItemFormModal({
                     placeholder="Misal: barang titipan Bos Tody"
                   />
                 </Field>
-                <label className="flex items-center gap-2 text-[12.5px] text-ink-2">
-                  <input
-                    type="checkbox"
-                    className="h-3.5 w-3.5 accent-ink"
-                    checked={active}
-                    onChange={(e) => setActive(e.target.checked)}
-                  />
-                  Aktif (muncul di daftar stok)
-                </label>
+                {isEdit && (
+                  <label className="flex items-center gap-2 text-[12.5px] text-ink-2">
+                    <input
+                      type="checkbox"
+                      className="h-3.5 w-3.5 accent-ink"
+                      checked={active}
+                      onChange={(e) => setActive(e.target.checked)}
+                    />
+                    Aktif (muncul di daftar stok)
+                  </label>
+                )}
               </div>
             )}
           </div>
@@ -169,7 +184,7 @@ export function ItemFormModal({
             Batal
           </Button>
           <Button type="submit" variant="primary" disabled={saving}>
-            {saving ? "Menyimpan…" : item ? "Simpan" : "Tambah"}
+            {saving ? "Menyimpan…" : isEdit ? "Simpan" : "Tambah"}
           </Button>
         </div>
       </form>

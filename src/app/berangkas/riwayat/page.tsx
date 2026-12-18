@@ -18,7 +18,7 @@ import {
   thClass,
   theadRowClass,
 } from "@/components/ui";
-import { IconCopy, IconPencil, IconTrash } from "@/components/icons";
+import { IconCopy, IconDuplicate, IconPencil, IconTrash } from "@/components/icons";
 import { formatNum, formatRp, formatTanggal } from "@/lib/format";
 import { Pagination } from "@/components/pagination";
 import { ItemTransaksiModal } from "@/components/item-transaksi-modal";
@@ -40,7 +40,7 @@ export default function RiwayatPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<HistoryRow | null>(null);
+  const [editing, setEditing] = useState<{ row: HistoryRow; duplicate?: boolean } | null>(null);
   const [deleting, setDeleting] = useState<HistoryRow | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
@@ -269,7 +269,15 @@ export default function RiwayatPage() {
                           </IconButton>
                           {isTx && (
                             <>
-                              <IconButton label="Edit transaksi" onClick={() => setEditing(r)}>
+                              {!isSerial && (
+                                <IconButton
+                                  label="Duplikat transaksi"
+                                  onClick={() => setEditing({ row: r, duplicate: true })}
+                                >
+                                  <IconDuplicate size={14} />
+                                </IconButton>
+                              )}
+                              <IconButton label="Edit transaksi" onClick={() => setEditing({ row: r })}>
                                 <IconPencil size={14} />
                               </IconButton>
                               {!isSerial && (
@@ -302,43 +310,48 @@ export default function RiwayatPage() {
         onPageChange={setPage}
       />
 
-      {editing && (editing.type === "masuk" || editing.type === "keluar") && editing.rawId !== undefined && (
-        <ItemTransaksiModal
-          title={`Edit barang ${editing.type} — ${editing.itemName}`}
-          itemId={editing.itemId}
-          unit={editing.unit}
-          mode={editing.type}
-          lockQty={editing.trackMode === "SERIAL"}
-          showDurab={
-            editing.trackMode !== "SERIAL" &&
-            supportsDurab({
-              categoryHasDurab: editing.categoryHasDurab,
-              name: editing.itemName,
-              category: editing.category,
-              categoryLabel: editing.categoryLabel,
-            })
-          }
-          initial={{
-            id: editing.rawId,
-            qty: editing.qty ?? 1,
-            quality: editing.quality ?? null,
-            unitPrice: editing.unitPrice ?? null,
-            fund: editing.fund ?? null,
-            kind: editing.kind ?? null,
-            depositedBy: editing.depositedBy ?? null,
-            party: editing.party,
-            pj: editing.pj,
-            date: editing.at,
-            note: editing.note,
-          }}
-          onClose={() => setEditing(null)}
-          onSaved={async (msg) => {
-            setEditing(null);
-            toast(msg);
-            await load();
-          }}
-        />
-      )}
+      {editing &&
+        (editing.row.type === "masuk" || editing.row.type === "keluar") &&
+        editing.row.rawId !== undefined && (
+          <ItemTransaksiModal
+            title={`${editing.duplicate ? "Duplikat" : "Edit"} barang ${editing.row.type} — ${editing.row.itemName}`}
+            itemId={editing.row.itemId}
+            unit={editing.row.unit}
+            mode={editing.row.type}
+            isDuplicate={editing.duplicate}
+            lockQty={editing.row.trackMode === "SERIAL"}
+            showDurab={
+              editing.row.trackMode !== "SERIAL" &&
+              supportsDurab({
+                categoryHasDurab: editing.row.categoryHasDurab,
+                name: editing.row.itemName,
+                category: editing.row.category,
+                categoryLabel: editing.row.categoryLabel,
+              })
+            }
+            initial={{
+              id: editing.row.rawId,
+              qty: editing.row.qty ?? 1,
+              quality: editing.row.quality ?? null,
+              unitPrice: editing.row.unitPrice ?? null,
+              fund: editing.row.fund ?? null,
+              kind: editing.row.kind ?? null,
+              craftingCategoryId: editing.row.craftingCategoryId ?? null,
+              craftingTitle: editing.row.craftingRunTitle ?? null,
+              depositedBy: editing.row.depositedBy ?? null,
+              party: editing.row.party,
+              pj: editing.row.pj,
+              date: editing.row.at,
+              note: editing.row.note,
+            }}
+            onClose={() => setEditing(null)}
+            onSaved={async (msg) => {
+              setEditing(null);
+              toast(msg);
+              await load();
+            }}
+          />
+        )}
 
       {deleting && (
         <Modal

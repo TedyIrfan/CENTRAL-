@@ -270,7 +270,18 @@ export async function itemDetail(id: number) {
     include: {
       category: { select: { id: true, code: true, label: true, hasDurab: true } },
       batches: { orderBy: [{ receivedAt: "desc" }, { id: "desc" }], take: 100 },
-      outs: { orderBy: [{ occurredAt: "desc" }, { id: "desc" }], take: 100 },
+      outs: {
+        orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
+        take: 100,
+        include: {
+          craftingCategory: { select: { id: true, name: true } },
+          craftingCosts: {
+            select: { run: { select: { title: true } } },
+            orderBy: { id: "asc" },
+            take: 1,
+          },
+        },
+      },
     },
   });
   if (!item) throw new ApiError(404, "Barang tidak ditemukan");
@@ -318,6 +329,9 @@ export async function itemDetail(id: number) {
     outs: item.outs.map((o) => ({
       id: o.id,
       kind: o.kind,
+      craftingCategoryId: o.craftingCategoryId ?? null,
+      craftingCategoryName: o.craftingCategory?.name ?? null,
+      craftingRunTitle: o.craftingCosts[0]?.run.title ?? null,
       qty: o.qty,
       unitValue: o.unitValue,
       quality: o.quality,

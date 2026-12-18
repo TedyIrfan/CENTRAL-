@@ -75,7 +75,7 @@ function SenjataDetailPage() {
   const [page, setPage] = useState(1);
 
   const [deleting, setDeleting] = useState<VaultItem | null>(null);
-  const [form, setForm] = useState<{ item?: VaultItem } | null>(null);
+  const [form, setForm] = useState<{ item?: VaultItem; duplicate?: boolean } | null>(null);
   const [snModal, setSnModal] = useState<"masuk" | "keluar" | null>(null);
   const [editingCatalog, setEditingCatalog] = useState(false);
   const [deletingCatalog, setDeletingCatalog] = useState(false);
@@ -399,6 +399,7 @@ function SenjataDetailPage() {
               onToggle={toggleSelect}
               onToggleAll={toggleSelectAll}
               onCopy={(item) => handleCopyUnits([item], false)}
+              onDuplicate={(item) => setForm({ item, duplicate: true })}
               onEdit={(item) => setForm({ item })}
               onDelete={(item) => setDeleting(item)}
             />
@@ -417,6 +418,7 @@ function SenjataDetailPage() {
       {form && (
         <VaultFormModal
           item={form.item}
+          isDuplicate={form.duplicate}
           suggestions={[]}
           defaultName={info?.item.name}
           onClose={() => setForm(null)}
